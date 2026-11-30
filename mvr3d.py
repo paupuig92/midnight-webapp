@@ -77,7 +77,7 @@ def load(path):
             for c in (L.find('ChildList') if L.find('ChildList') is not None else []): node(c, np.eye(4), L.get('name'))
     return meshes, fixtures
 
-def parts(v, f):
+def parts(v, f, curve=False):
     """Peces soltes d'una malla (vèrtexs units a 1 mm) → segments (tubs) i caixes orientades"""
     q, inv = np.unique(np.round(v).astype(np.int64), axis=0, return_inverse=True)
     v, f = q.astype(float), inv.reshape(-1)[f]
@@ -94,6 +94,17 @@ def parts(v, f):
         c = P.mean(0); X = P - c
         e = np.linalg.eigh(X.T @ X)[1][:, ::-1]; pr = X @ e; mn, mx = pr.min(0), pr.max(0); ext = mx - mn
         if ext[1] < 150 and ext[0] > 3 * ext[1]: yield 's', (c + e[:, 0] * mn[0], c + e[:, 0] * mx[0])
+        elif curve and ext[2] < 150 and ext[0] > 1500 and ext[1] < .35 * ext[0]:
+            # Tub corbat (els arcs de la carpa, 30-11: «falten els pals que van cap avall»): es parteix en trossos de ~0,5 m
+            # i s'uneixen els centres amb l'arbre més curt → una polilínia que segueix la corba
+            q = np.round(P / 500).astype(np.int64); _, ix = np.unique(q, axis=0, return_inverse=True); ix = ix.reshape(-1)
+            C = np.array([P[ix == i].mean(0) for i in range(ix.max() + 1)])
+            if len(C) < 2: continue
+            inT = np.zeros(len(C), bool); inT[0] = True; d = np.linalg.norm(C - C[0], axis=1); par = np.zeros(len(C), int)
+            for _ in range(len(C) - 1):
+                j = int(np.argmin(np.where(inT, np.inf, d))); inT[j] = True
+                yield 's', (C[par[j]], C[j])
+                nd = np.linalg.norm(C - C[j], axis=1); upd = (~inT) & (nd < d); d[upd] = nd[upd]; par[upd] = j
         else: yield 'b', (c + e @ ((mn + mx) / 2), [e[:, i] * ext[i] / 2 for i in range(3)])
 
 def main(src, dst):
@@ -106,7 +117,7 @@ def main(src, dst):
     for L, ms in meshes.items():
         c = CAT[L]; S = out['seg'].setdefault(c, []); B = out['box'].setdefault(c, []); seen = set()
         for v, f in ms:
-            for kind, d in parts(v, f):
+            for kind, d in parts(v, f, curve=c == 'tent'):
                 if kind == 's':
                     a, b = d
                     if np.linalg.norm(b - a) < MINSEG.get(c, .15) * 1000: continue
