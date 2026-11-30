@@ -3925,7 +3925,7 @@ prefInc.addEventListener('change', () => { prefs.inc = prefInc.checked; savePref
 document.addEventListener('change', e => { if (e.target.name === 'prof') setTimeout(() => { prefInc.checked = incOn(); syncPush(); }, 0); });
 
 // Actualitzar l'app a mà (des de la pantalla d'inici, l'iPhone la refresca poc)
-const BUILD = '30/11 18:56';
+const BUILD = '30/11 19:19';
 document.getElementById('appVer').textContent = BUILD ? `Versión del ${BUILD}.` : '';
 // Errores de la app (XARXA DE SEGURETAT, 06-11-2026): els últims 30 d'aquest mòbil, amb data, hora i on
 function errPaint() {
@@ -6947,9 +6947,9 @@ function mc3dBuild(T, sc, pal, mdl) {
 // barat a l'iPhone); el color queda per a les càmeres, els triangles i la pantalla. Alçada: la part baixa més fosca (fals AO) i
 // la planta dibuixada al terra com a «ombra». Les caixes de truss/bastida i les diagonals curtes dels truss no surten (soroll).
 const MC3D_MCOL = pal => pal.glow
-  ? { tent: ['#5b6170', .35], truss: ['#9aa3b5', .9], truss2: ['#6d7484', .7], tri: [pal.tri, 1], motor: ['#7a6064', .5], scaf: ['#4c525e', .55],
+  ? { tent: ['#8d97ab', 1], truss: ['#9aa3b5', .9], truss2: ['#6d7484', .7], tri: [pal.tri, 1], motor: ['#7a6064', .5], scaf: ['#4c525e', .55],
       screen: [pal.screen, 1], strip: [pal.dot2, 1], desk: ['#5a5f6a', .8], pa: ['#5a5f6a', .8], barrier: ['#8a909b', .8] }
-  : { tent: ['#9aa0aa', .55], truss: ['#2f343d', .95], truss2: ['#6b717c', .8], tri: [pal.tri, 1], motor: ['#9a7a7e', .5], scaf: ['#a4a9b1', .7],
+  : { tent: ['#5d636e', .95], truss: ['#2f343d', .95], truss2: ['#6b717c', .8], tri: [pal.tri, 1], motor: ['#9a7a7e', .5], scaf: ['#a4a9b1', .7],
       screen: [pal.screen, 1], strip: [pal.dot2, 1], desk: ['#4a4e57', .9], pa: ['#4a4e57', .9], barrier: ['#6b707a', .9] };
 const MC3D_CHORD = { truss: 1, truss2: 1, tri: .9 };  // m: en els truss només els cordons (les diagonals de 30 cm són soroll a 100 m)
 function mc3dModel(T, scene, mdl, pal, P, bars, dots, unitBox, floorG) {
@@ -6964,7 +6964,7 @@ function mc3dModel(T, scene, mdl, pal, P, bars, dots, unitBox, floorG) {
       if (k === 'tri' || k === 'strip') { segs.push([A, B]); continue; }
       pos.push(A.x, A.y, A.z, B.x, B.y, B.z);
       // degradat d'alçada: la part baixa una mica més fosca (fals AO), la de dalt plena
-      for (const p of [A, B]) { const h = Math.min(1, p.y / 10); col.push(...c.clone().lerp(bg, .45 * (1 - h)).toArray()); }
+      for (const p of [A, B]) { const h = Math.min(1, p.y / 10); col.push(...c.clone().lerp(bg, k === 'tent' ? 0 : .45 * (1 - h)).toArray()); }  // la carpa, sencera (30-11, en Pau: «la carpa no es veu»)
       if (floorG) floorG(A, B, k);
     }
     if (segs.length) { bars(segs, pal.glow ? .07 : .06, hex); if (pal.glow) bars(segs, .28, hex, { transparent: true, opacity: .12, blending: T.AdditiveBlending, depthWrite: false }); }
