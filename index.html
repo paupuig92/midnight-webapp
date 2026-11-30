@@ -1018,7 +1018,9 @@ body[data-tab="multi"] #multi { display: block !important; }
 #multi .mcpin[data-st=""] { opacity: .5; }
 #multi .mcpin.nopos { display: none; }
 #multi .on3d .mcpin.nopos { display: grid; }
-#multi .on3d .mcpin { width: 24px; height: 24px; transform: translate(-50%, -50%); transition: box-shadow .2s; }
+#multi .on3d .mcpin { width: 24px; height: 24px; transform: translate(-50%, calc(-100% - 7px)); transition: box-shadow .2s; opacity: 1; box-shadow: 0 1px 4px rgba(0,0,0,.45); overflow: visible; }
+#multi .on3d .mcpin::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 9px; margin-left: -1px; background: var(--sc); }
+#multi .on3d .mcpin[data-st=""] { filter: saturate(.55) brightness(.9); }
 #multi .on3d .mcpin.sel { width: 32px; height: 32px; font-size: 14px; box-shadow: 0 0 0 3px var(--ink); }
 #multi .on3d .mcpin { pointer-events: none; }  /* al 3D els tocs els rep el llenç (pick), així una pinça que comença sobre un número no es trenca */
 #multi .on3d[data-look="plano"] .mc3dbox { background: #f5f5f2; border-radius: var(--r-card, 10px); }
@@ -6814,7 +6816,12 @@ function mc3dBuild(T, sc, pal, mdl) {
   const ftx = new T.CanvasTexture(cv); ftx.colorSpace = T.SRGBColorSpace; ftx.anisotropy = 4;
   const floor = new T.Mesh(fg, new T.MeshBasicMaterial({ map: ftx }));
   floor.rotation.x = -Math.PI / 2; scene.add(floor);
-  if (mdl) { mc3dModel(T, scene, mdl, pal, P, bars, dots, unitBox); const camsG = new T.Group(); scene.add(camsG); return { scene, camsG, P, bars, tube }; }
+  if (mdl) {
+    // «ombra» de planta: l'estructura projectada al terra (com la vista de dalt del PDF) dona profunditat i on és cada cosa
+    g.save(); g.globalAlpha = pal.glow ? .16 : .1; g.strokeStyle = pal.glow ? '#8b93a6' : '#30343c'; g.lineWidth = 1;
+    const fx = p => (p.x + L / 2) / L * 512, fy = p => (p.z + R) / W * 256;
+    const floorG = (A, B, k) => { if (k === 'tent' || A.y > 30) return; g.beginPath(); g.moveTo(fx(A), fy(A)); g.lineTo(fx(B), fy(B)); g.stroke(); };
+    mc3dModel(T, scene, mdl, pal, P, bars, dots, unitBox, floorG); g.restore(); ftx.needsUpdate = true; const camsG = new T.Group(); scene.add(camsG); return { scene, camsG, P, bars, tube }; }
   const at = (i, k) => { const [x, y, cx] = outline[(i + NP) % NP], [r, z] = prof[k]; return P(cx + (x - cx) * r, y * r, z); };
   const tent = [], K = prof.length - 1;
   for (let i = 0; i < NP; i++) for (let k = 0; k < K; k++) {
@@ -6896,32 +6903,55 @@ function mc3dBuild(T, sc, pal, mdl) {
 // Disseny real de l'escenari (30-11-2026): scene3d.model = { 1: 'img/3d-….json', 2: … } (per dia; o un sol fitxer per a tots),
 // fet amb mvr3d.py a partir del .mvr del dissenyador. Porta segments (tubs: carpa, truss, bastida), caixes (pantalles, taules, motors)
 // i punts (focus), en cm i amb els eixos de l'app. Es baixa només en obrir el 3D (~45 kB comprimit) i es guarda a la memòria.
-const MC3D_MCOL = pal => ({ tent: [pal.tent, .05], truss: [pal.leg, .045], truss2: [pal.spine, .04], tri: [pal.tri, .05], motor: [pal.raf, .05],
-  scaf: [pal.scaf, .028], screen: [pal.screen, .04], strip: [pal.dot2, .05], desk: [pal.desk, .04], pa: [pal.spine, .04], barrier: [pal.barrier, .03] });
-function mc3dModel(T, scene, mdl, pal, P, bars, dots, unitBox) {
+// (30-11, revisió d'un expert en 3D web) L'estructura va en grisos i en línies d'1 px (un sol LineSegments: nítid a qualsevol distància i
+// barat a l'iPhone); el color queda per a les càmeres, els triangles i la pantalla. Alçada: la part baixa més fosca (fals AO) i
+// la planta dibuixada al terra com a «ombra». Les caixes de truss/bastida i les diagonals curtes dels truss no surten (soroll).
+const MC3D_MCOL = pal => pal.glow
+  ? { tent: ['#5b6170', .35], truss: ['#9aa3b5', .9], truss2: ['#6d7484', .7], tri: [pal.tri, 1], motor: ['#7a6064', .5], scaf: ['#4c525e', .55],
+      screen: [pal.screen, 1], strip: [pal.dot2, 1], desk: ['#5a5f6a', .8], pa: ['#5a5f6a', .8], barrier: ['#8a909b', .8] }
+  : { tent: ['#9aa0aa', .55], truss: ['#2f343d', .95], truss2: ['#6b717c', .8], tri: [pal.tri, 1], motor: ['#9a7a7e', .5], scaf: ['#a4a9b1', .7],
+      screen: [pal.screen, 1], strip: [pal.dot2, 1], desk: ['#4a4e57', .9], pa: ['#4a4e57', .9], barrier: ['#6b707a', .9] };
+const MC3D_CHORD = { truss: 1, truss2: 1, tri: .9 };  // m: en els truss només els cordons (les diagonals de 30 cm són soroll a 100 m)
+function mc3dModel(T, scene, mdl, pal, P, bars, dots, unitBox, floorG) {
   const C = MC3D_MCOL(pal), V = (a, i) => P(a[i] / 100, a[i + 1] / 100, a[i + 2] / 100);
+  const pos = [], col = [], c = new T.Color(), bg = new T.Color(pal.bg || '#0b0c10');
   for (const [k, a] of Object.entries(mdl.seg || {})) {
-    const [col, r] = C[k] || [pal.spine, .03], segs = [];
-    for (let i = 0; i + 5 < a.length; i += 6) segs.push([V(a, i), V(a, i + 3)]);
-    if (k === 'tri' || k === 'strip') { bars(segs, pal.glow ? .06 : r, col); if (pal.glow) bars(segs, .3, col, { transparent: true, opacity: .13, blending: T.AdditiveBlending, depthWrite: false }); }
-    else bars(segs, r, col);
+    const [hex, w] = C[k] || ['#777', .6], min = MC3D_CHORD[k] || 0, segs = [];
+    c.set(hex).lerp(bg, 1 - w);  // «opacitat» feta al color: sense transparència ni ordenació
+    for (let i = 0; i + 5 < a.length; i += 6) {
+      const A = V(a, i), B = V(a, i + 3);
+      if (min && A.distanceTo(B) < min) continue;
+      if (k === 'tri' || k === 'strip') { segs.push([A, B]); continue; }
+      pos.push(A.x, A.y, A.z, B.x, B.y, B.z);
+      // degradat d'alçada: la part baixa una mica més fosca (fals AO), la de dalt plena
+      for (const p of [A, B]) { const h = Math.min(1, p.y / 10); col.push(...c.clone().lerp(bg, .45 * (1 - h)).toArray()); }
+      if (floorG) floorG(A, B, k);
+    }
+    if (segs.length) { bars(segs, pal.glow ? .07 : .06, hex); if (pal.glow) bars(segs, .28, hex, { transparent: true, opacity: .12, blending: T.AdditiveBlending, depthWrite: false }); }
   }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  scene.add(new T.LineSegments(g, new T.LineBasicMaterial({ vertexColors: true, fog: true })));
   for (const [k, a] of Object.entries(mdl.box || {})) {
     const n = Math.floor(a.length / 12);
-    if (!n) continue;
-    const scr = k === 'screen', col = scr && pal.glow ? '#b9c6ff' : (C[k] || [pal.desk])[0];
-    const mat = new T.MeshBasicMaterial({ color: col, side: T.DoubleSide, ...(scr && !pal.glow ? { transparent: true, opacity: .35 } : k === 'tent' ? { transparent: true, opacity: .25 } : {}) });
+    if (!n || /truss|tri|scaf/.test(k)) continue;  // caixes de truss/bastida (blocs, bases): soroll
+    const scr = k === 'screen', hex = scr ? (pal.glow ? '#8f9fd8' : pal.screen) : (C[k] || [pal.desk])[0];
+    const mat = new T.MeshBasicMaterial({ color: hex, side: T.DoubleSide, ...(scr ? { transparent: true, opacity: pal.glow ? .55 : .3, depthWrite: false } : {}) });
     const m = new T.InstancedMesh(unitBox, mat, n), M = new T.Matrix4();
     for (let j = 0; j < n; j++) {
-      const i = j * 12, c = V(a, i), ax = [3, 6, 9].map(o => V(a, i + o).multiplyScalar(2));
-      for (let q = 0; q < 3; q++) if (ax[q].lengthSq() < 1e-4) ax[q].crossVectors(ax[(q + 1) % 3], ax[(q + 2) % 3]).setLength(.03);  // caixes planes (pantalles): un gruix mínim
-      M.makeBasis(ax[0], ax[1], ax[2]).setPosition(c); m.setMatrixAt(j, M);
+      const i = j * 12, cc = V(a, i), ax = [3, 6, 9].map(o => V(a, i + o).multiplyScalar(2));
+      for (let q = 0; q < 3; q++) if (ax[q].lengthSq() < 1e-4) ax[q].crossVectors(ax[(q + 1) % 3], ax[(q + 2) % 3]).setLength(.03);
+      M.makeBasis(ax[0], ax[1], ax[2]).setPosition(cc); m.setMatrixAt(j, M);
     }
     scene.add(m);
   }
+  // Focus: punts de mida fixa en píxels (com al plànol), 1 draw call per tipus
   const fx = mdl.fix || {};
-  if (fx.f1) dots(Array.from({ length: Math.floor(fx.f1.length / 3) }, (_, j) => V(fx.f1, j * 3)), .14, pal.dot1);
-  if (fx.f2) dots(Array.from({ length: Math.floor(fx.f2.length / 3) }, (_, j) => V(fx.f2, j * 3)), .12, pal.dot2);
+  for (const [k, hex] of [['f1', pal.dot1], ['f2', pal.dot2]]) {
+    const a = fx[k]; if (!a) continue;
+    const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.Float32BufferAttribute(Array.from({ length: a.length / 3 }, (_, j) => V(a, j * 3).toArray()).flat(), 3));
+    scene.add(new T.Points(pg, new T.PointsMaterial({ color: new T.Color(hex).lerp(bg, .55), size: 2 * Math.min(devicePixelRatio || 1, 2) / 2, sizeAttenuation: false })));
+  }
 }
 // Escena «efectiva» per a la vista: la de FEST o, amb model, les mides del disseny (carpa, pantalla, FOH, davant de l'escenari)
 function mc3dSc(sc, mdl) {
@@ -7002,7 +7032,19 @@ function mc3dPinsPos() {
 }
 const MC3D_HOME = { az: -.8, pol: .98, rad: 84, tx: 0, tz: 0 };  // com la isomètrica del plànol: escenari a dalt a la dreta
 // (30-11) Amb un model més gran que la carpa de 64 m, la vista inicial s'allunya en proporció (el de 85 m: ~112)
-const mc3dHome = () => ({ ...MC3D_HOME, rad: Math.round(MC3D_HOME.rad * Math.max(1, ((mc3d && mc3d.sc && mc3d.sc.tent.len) || 64) / 64)) });
+// Amb model: la vista s'ajusta a les càmeres del dia + la pantalla (que hi càpiguen totes), una mica girada cap a l'escenari
+function mc3dHome() {
+  const m = mc3d, sc = m && m.sc, base = { ...MC3D_HOME, rad: Math.round(MC3D_HOME.rad * Math.max(1, ((sc && sc.tent.len) || 64) / 64)) };
+  if (!m || !m.mkey || !m.cam) return base;
+  const pts = Object.values(m.pos || {}).map(q => q.p);
+  if (!pts.length) return base;
+  pts.push([sc.screen.x, -sc.tent.wid / 4], [sc.screen.x, sc.tent.wid / 4]);
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  let cx = (x0 + x1) / 2; cx += (sc.screen.x - cx) * .15;
+  const r = Math.max((x1 - x0) / 2, (y1 - y0) / 2) + 8, f = Math.tan(m.cam.fov * Math.PI / 360), W = m.wrap ? m.wrap.clientWidth : 0, H = m.wrap ? m.wrap.clientHeight : 0, asp = W && H ? W / H : 1.5;
+  const rad = Math.max(40, Math.min(125, Math.max(r / (f * asp), r * .62 / f) * 1.1));
+  return { az: -.6, pol: .86, rad, tx: cx, tz: (y0 + y1) / 2 };
+}
 const mc3dClamp = m => {
   const t = m.sc.tent;
   m.rad = Math.max(6, Math.min(130, m.rad)); m.pol = Math.max(.12, Math.min(1.45, m.pol));
@@ -7066,7 +7108,7 @@ async function mc3dAttach() {
       if (mc3d.scene) mc3d.scene.traverse(o => { o.geometry && o.geometry.dispose(); const mt = o.material; if (mt) { mt.map && mt.map.dispose(); mt.dispose(); } });
       const newPlace = mc3d.stage !== s.stage || mc3d.mkey !== mkey;
       Object.assign(mc3d, mc3dBuild(T, mc3dSc(s.scene3d, mdl), pal, mdl), { stage: s.stage, look, s, mkey, sc: mc3dSc(s.scene3d, mdl) });
-      if (newPlace && !mc3d.focus) Object.assign(mc3d, mc3dHome());  // un altre escenari o un altre dia amb un altre disseny: vista inicial
+      mc3d.newPlace = newPlace && !mc3d.focus;  // un altre escenari o un altre dia amb un altre disseny: vista inicial (quan ja se sap on són les càmeres)
       mc3d.ren.setClearColor(pal.bg || 0, pal.bg ? 1 : 0);
     }
   } catch (e) { mc3d = null; return; }  // sense WebGL: es queda la il·lustració
@@ -7079,6 +7121,7 @@ async function mc3dAttach() {
   wrap.classList.toggle('mcediting', !!mcEd);
   const lb = wrap.querySelector('[data-mc3d="look"]'); if (lb) lb.textContent = look === 'plano' ? 'Vista noche' : 'Vista plano';
   mc3dCams(); mc3dEdPaint(); mc3dFoldPaint();
+  if (mc3d.newPlace) { mc3d.newPlace = false; Object.assign(mc3d, mc3dHome()); }
   if (!mc3dShown && !RM.matches) mc3dReveal(); else mc3dDraw();
   mc3dShown = true;
 }

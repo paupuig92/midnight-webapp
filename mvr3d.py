@@ -24,8 +24,8 @@ CAT = {  # capa del MVR -> grup de l'app (sense grup = no surt)
     'Deck DJ Both': 'desk', 'Mixers': 'desk', 'PA': 'pa', 'Antiavalancha': 'barrier',
 }
 FIXC = {'Robe 150 Led Beam': 'f1', 'Pixel Line': 'f1', 'Robe 350 Front': 'f1', 'Ultimo Sharpy': 'f2', 'Par Led': 'f2'}  # la resta (hazer, SFX…) no surt
-MINSEG = {'scaf': .4}  # m: segments més curts no surten
-MINBOX = {'scaf': .6, 'motor': .6, 'tent': 999, 'truss': .6, 'truss2': .6, 'tri': .6}  # m: caixes més petites no surten (per defecte .15). Carpa: cap (són les lones/plaques: taparien tot)
+MINSEG = {'scaf': .4, 'truss': 1, 'truss2': 1, 'tri': .9}  # m: segments més curts no surten (diagonals de truss: soroll a 100 m)
+MINBOX = {'scaf': 999, 'motor': .6, 'tent': 999, 'truss': 999, 'truss2': 999, 'tri': 999}  # m: caixes més petites no surten (per defecte .15). Carpa: cap (són les lones/plaques: taparien tot)
 
 def read3ds(b):
     meshes = []
