@@ -32,6 +32,7 @@ Festival actual a l'app: **Duro / Black Hangar**, 5–6 des. 2026, Espai Can Gui
 | `push/instala.sh` | Instal·la/actualitza el servidor via API de Cloudflare (sense wrangler). |
 | `push/claus.sh` | Claus VAPID (ja fetes). |
 | `push/retira-web-vella.sh` | (06-11) Retira el worker vell `midnight-app` (còpia del Bass): redirigeix a visualcrew i esborra el service worker dels mòbils que el tenien. Un sol cop, amb l'OK d'en Pau. |
+| `mvr3d.py` | (30-11) Converteix el .mvr del dissenyador d'escenari en el 3D lleuger de «Cámaras» (`festivals/<id>/img/3d-*.json`, un per dia a `scene3d.model`). |
 | `icons/make_icon.swift` | Icona vermella «MIDNIGHT APP» (com la de Midnight Suite). |
 | `festivals/<id>/` | Un festival per carpeta: `festival.js` (bloc FEST) + `img/` (banner, logos, fonts, il·lustracions). Ja no hi ha `img/` general. |
 

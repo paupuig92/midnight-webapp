@@ -2565,22 +2565,27 @@ html[data-theme="light"] .wrap::after { background: linear-gradient(to bottom, t
 // Dissabte (Universo Makina, 05-11, en Pau): triple cabina al mig de la pista (la plataforma de x = 0) → cenital, 2 generals i 1 general tancada.
 //   Posicions i càmeres PROVISIONALS: l'equip les mou i les completa des de l'app («Editar cámaras»).
 // Diumenge: les 4 del primer Duro (PROVISIONALS, en Pau encara no sap les d'aquest).
+// (30-11) at3d mogudes al disseny definitiu (carpa de 85 m): dissabte, la cabina del mig és a x ≈ 2.5; diumenge, la cabina a x ≈ -22 (2.5 m d'alt) i el FOH a x ≈ 37.
 FEST.multicam = [
   { stage: 'Black Hangar', plan: 'img/carpa-3d.webp',
     cams: [
-      { uid: 'makina-cenital', days: [1], c: 'azul', pos: 'Cenital cabina', cam: 'Black Micro G2', opt: '6mm', acc: ['Brazo grande'], at3d: [0, 0, 8], aim: [0, -90] },
-      { uid: 'makina-general-1', days: [1], c: 'naranja', pos: 'General 1', cam: '', opt: '', at3d: [-3.5, -2.5, 3], aim: [35, -18] },
-      { uid: 'makina-general-2', days: [1], c: 'verde', pos: 'General 2', cam: '', opt: '', at3d: [3.5, 2.5, 3], aim: [-145, -18] },
-      { uid: 'makina-general-cerrada', days: [1], c: 'rojo', pos: 'General cerrada', cam: '', opt: '', at3d: [7, 0, 2.6], aim: [180, -8] },
-      { uid: 'black-hangar-cabina', days: [2], c: 'verde', pos: 'Cabina', cam: 'Black Micro G2', opt: '6mm', acc: ['Trípode'], at: [79, 38], at3d: [-18.6, 0, 2.6] },
-      { uid: 'black-hangar-cabina-cenital', days: [2], c: 'azul', pos: 'Cabina cenital', cam: 'Black Micro G2', opt: '6mm', acc: ['Brazo grande'], at: [80.7, 19.4], at3d: [-24, 0, 10.6] },
-      { uid: 'black-hangar-foh-abierta', days: [2], c: 'naranja', pos: 'FOH abierta', cam: 'DJI Action 6', opt: '', acc: ['Brazo mediano'], at: [19.3, 75], at3d: [27.4, -2.8, 2.4] },
-      { uid: 'black-hangar-foh-cerrada', days: [2], c: 'rojo', pos: 'FOH cerrada', cam: 'Black Studio', opt: '50mm', acc: ['Brazo grande'], at: [25.9, 79.3], at3d: [29.6, 2.8, 2.4] },
+      { uid: 'makina-cenital', days: [1], c: 'azul', pos: 'Cenital cabina', cam: 'Black Micro G2', opt: '6mm', acc: ['Brazo grande'], at3d: [2.5, 0, 8], aim: [0, -90] },
+      { uid: 'makina-general-1', days: [1], c: 'naranja', pos: 'General 1', cam: '', opt: '', at3d: [-1, -2.5, 3], aim: [35, -18] },
+      { uid: 'makina-general-2', days: [1], c: 'verde', pos: 'General 2', cam: '', opt: '', at3d: [6, 2.5, 3], aim: [-145, -18] },
+      { uid: 'makina-general-cerrada', days: [1], c: 'rojo', pos: 'General cerrada', cam: '', opt: '', at3d: [9.5, 0, 2.6], aim: [180, -8] },
+      { uid: 'black-hangar-cabina', days: [2], c: 'verde', pos: 'Cabina', cam: 'Black Micro G2', opt: '6mm', acc: ['Trípode'], at: [79, 38], at3d: [-21.4, 0, 3.6] },
+      { uid: 'black-hangar-cabina-cenital', days: [2], c: 'azul', pos: 'Cabina cenital', cam: 'Black Micro G2', opt: '6mm', acc: ['Brazo grande'], at: [80.7, 19.4], at3d: [-23.6, 0, 10.6] },
+      { uid: 'black-hangar-foh-abierta', days: [2], c: 'naranja', pos: 'FOH abierta', cam: 'DJI Action 6', opt: '', acc: ['Brazo mediano'], at: [19.3, 75], at3d: [35.2, -2.8, 2.4] },
+      { uid: 'black-hangar-foh-cerrada', days: [2], c: 'rojo', pos: 'FOH cerrada', cam: 'Black Studio', opt: '50mm', acc: ['Brazo grande'], at: [25.9, 79.3], at3d: [37.4, 2.8, 2.4] },
     ],
     // uid = identificador fix (no el canviïs: hi van lligats l'estat i la posició). lim = minuts a mà (si no, surt de MC_MODELS segons el model; gb = mida de targeta/SSD en GB).
     // 3D (three.js, es gira amb el dit). Metres: x al llarg (escenari a -x, FOH a +x), y d'un costat a l'altre, z amunt.
     // Mides del stage plot (vistes de dalt i frontal): carpa 64×32 m, 13 m d'alt (perfil de cúpula a mc3dBuild, o tent.prof). Cada càmera: at3d: [x, y, z]
+    // model (30-11, en Pau: «dissenys definitius»): el disseny real del Juanjo Reverte per dia, fet amb mvr3d.py a partir del .mvr
+    //   (dissabte: Universo Makina v.4 29-11; diumenge: 240Km.h v.3 19-11). Amb model, la carpa, l'escenari i el rigging surten del disseny
+    //   i les mides de sota només fan de pla B (si el fitxer no es pot baixar). Coordenades del model: 0 al centre de la carpa (85 × 40 m).
     scene3d: {
+      model: { 1: 'img/3d-universo-makina.json', 2: 'img/3d-240kmh.json' },
       tent: { len: 64, wid: 32, h: 13 },
       stage: { x0: -26, x1: -16, wid: 22, h: 1.6 },
       screen: { x: -24.5, wid: 15.3, z0: 2.7, h: 5.7 },
@@ -6723,7 +6728,7 @@ function mcPosOf(c, sc) {
   if (!c.at3d) return null;
   const p = c.at3d.slice(0, 3);
   if (c.aim) return { p, yaw: c.aim[0], tilt: c.aim[1] || 0 };
-  return { p, ...mcAimAuto(p, sc) };
+  return { p, ...mcAimAuto(p, (mc3d && mc3d.sc) || sc) };
 }
 // Sense direcció: les de davant de la tanca miren l'escenari, les de l'escenari miren el públic
 function mcAimAuto(p, sc) {
@@ -6738,7 +6743,7 @@ function mcFov(c) {
   const h = m ? 2 * Math.atan(17.3 / (2 * parseFloat(m[1].replace(',', '.')))) * 180 / Math.PI : 100;
   return Math.max(12, Math.min(118, h));
 }
-function mc3dBuild(T, sc, pal) {
+function mc3dBuild(T, sc, pal, mdl) {
   const scene = new T.Scene();
   const bgc = new T.Color(pal.bg || getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#050608');
   if (pal.fog) scene.fog = new T.Fog(bgc, 80, 220);
@@ -6809,6 +6814,7 @@ function mc3dBuild(T, sc, pal) {
   const ftx = new T.CanvasTexture(cv); ftx.colorSpace = T.SRGBColorSpace; ftx.anisotropy = 4;
   const floor = new T.Mesh(fg, new T.MeshBasicMaterial({ map: ftx }));
   floor.rotation.x = -Math.PI / 2; scene.add(floor);
+  if (mdl) { mc3dModel(T, scene, mdl, pal, P, bars, dots, unitBox); const camsG = new T.Group(); scene.add(camsG); return { scene, camsG, P, bars, tube }; }
   const at = (i, k) => { const [x, y, cx] = outline[(i + NP) % NP], [r, z] = prof[k]; return P(cx + (x - cx) * r, y * r, z); };
   const tent = [], K = prof.length - 1;
   for (let i = 0; i < NP; i++) for (let k = 0; k < K; k++) {
@@ -6887,6 +6893,49 @@ function mc3dBuild(T, sc, pal) {
   const camsG = new T.Group(); scene.add(camsG);
   return { scene, camsG, P, bars, tube };
 }
+// Disseny real de l'escenari (30-11-2026): scene3d.model = { 1: 'img/3d-….json', 2: … } (per dia; o un sol fitxer per a tots),
+// fet amb mvr3d.py a partir del .mvr del dissenyador. Porta segments (tubs: carpa, truss, bastida), caixes (pantalles, taules, motors)
+// i punts (focus), en cm i amb els eixos de l'app. Es baixa només en obrir el 3D (~45 kB comprimit) i es guarda a la memòria.
+const MC3D_MCOL = pal => ({ tent: [pal.tent, .05], truss: [pal.leg, .045], truss2: [pal.spine, .04], tri: [pal.tri, .05], motor: [pal.raf, .05],
+  scaf: [pal.scaf, .028], screen: [pal.screen, .04], strip: [pal.dot2, .05], desk: [pal.desk, .04], pa: [pal.spine, .04], barrier: [pal.barrier, .03] });
+function mc3dModel(T, scene, mdl, pal, P, bars, dots, unitBox) {
+  const C = MC3D_MCOL(pal), V = (a, i) => P(a[i] / 100, a[i + 1] / 100, a[i + 2] / 100);
+  for (const [k, a] of Object.entries(mdl.seg || {})) {
+    const [col, r] = C[k] || [pal.spine, .03], segs = [];
+    for (let i = 0; i + 5 < a.length; i += 6) segs.push([V(a, i), V(a, i + 3)]);
+    if (k === 'tri' || k === 'strip') { bars(segs, pal.glow ? .06 : r, col); if (pal.glow) bars(segs, .3, col, { transparent: true, opacity: .13, blending: T.AdditiveBlending, depthWrite: false }); }
+    else bars(segs, r, col);
+  }
+  for (const [k, a] of Object.entries(mdl.box || {})) {
+    const n = Math.floor(a.length / 12);
+    if (!n) continue;
+    const scr = k === 'screen', col = scr && pal.glow ? '#b9c6ff' : (C[k] || [pal.desk])[0];
+    const mat = new T.MeshBasicMaterial({ color: col, side: T.DoubleSide, ...(scr && !pal.glow ? { transparent: true, opacity: .35 } : k === 'tent' ? { transparent: true, opacity: .25 } : {}) });
+    const m = new T.InstancedMesh(unitBox, mat, n), M = new T.Matrix4();
+    for (let j = 0; j < n; j++) {
+      const i = j * 12, c = V(a, i), ax = [3, 6, 9].map(o => V(a, i + o).multiplyScalar(2));
+      for (let q = 0; q < 3; q++) if (ax[q].lengthSq() < 1e-4) ax[q].crossVectors(ax[(q + 1) % 3], ax[(q + 2) % 3]).setLength(.03);  // caixes planes (pantalles): un gruix mínim
+      M.makeBasis(ax[0], ax[1], ax[2]).setPosition(c); m.setMatrixAt(j, M);
+    }
+    scene.add(m);
+  }
+  const fx = mdl.fix || {};
+  if (fx.f1) dots(Array.from({ length: Math.floor(fx.f1.length / 3) }, (_, j) => V(fx.f1, j * 3)), .14, pal.dot1);
+  if (fx.f2) dots(Array.from({ length: Math.floor(fx.f2.length / 3) }, (_, j) => V(fx.f2, j * 3)), .12, pal.dot2);
+}
+// Escena «efectiva» per a la vista: la de FEST o, amb model, les mides del disseny (carpa, pantalla, FOH, davant de l'escenari)
+function mc3dSc(sc, mdl) {
+  if (!mdl) return sc;
+  const t = mdl.tent || sc.tent, scr = mdl.screen || [-t.len / 2 + 4, 0, 6], front = mdl.front != null ? mdl.front : scr[0] + 6, foh = mdl.foh || [t.len / 2 - 4, 0];
+  return { ...sc, tent: { ...sc.tent, ...t }, stage: { ...sc.stage, h: 0 }, screen: { ...sc.screen, x: scr[0], z0: 0, h: scr[2] * 2 }, barrier: { ...sc.barrier, x: front + 1.5 }, foh: { ...sc.foh, x0: foh[0] - 2, x1: foh[0] + 2 } };
+}
+const mc3dModelUrl = sc => !sc.model ? '' : typeof sc.model === 'string' ? sc.model : sc.model[mcDay + 1] || '';
+const mc3dModels = {};
+function mc3dFetch(url) {
+  if (!mc3dModels[url]) mc3dModels[url] = fetch(url).then(r => r.ok ? r.json() : null).then(j => j && j.v === 1 ? j : null).catch(() => null)
+    .then(j => { if (!j) delete mc3dModels[url]; return j; });  // si falla, es torna a provar el pròxim cop
+  return mc3dModels[url];
+}
 // Marques de les càmeres: pal fins a terra, anella a terra i el con de visió (cap on mira i com d'obert)
 function mc3dCams() {
   if (!mc3d) return;
@@ -6952,8 +7001,10 @@ function mc3dPinsPos() {
   }
 }
 const MC3D_HOME = { az: -.8, pol: .98, rad: 84, tx: 0, tz: 0 };  // com la isomètrica del plànol: escenari a dalt a la dreta
+// (30-11) Amb un model més gran que la carpa de 64 m, la vista inicial s'allunya en proporció (el de 85 m: ~112)
+const mc3dHome = () => ({ ...MC3D_HOME, rad: Math.round(MC3D_HOME.rad * Math.max(1, ((mc3d && mc3d.sc && mc3d.sc.tent.len) || 64) / 64)) });
 const mc3dClamp = m => {
-  const t = m.s.scene3d.tent;
+  const t = m.sc.tent;
   m.rad = Math.max(6, Math.min(130, m.rad)); m.pol = Math.max(.12, Math.min(1.45, m.pol));
   m.tx = Math.max(-t.len / 2, Math.min(t.len / 2, m.tx)); m.tz = Math.max(-t.wid / 2, Math.min(t.wid / 2, m.tz));
 };
@@ -6997,9 +7048,10 @@ async function mc3dAttach() {
   if (!wrap) return;
   const s = MC.find(x => x.stage === wrap.dataset.scene);
   if (!s || !s.scene3d || !ONLINE) return;
-  const T = await mc3dLoad();
+  const url = mc3dModelUrl(s.scene3d);
+  const [T, mdl] = await Promise.all([mc3dLoad(), url ? mc3dFetch(url) : null]);
   if (!T || !document.body.contains(wrap)) return;
-  const look = mc3dLook(), pal = MC3D_PAL[look];
+  const look = mc3dLook(), pal = MC3D_PAL[look], mkey = mdl ? url : '';
   try {
     if (!mc3d) {
       const ren = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
@@ -7010,9 +7062,11 @@ async function mc3dAttach() {
       ren.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); document.querySelector('#multi .on3d')?.classList.remove('on3d'); });
       ren.domElement.addEventListener('webglcontextrestored', () => { try { mc3d.ren.dispose(); } catch (er) {} mc3d = null; if (TAB === 'multi') mc3dAttach(); });
     }
-    if (mc3d.stage !== s.stage || mc3d.look !== look) {
+    if (mc3d.stage !== s.stage || mc3d.look !== look || mc3d.mkey !== mkey) {
       if (mc3d.scene) mc3d.scene.traverse(o => { o.geometry && o.geometry.dispose(); const mt = o.material; if (mt) { mt.map && mt.map.dispose(); mt.dispose(); } });
-      Object.assign(mc3d, mc3dBuild(T, s.scene3d, pal), { stage: s.stage, look, s });
+      const newPlace = mc3d.stage !== s.stage || mc3d.mkey !== mkey;
+      Object.assign(mc3d, mc3dBuild(T, mc3dSc(s.scene3d, mdl), pal, mdl), { stage: s.stage, look, s, mkey, sc: mc3dSc(s.scene3d, mdl) });
+      if (newPlace && !mc3d.focus) Object.assign(mc3d, mc3dHome());  // un altre escenari o un altre dia amb un altre disseny: vista inicial
       mc3d.ren.setClearColor(pal.bg || 0, pal.bg ? 1 : 0);
     }
   } catch (e) { mc3d = null; return; }  // sense WebGL: es queda la il·lustració
@@ -7031,7 +7085,7 @@ async function mc3dAttach() {
 // El primer cop que s'obre: la carpa es dibuixa d'un extrem a l'altre (un pla de tall que avança), com qui traça el plànol
 let mc3dShown = false;
 function mc3dReveal() {
-  const m = mc3d, T = m.T, L = m.s.scene3d.tent.len / 2 + 2, pl = new T.Plane(new T.Vector3(-1, 0, 0), -L), t0 = performance.now();
+  const m = mc3d, T = m.T, L = m.sc.tent.len / 2 + 2, pl = new T.Plane(new T.Vector3(-1, 0, 0), -L), t0 = performance.now();
   m.ren.clippingPlanes = [pl];
   const step = now => {
     const k = Math.min(1, (now - t0) / 1500), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
@@ -7109,7 +7163,7 @@ function mc3dTouch(cv) {
       ptr.set(e.pointerId, [e.clientX, e.clientY]);
       if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 8) tap.moved = true;
       if (drag) {
-        const h = ground(e.clientX, e.clientY), t = m.s.scene3d.tent;
+        const h = ground(e.clientX, e.clientY), t = m.sc.tent;
         if (h) {
           const q = mcEd.draft[drag.c.id] || (mcEd.draft[drag.c.id] = { ...m.pos[drag.c.id], p: m.pos[drag.c.id].p.slice() });
           q.p[0] = Math.round(Math.max(-t.len / 2, Math.min(t.len / 2, h[0] + drag.off[0])) * 10) / 10;
@@ -7143,7 +7197,7 @@ function mc3dTouch(cv) {
     if (tap && !tap.moved && tnow - tap.t < 280) {
       const c = !mcEd && pick(tap.x, tap.y);
       if (c) { lastTap = 0; if (mc3d.focus === c.id) mcOpenSheet(mcKey(c)); else mc3dFocus(c); return; }   // 1r toc: hi vola · 2n toc: la seva fitxa
-      if (tnow - lastTap < 350 && Math.hypot(tap.x - lastXY[0], tap.y - lastXY[1]) < 40) { lastTap = 0; if (mc3d.focus) { mc3d.focus = ''; mc3dCams(); } mc3dGo(MC3D_HOME); }
+      if (tnow - lastTap < 350 && Math.hypot(tap.x - lastXY[0], tap.y - lastXY[1]) < 40) { lastTap = 0; if (mc3d.focus) { mc3d.focus = ''; mc3dCams(); } mc3dGo(mc3dHome()); }
       else { lastTap = tnow; lastXY = [tap.x, tap.y]; }
       return;
     }
@@ -7231,7 +7285,7 @@ document.getElementById('multi').addEventListener('click', e => {
   e.stopPropagation();
   const a = t.dataset.mc3d, b = t.dataset.mced;
   if (a === 'fold') { mcFold = !mcFold; try { localStorage.setItem(MC_FOLD, mcFold ? '1' : ''); } catch (er) {} mc3dFoldPaint(); if (!mcFold) mc3dDraw(); }
-  else if (a === 'home') mc3dGo(MC3D_HOME);
+  else if (a === 'home') mc3dGo(mc3dHome());
   else if (a === 'look') { mcLook = mc3dLook() === 'plano' ? 'noche' : 'plano'; try { localStorage.setItem(MC3D_LK, mcLook); } catch (er) {} mc3dAttach(); }
   else if (a === 'edit') mc3dEdit(true);
   else if (t.dataset.mcsel) { const c = mc3d.byKey[t.dataset.mcsel]; if (c) { mcEd.sel = c.id; mc3dCams(); mc3dEdPaint(); mc3dDraw(); } }
