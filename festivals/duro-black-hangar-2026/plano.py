@@ -126,16 +126,13 @@ for clip in (' clip-path="url(#rc)"', ' clip-path="url(#stub)"'):
         f'<path d="{smooth(GRAV)}" fill="none" stroke="url(#grit)" stroke-width="36"/></g>')
 defs.append('<clipPath id="stub"><polygon points="1447,400 1470,470 1640,380 1560,280"/></clipPath>')
 # Bosc dins la tanca (sud): vora de copes
-FOREST_IN = [(395,975),(480,985),(560,1018),(640,990),(720,958),(800,925),(900,893),(1000,868),(1100,862),(1140,905),(1230,985),
+FOREST_IN = [(378,1074),(450,1078),(530,1066),(600,1036),(660,996),(720,958),(800,925),(900,893),(1000,868),(1100,862),(1140,905),(1230,985),
              (1300,1030),(1350,1062),(1420,1080),(1330,1300),(1150,1560),(640,1300),(360,1110)]
 fd = scallop(FOREST_IN, 32, 9)
-# (01-12, en Pau) clariana en triangle dins el bosc, just darrere (sud) de la punta de la carpa: hi ha el box media
-CLEAR = [(530,1080), (720,958), (630,1215)]   # base sobre la vora del bosc (camí de grava), punta al sud
-defs.append(f'<clipPath id="noclear"><path clip-rule="evenodd" d="M{X0},{Y0} H{X1} V{Y1} H{X0} Z M{pts(CLEAR).replace(" ", " L")} Z"/></clipPath>')
-add(f'<g clip-path="url(#rc)"><g clip-path="url(#noclear)"><path d="{fd}" fill="{FOREST}"/><path d="{fd}" fill="url(#canopy)"/>'
-    f'<path d="{fd}" fill="none" stroke="#33363c" stroke-width="2.2"/></g>'
-    f'<path d="M{pts(CLEAR).replace(" ", " L")} Z" fill="{FIELD}"/><path d="M{pts(CLEAR).replace(" ", " L")} Z" fill="url(#ground)"/>'
-    f'<path d="M{pts(CLEAR).replace(" ", " L")} Z" fill="none" stroke="#33363c" stroke-width="2.2" stroke-linejoin="round"/></g>')
+# (01-12, en Pau) el bosc fa corba i deixa un triangle de terra entre la tanca oest, la punta de la carpa i els arbres:
+# hi ha el box media
+add(f'<g clip-path="url(#rc)"><path d="{fd}" fill="{FOREST}"/><path d="{fd}" fill="url(#canopy)"/>'
+    f'<path d="{fd}" fill="none" stroke="#33363c" stroke-width="2.2"/></g>')
 T(960, 1205, 'BOSQUE', 'zone', 'middle')
 
 TP('grav', 'CAMINO DE GRAVA', 'grav', '50%', 5)
@@ -214,8 +211,8 @@ add(f'<g transform="translate(1556 528) rotate(71)"><rect x="-50" y="-26" width=
 # acreditacions
 cabin(1752, 882, 72, 28, 55)   # entre la tanca i el Camí, paral·lela al Camí
 # box media: una caseta, alineada amb la tanca
-BOXM = (610, 1095)   # caseta box media (punt GPS d'en Pau)
-cabin(BOXM[0], BOXM[1], 72, 36, AX, 3)   # a la clariana, sobre l'eix del lloc
+BOXM = (498, 1000)   # caseta box media (punt GPS d'en Pau): al triangle de terra, marcat per en Pau 01-12
+cabin(BOXM[0], BOXM[1], 72, 36, -70.2, 3)   # paral·lela a la tanca oest
 # (01-12, en Pau) Sense barres de porta a l'entrada i la sortida: només la icona
 
 # =====================================================================  PICTOGRAMES I ETIQUETES
@@ -247,8 +244,8 @@ mk(1366, 400, 'out'); lab(1366, 400, 'SALIDA', 'PRINCIPAL · A3', 'l')
 mk(1598, 996, 'in'); lab(1598, 996, 'ENTRADA', 'PRINCIPAL · A1–A2')
 mk(1816, 870, 'id', small=True); lab(1816, 870, 'ACREDITACIONES', 'CASETA', small=True)
 mk(1650, 512, 'cross', red=True); lab(1650, 512, 'EMERGENCIAS', 'AMBULANCIAS', red=True)
-leader([(688,1095),(650,1095)])
-mk(728, 1095, 'cam'); lab(728, 1095, 'BOX MEDIA', 'CASETA')
+leader([(518,1010),(600,1110)])
+mk(640, 1130, 'cam'); lab(640, 1130, 'BOX MEDIA', 'CASETA')
 T(2098, 940, 'PASARELA', 'tag', 'middle'); T(2098, 962, 'PORTA 6', 'tag', 'middle')
 
 # =====================================================================  MARC, CARTELA, LLEGENDA, NORD, ESCALA
