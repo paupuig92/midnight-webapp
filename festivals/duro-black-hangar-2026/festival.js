@@ -238,13 +238,21 @@ FEST.multicam = [
 ];
 // Moodboard (01-12-2026, en Pau): referències visuals per a l'equip (Apps → Moodboard). Opcional: sense «mood», la fitxa no surt.
 // Imatges: `python3 mood.py <id> <fitxers o carpeta>` les deixa a img/mood/ (gran + miniatura .t.webp) i escriu les línies per enganxar aquí.
-// colors: [hex, nom] · sections: { name, note (opcional), imgs: [[nom del fitxer sense .webp, peu de foto]] }
-// EXEMPLE amb imatges del cartell i del disseny d'escenari: en Pau hi posarà les seves referències.
+// colors: [hex, nom] · sections: { name, note (opcional), imgs: [[nom del fitxer sense .webp, peu de foto, { v: 1 si és vídeo, url: enllaç a l'original }]] }
+// Aftermovies: GIF d'en Pau (doc «BLACKHANGAR x DURO - Media», p. 15) convertits a mp4. Luz/Escenario/Marca: exemple amb el cartell i el 3D.
 // Compte: entre parèntesis i sense «}» seguit de «;» (build_web.py llegeix FEST fins a l'últim d'aquests)
 FEST.mood = ({
-  note: 'Black Hangar: negro total, líneas de luz finas y los triángulos ámbar. Poco color: que mande la luz.',
+  note: 'Aftermovies de referencia: estabilizador, movimientos suaves, la inmensidad de los escenarios y la gente en primer plano. Los que más me molan: Verknipt y Nacht Wacht.',
   colors: [['#050608', 'Negro hangar'], ['#f2f2f2', 'Blanco línea'], ['#d89878', 'Ámbar triángulos'], ['#1d2fb4', 'Azul Makina'], ['#9a9ca2', 'Gris acero']],
   sections: [
+    { name: 'Aftermovies', note: 'Toca para verlos en movimiento. El enlace abre el aftermovie entero.',
+      imgs: [
+        ['video-verknipt', 'Verknipt · Ziggo Dome 2025', { v: 1, url: 'https://www.youtube.com/watch?v=6NSlEuJJtDo' }],
+        ['video-nacht-wacht', 'Nacht Wacht · Rave of the Year, GelreDome', { v: 1, url: 'https://www.youtube.com/watch?v=Dxa7oQLLkhY' }],
+        ['video-klangkuenstler', 'Klangkuenstler · Outworld Madrid 2025', { v: 1, url: 'https://www.youtube.com/watch?v=CzJt3x0KtDM' }],
+        ['video-tegendraads', 'Tegendraads Indoor 2026', { v: 1, url: 'https://www.youtube.com/watch?v=Gf_4ZTDW1E0' }],
+        ['video-scandal', 'Scandal · Fantasm b2b Winson', { v: 1, url: 'https://www.youtube.com/watch?v=AzWUuYkbMnE' }],
+      ] },
     { name: 'Luz', note: 'Contraluces y líneas finas. La cúpula encendida de arriba abajo.',
       imgs: [['luz-cupula', 'La cúpula se enciende: una línea blanca sobre negro']] },
     { name: 'Escenario', note: 'Diseño de Juanjo Reverte: carpa de 85 m, cabina en el centro.',

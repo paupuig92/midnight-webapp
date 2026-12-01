@@ -1080,6 +1080,7 @@ PAIRS = [
     ('aria-label="Anterior">', 'aria-label="Anterior">'),
     ('id="mdNext" aria-label="Siguiente"', 'id="mdNext" aria-label="Següent"'),
     ("`Color copiado: ${", "`Color copiat: ${"),
+    ("Ver el original ↗</a>", "Veure l’original ↗</a>"),
 ]
 
 

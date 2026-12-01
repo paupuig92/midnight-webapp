@@ -97,6 +97,7 @@ Decisió d'en Pau (18-11): fer-ho abans del Duro, per fases, cadascuna amb el se
 - App nova al hub d'Apps (fitxa ampla al final, `order: 5`): paleta de colors (tocar = copiar l'hex), xips per secció, graella de 2 columnes i visor a pantalla completa (lliscar = passar, avall = tancar). Compartiment propi `mood` (marques `// ==== MOODBOARD ====`, a `PARTS`).
 - Dades a `FEST.mood` (bloc del festival, **després** de l'objecte FEST i entre parèntesis `FEST.mood = ({ … });` perquè build_web.py llegeix FEST fins a l'últim «};»): `note`, `colors: [[hex, nom]]`, `sections: [{ name, note, imgs: [[nom, peu]] }]`. Sense `mood`, la fitxa no surt. Les dades no es tradueixen a ca.html (com l'horari).
 - Decisió d'en Pau (01-12): s'omple per **carpeta del festival** (no pujant des de l'app ni amb enllaços). Cap petició al servidor d'avisos: són fitxers de la web. No es precarreguen (són a `img/mood/`, subcarpeta): el service worker guarda les que es veuen. El del Duro és un EXEMPLE amb imatges del cartell i del 3D; en Pau hi posarà les seves.
+- **Vídeos** (01-12): GIF/mp4/mov → `mood.py` en fa `<nom>.mp4` (H.264 sense so, ~0,5–0,9 MB) + pòster; a `FEST.mood` porten `{ v: 1, url }`. Al visor van en bucle i sense so; el mp4 no es guarda offline (el service worker deixa passar els .mp4), sense xarxa es veu el pòster. `url` = botó «Ver el original ↗». Duro: 5 aftermovies de la p. 15 del doc de Media.
 - Compte: el repositori és públic, les referències també ho seran.
 
 ## Regles
