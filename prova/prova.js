@@ -79,7 +79,7 @@ const srv = http.createServer((q, r) => {
   // Timecode i Momentos: s'obren a sobre (com en tocar la fitxa) i es tanquen
   await step('app-timecode', async () => { await tab('apps'); await p.click('#apps [data-app="tc"]', { timeout: 3000 }); await p.waitForTimeout(600); await p.evaluate(() => safe('timecode', () => tcClose())); });
   await step('app-momentos', async () => { await tab('apps'); await p.click('#apps [data-app="mk"]', { timeout: 3000 }); await p.waitForTimeout(600); await p.evaluate(() => safe('momentos', () => mkCloseList())); });
-  await step('app-moodboard', async () => { await tab('apps'); if (!await p.$('#tabMood:not([hidden])')) return; await p.click('#tabMood', { timeout: 3000 }); await p.click('#mdList [data-k="1"]', { timeout: 3000 }); await p.waitForTimeout(400); await p.click('#mdNext', { timeout: 3000 }); await p.evaluate(() => safe('mood', () => mdClose())); });
+  await step('app-moodboard', async () => { await tab('apps'); if (!await p.$('#tabMood:not([hidden])')) return; await p.click('#tabMood', { timeout: 3000 }); await p.click('#mdList [data-k="1"]', { timeout: 3000 }); await p.waitForTimeout(400); await p.click('#mdNext', { timeout: 3000 }); await p.evaluate(() => safe('mood', () => mdClose())); await p.click('#mdChips [data-si="1"]', { timeout: 3000 }); await p.evaluate(() => safe('mood', () => mdClose())); });
   // (11-11-2026) Festival de diversos dies: baixar l'Excel de tasques i tornar-lo a pujar no pot canviar cap tasca de dia
   // (abans les del segon dia passaven al primer). També la taula de files: afegir una tasca al dia 2 s'hi queda
   await step('excel-dies', async () => {
