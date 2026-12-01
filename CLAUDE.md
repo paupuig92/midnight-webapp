@@ -9,7 +9,7 @@ Midnight Group fa uns 12 festivals l'any: l'app és genèrica i cada festival vi
 Festival actual a l'app: **Duro / Black Hangar**, 5–6 des. 2026, Espai Can Guitet (Montmeló), 11:00–23:00, oberta a l'equip del 30-11 al 8-12. Anteriors: Bass in the Park (24-10), La Castanyada (31-10). `python3 festival.py` diu quin hi ha.
 
 ## On és
-- Web: https://visualcrew.midnightgroup.app (repo `paupuig92/midnight-webapp`, públic; Pages = `main` /docs; l'adreça github.io vella redirigeix)
+- Web: https://visualcrew.midnightgroup.app (Cloudflare Pages, repo `paupuig92/midnight-webapp`, públic, `main` /docs). L'adreça github.io vella serveix la mateixa app, que hi porta (01-12)
 - Artifact de Claude: https://claude.ai/artifact/Pkv7ffjrYcHsyXCdvwwvdd (republicar amb l'Artifact tool sobre `index.html`)
 - Servidor d'avisos: https://midnight-push.midnightgroup.workers.dev (Cloudflare Workers, pla GRATUÏT; en Pau no vol pagar)
 
@@ -79,7 +79,9 @@ Decisió d'en Pau (18-11): fer-ho abans del Duro, per fases, cadascuna amb el se
 - Revisió de seguretat del canvi (18-11): res greu. Arreglat després (cal `instala.sh`): la còpia de la web (pla B del servidor) mai trepitja una de més nova; si no es pot llegir, no es torna a provar abans de 30 s (`DOC_RETRY`); l'editor no pot publicar un fitxer de més de 400 KB.
 - **Projecte de Cloudflare Pages creat el 18-11**: `midnight-webapp` → https://midnight-webapp.pages.dev (repo connectat, branca `main`, carpeta `docs`, sense build, previsualitzacions de branques DESACTIVADES). Provat al Chrome d'en Pau: totes les pàgines 200, `_headers` aplicat, el servidor accepta l'origen. `build_web.py` genera `docs/404.html` (sense ell, Pages torna l'app amb 200 a qualsevol adreça inexistent). El connector de Cloudflare d'aquí pot llegir Pages però no escriure-hi: els canvis es fan al tauler (Chrome d'en Pau).
 - Fases que falten: (2, la resta) projecte de Cloudflare Pages connectat al repo (carpeta `docs/`, sense build), provar a `midnight-webapp.pages.dev` (ja és a `ORIGINS`; si el nom surt diferent, canviar-lo) i passar-hi `visualcrew` (núvol taronja); (3) repo privat uns dies després; (4) regla de límit de peticions.
-- **Tornada enrere**: abans de fer privat el repo, tornar el CNAME `visualcrew` a `paupuig92.github.io` (núvol gris). Després: repo públic + reactivar Pages + CNAME (15–60 min pel certificat). No treure `docs/CNAME`.
+- **01-12 (OK d'en Pau): GitHub Pages SENSE domini propi** (es va treure a Settings → Pages; GitHub va esborrar `docs/CNAME`, main 2c14882). Motiu: amb el domini, github.io ho redirigia tot i els mòbils amb la icona vella de github.io (d'abans del 03-11) es quedaven encallats amb La Castanyada (el service worker no pot actualitzar-se si sw.js torna una redirecció). Ara github.io serveix l'app actual: el SW vell s'actualitza i `MOVED` els porta a visualcrew (comprovat al Chrome d'en Pau). Apagar GitHub Pages del tot i fer privat el repo: després del Duro.
+- **Tornada enrere** (si Cloudflare Pages falla): GitHub → Settings → Pages → Custom domain `visualcrew.midnightgroup.app` (torna a crear `docs/CNAME`) + CNAME `visualcrew` a `paupuig92.github.io` (núvol gris); 15–60 min pel certificat.
+- Worker vell `midnight-app`: el 01-12 es va desconnectar del repo (les seves compilacions automàtiques fallaven a cada push i eren la ❌ de main) i es va esborrar el seu token «midnight-app». Continua fent la redirecció; s'esborra després del Duro.
 - No provat de veritat (només sintaxi/lògica): `instala.sh` (zsh + Cloudflare) i `publica-commit.sh` amb token. `~/.local/bin/publica-midnight` del Mac (fora del repo) baixa de raw.githubusercontent: deixarà de funcionar amb el repo privat → fer servir `./publica-commit.sh`.
 
 ## Usuaris d'organització i avisos clars (01-12-2026, fil «Revisar admin i perfils d'organització») — PUBLICAT 01-12 (main 4649cfe + instala.sh)
