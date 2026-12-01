@@ -1,10 +1,175 @@
 {
  "v": 1,
- "fest": "castanyada-2026",
- "updated": "2026-10-28T17:02:29.911Z",
- "by": "mkt",
+ "fest": "duro-black-hangar-2026",
+ "updated": "2026-12-01T09:07:23.575Z",
+ "by": "prod",
  "notice": "",
- "noticeBy": "",
+ "noticeBy": "prod",
  "noticeTeam": "",
- "sets": null
+ "sets": {
+  "hangar": [
+   {
+    "id": "hangar-0",
+    "a": "11:00",
+    "b": "12:30",
+    "n": "Nhymph",
+    "t": 5,
+    "sub": "",
+    "fx": []
+   },
+   {
+    "id": "hangar-1",
+    "a": "12:30",
+    "b": "13:30",
+    "n": "Anna Jevills",
+    "t": 0,
+    "sub": "",
+    "fx": []
+   },
+   {
+    "id": "hangar-2",
+    "a": "13:30",
+    "b": "14:30",
+    "n": "Cristian Varela",
+    "t": 0,
+    "sub": "Late 90’s – early 00’s set",
+    "fx": []
+   },
+   {
+    "id": "hangar-3",
+    "a": "14:30",
+    "b": "15:30",
+    "n": "Carlos Perez & K-Style",
+    "t": 0,
+    "sub": "Esencia del Norte 00’s",
+    "fx": []
+   },
+   {
+    "id": "hangar-4",
+    "a": "15:30",
+    "b": "17:00",
+    "n": "Héctor Oaks aka DJ Kaos11",
+    "t": 0,
+    "sub": "Bakala set",
+    "fx": []
+   },
+   {
+    "id": "hangar-5",
+    "a": "17:00",
+    "b": "23:00",
+    "n": "Pastis & Buenri & Sisu",
+    "t": 1,
+    "sub": "6 hours set",
+    "fx": []
+   },
+   {
+    "id": "hangar-6",
+    "a": "2/11:00",
+    "b": "2/12:00",
+    "n": "Føbia",
+    "t": 0,
+    "sub": "",
+    "fx": []
+   },
+   {
+    "id": "hangar-7",
+    "a": "2/12:00",
+    "b": "2/13:00",
+    "n": "Anna Jevills",
+    "t": 0,
+    "sub": "",
+    "fx": []
+   },
+   {
+    "id": "hangar-8",
+    "a": "2/13:00",
+    "b": "2/14:00",
+    "n": "Inés Isla",
+    "t": 0,
+    "sub": "",
+    "fx": []
+   },
+   {
+    "id": "hangar-9",
+    "a": "2/14:00",
+    "b": "2/15:00",
+    "n": "H1pnos1s b2b Quince",
+    "t": 0,
+    "sub": "",
+    "fx": []
+   },
+   {
+    "id": "hangar-10",
+    "a": "2/15:00",
+    "b": "2/16:00",
+    "n": "Giø",
+    "t": 0,
+    "sub": "",
+    "fx": []
+   },
+   {
+    "id": "hangar-11",
+    "a": "2/16:00",
+    "b": "2/17:00",
+    "n": "Human Error",
+    "t": 0,
+    "sub": "",
+    "fx": []
+   },
+   {
+    "id": "hangar-12",
+    "a": "2/17:00",
+    "b": "2/18:00",
+    "n": "Carnada",
+    "t": 0,
+    "sub": "",
+    "fx": []
+   },
+   {
+    "id": "hangar-13",
+    "a": "2/18:00",
+    "b": "2/19:00",
+    "n": "Adrián Mills",
+    "t": 0,
+    "sub": "",
+    "fx": []
+   },
+   {
+    "id": "hangar-14",
+    "a": "2/19:00",
+    "b": "2/20:00",
+    "n": "Cloudy",
+    "t": 0,
+    "sub": "",
+    "fx": []
+   },
+   {
+    "id": "hangar-15",
+    "a": "2/20:00",
+    "b": "2/21:00",
+    "n": "Aerea",
+    "t": 0,
+    "sub": "Live",
+    "fx": []
+   },
+   {
+    "id": "hangar-16",
+    "a": "2/21:00",
+    "b": "2/22:00",
+    "n": "Clara Cuvé",
+    "t": 0,
+    "sub": "",
+    "fx": []
+   },
+   {
+    "id": "hangar-17",
+    "a": "2/22:00",
+    "b": "2/23:00",
+    "n": "Kuko b2b Nikolina",
+    "t": 0,
+    "sub": "",
+    "fx": []
+   }
+  ]
+ }
 }
