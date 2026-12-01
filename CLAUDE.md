@@ -35,7 +35,7 @@ Festival actual a l'app: **Duro / Black Hangar**, 5–6 des. 2026, Espai Can Gui
 | `push/retira-web-vella.sh` | (06-11) Retira el worker vell `midnight-app` (còpia del Bass): redirigeix a visualcrew i esborra el service worker dels mòbils que el tenien. Un sol cop, amb l'OK d'en Pau. |
 | `mvr3d.py` | (30-11) Converteix el .mvr del dissenyador d'escenari en el 3D lleuger de «Cámaras» (`festivals/<id>/img/3d-*.json`, un per dia a `scene3d.model`). |
 | `icons/make_icon.swift` | Icona vermella «MIDNIGHT APP» (com la de Midnight Suite). |
-| `festivals/<id>/` | Un festival per carpeta: `festival.js` (bloc FEST) + `img/` (banner, logos, fonts, il·lustracions). Ja no hi ha `img/` general. |
+| `festivals/<id>/` | Un festival per carpeta: `festival.js` (bloc FEST) + `img/` (banner, logos, fonts, il·lustracions, plànols de `maps`). Ja no hi ha `img/` general. |
 
 ## Com funciona
 - L'app llegeix `changes.json` cada 3 min (cada minut en mode pantalla/TV, i en tornar a primer pla o estirar avall) i `tasks.json` cada 2 min → tothom veu els canvis en pocs minuts. Si falla la connexió es queda l'últim horari bo i diu «sin conexión».
@@ -94,6 +94,18 @@ Decisió d'en Pau (18-11): fer-ho abans del Duro, per fases, cadascuna amb el se
 - **Un sol pas (01-12 tarda, en Pau)**: ja no hi ha la targeta «Admin» a Ajustes. A «¿Quién eres?» tries qui ets: la cara d'un admin (p. ex. Pau) porta cadenat i en tocar-la demana la contrasenya allà mateix (formulari amb usuari invisible = el nom, per al Llavero); «Entrar sin contraseña (solo ver)» = lector. Els admins que no són a l'equip surten a «¿Eres de la organización?». `GET /admin/names` (públic, límit `doc`; l'app el demana en obrir el selector, com a molt cada 10 min, desat a `midnight-admn-v1`); `/admin/login` i `/gate/login` accepten `u` (clau de l'usuari): la contrasenya ha de ser d'aquell. Triar un altre perfil tanca la sessió d'admin (amb confirmació). Amb sessió, Ajustes mostra «Editar horario, avisos y tareas · Has entrado como X». El nucli avisa amb l'event `midnight-adm` (no crida les apps).
 - Proves: `prova/servidor.mjs` (72, inclou usuaris i textos), **`prova/admin.mjs`** (27, inclou el pas únic; Chromium: Pau entra, posa contrasenya a Producción, sessió desada, canvi signat, tasques de dues persones juntades).
 - Després de publicar: en Pau entra amb la seva contrasenya → Usuarios → posa contrasenya a Producción i a Organización i els la dona en persona.
+
+## Mapa del Duro i Momentos fora (01-12-2026, fil «Afegir app de mapa a Apps») — NO PUBLICAT
+- L'app **Mapa** ja era genèrica (`FEST.maps`, Castanyada/Cabró Rock): `{ img, title, alt, geo?, text?, links?, dark? }`.
+- Duro: **plànol propi** amb l'estètica del Black Hangar (en Pau: el PDF és només referència; v2 redissenyada amb un expert en mapes de festival, sense Organització/Camerinos per decisió d'en Pau; entorn situat a ull amb la vista de satèl·lit d'en Pau) = `festivals/duro-black-hangar-2026/img/plano.svg` (~71 KB, fonts del festival incrustades i retallades; viewBox 300 10 1880 1540; ruïna de Can Guitet = la L grisa del CAD). El genera `festivals/duro-black-hangar-2026/plano.py` (fora d'`img/`, no es publica) a partir del PDF «2026 11 24 Plànols DURO CFA_1.0» (1/600): coordenades = píxels del PDF retallat a 2000 px (~7,8 px/m, nord ≈ amunt). Per canviar-lo: editar plano.py → `python3 festivals/duro-black-hangar-2026/plano.py festivals/duro-black-hangar-2026/img festivals/duro-black-hangar-2026/img/plano.svg` (cal `pip install fonttools brotli`).
+- Simplificat per en Pau (01-12): NOMÉS carpa Black Hangar, Can Guitet com una línia en L (la casa, en Pau: «és com una línia»), foodtrucks, entrada, sortida, emergències (ambulàncies), acreditacions, box media (una caseta, al triangle de terra entre la tanca oest, la punta SO de la carpa i el bosc, marcat per en Pau 01-12) i estructures. FORA (no tornar-hi): sortides i accessos d'emergència, WC, cashless, aigua, lockers, containers, escenari, FOH, generadors, Organització, recorregut a peu, barres de porta (entrada/sortida només amb icona) i casetes del costat de les ambulàncies.
+- **GPS «Dónde estoy»**: 5 punts d'en Pau de Google Maps (escenari, entrada principal, acreditacions, sortida principal A3, caseta box media). Provat a Chromium amb ubicació simulada.
+- `build_web.py` ara també posa els `.svg` d'`img/` a la cache del SW (sense cobertura); `prova.js` serveix `.svg`.
+- Nou `dark: 'invert'` (opcional per mapa): plànols CAD en blanc es giren en tema fosc (`.mapbox.inv`). El Duro ja no el fa servir.
+- Zoom: toc = 2,5× al punt tocat (abans 230%); **pessic amb dos dits 1×–6×** (`mapZoom`, touch events a `#mapList`, `touch-action: pan-x pan-y`); ampliat, el requadre creix fins al 62% de la pantalla.
+- Sense `geo` la fitxa diu «Plano» (no «GPS»). Fitxa Mapa: mitja amplada al costat de Multicams si n'hi ha; ample si no.
+- **Momentos fora del hub** (en Pau, 01-12): la fitxa porta `hidden` a l'HTML. El codi, les marques del mòbil (localStorage) i les del servidor (`/mk`) es queden; sense marcar res no fa cap petició. Tornar-la: treure `hidden` de `data-app="mk"`.
+- Toca build_web.py i porta imatge nova: cal fusionar la branca sencera i `publica-web.sh` (sense instala.sh).
 
 ## Regles
 - **Abans de publicar (`publica-web.sh` o `push/instala.sh`) SEMPRE preguntar a en Pau** (28-10-2026).

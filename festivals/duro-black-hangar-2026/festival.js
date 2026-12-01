@@ -13,6 +13,17 @@ const FEST = {
   // Sense «open»: 7 dies abans → l'endemà de l'últim dia
   open: ['2026-11-30', '2026-12-08'],
   geo: [41.5536, 2.2492],       // on és el recinte (Sol i Tiempo, si no hi ha mapa): Espai Can Guitet, Montmeló
+  // Mapa (01-12): plànol propi amb l'estètica del Black Hangar (img/plano.svg, el genera plano.py a partir del PDF tècnic
+  // «2026 11 24 Plànols DURO CFA_1.0», 1/600). SVG: nítid amb qualsevol zoom i ~71 KB (redissenyat amb un expert en mapes, 01-12). Punts GPS d'en Pau (Google Maps, 01-12) → [lat, lon, x, y]
+  maps: [
+    { img: 'img/plano.svg', title: 'El plano',
+      alt: 'Plano del recinto: carpa Black Hangar, entrada y salida, acreditaciones, foodtrucks, box media, ambulancias y la masía Can Guitet',
+      geo: [[41.56411949615225, 2.2499934146431886, 0.1915, 0.5273],  // Escenari (centre)
+            [41.56386507868563, 2.251451155145388, 0.6702, 0.6006],  // Entrada principal
+            [41.563889078191266, 2.2517009787751037, 0.7723, 0.5662],  // Acreditacions
+            [41.56447789808254, 2.251225079967539, 0.6011, 0.2532],  // Sortida principal (A3)
+            [41.563690135612035, 2.2496714705029337, 0.1053, 0.6429]] },  // Caseta / box media
+  ],
   // Diversos dies (opcional): un nom per dia, seguits a partir de «date». Cada dia de «start» a «end». A l'horari, «2/11:00» = 2n dia
   days: ['Sábado 5', 'Domingo 6'],
   start: '11:00', end: '23:00',

@@ -763,11 +763,13 @@ body.tvon { overflow: hidden; }
 .tvone .o-cue { margin-top: auto; }
 .tvone .o-cue .fx { font-size: 1em; }
 .tvst .btn { border-color: var(--sc, var(--line)); }
-.mapbox { box-sizing: border-box; overflow: auto; border-radius: 12px; border: 1px solid var(--rule); background: var(--panel); overscroll-behavior: contain; }
+.mapbox { box-sizing: border-box; overflow: auto; border-radius: 12px; border: 1px solid var(--rule); background: var(--panel); overscroll-behavior: contain; touch-action: pan-x pan-y; }  /* (01-12) el pessic el fa l'app (mapZoom), no el navegador */
 .mapbox .mapin { position: relative; width: 100%; }
 .mapbox.z .mapin { width: 230%; }
 .mapbox img { display: block; width: 100%; height: auto; cursor: zoom-in; }
 .mapbox.z img { cursor: zoom-out; }
+/* (01-12) Plànols tècnics en blanc (CAD): en tema fosc es giren (blanc → negre) i els colors tornen al seu to. Opcional per mapa: «dark: 'invert'» */
+html:not([data-theme="light"]) .mapbox.inv img { filter: invert(1) hue-rotate(180deg); }
 .gpsdot, .gpsacc { position: absolute; transform: translate(-50%, -50%); pointer-events: none; border-radius: 50%; }
 .gpsdot { width: 6px; height: 6px; background: #1a73e8; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.4); z-index: 3; animation: gpsp 2s ease-in-out infinite; }
 /* con de la direcció (com a Google Maps): surt del punt cap on mira el mòbil */
@@ -1902,9 +1904,9 @@ body[data-tab="apps"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 
       <button type="button" class="apptile w tc" data-app="tc" style="--ac:#f5f5f5"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3.5 10h17v9.5a1.5 1.5 0 01-1.5 1.5H5a1.5 1.5 0 01-1.5-1.5z M3.2 9.6l-.6-3a1.5 1.5 0 011.2-1.8l13.6-2.6a1.5 1.5 0 011.8 1.2l.6 3z M7.5 4.6l2.6 4 M12.5 3.6l2.6 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><b>Timecode</b><span class="big mono" id="ap-tc-big">00:00:00<small>:00</small></span><small>Hora real con fotogramas, destello y pitido para sincronizar cámaras</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       <button type="button" class="apptile" data-tab="tiempo" id="tabTiempo" style="--ac:#4b9bff"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 18.5h10.2a4.3 4.3 0 00.6-8.6A6 6 0 006.4 11a3.8 3.8 0 00.6 7.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>Tiempo</b><span class="big" id="ap-tiempo-big">—</span><small id="ap-tiempo">Lluvia: radar y previsión</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       <button type="button" class="apptile" data-tab="sol" id="tabSol" style="--ac:#f2a93b"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>Sol</b><span class="big" id="ap-sol-big">—</span><small id="ap-sol">Luz, hora dorada y brújula</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
-      <button type="button" class="apptile" data-app="mk" style="--ac:#ffd23b"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>Momentos</b><span class="big" id="ap-mk-big">0</span><small id="ap-mk">Marcas para la edición</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+      <button type="button" class="apptile" data-app="mk" hidden style="--ac:#ffd23b"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>Momentos</b><span class="big" id="ap-mk-big">0</span><small id="ap-mk">Marcas para la edición</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       <button type="button" class="apptile" data-tab="multi" id="tabMulti" hidden style="--ac:#ff3b3b"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2.5" y="7" width="13" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 10.5l5.5-3v9l-5.5-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>Multicams</b><span class="big" id="ap-multi-big">—</span><small id="ap-multi">Dónde va cada cámara y quién graba</small><span class="dots" id="ap-multi-dots" aria-hidden="true"></span><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
-      <button type="button" class="apptile w" data-tab="mapa" id="tabMapa" hidden style="--ac:#3ddc97"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z M9 4.5v13M15 6.5v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>Mapa</b><span class="big" id="ap-mapa-big">GPS</span><small>El recinto y dónde estás</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+      <button type="button" class="apptile w" data-tab="mapa" id="tabMapa" hidden style="--ac:#3ddc97"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z M9 4.5v13M15 6.5v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>Mapa</b><span class="big" id="ap-mapa-big">GPS</span><small id="ap-mapa">El recinto y dónde estás</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
     </div>
   </section>
   <section id="tiempo" aria-labelledby="tqH">
@@ -1962,7 +1964,7 @@ body[data-tab="apps"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 
 
   <section id="mapa" hidden>
     <div id="mapList"></div>
-    <p class="legend">Toca un mapa para ampliarlo y muévelo con el dedo. Vuelve a tocar para verlo entero.</p>
+    <p class="legend">Toca un mapa para ampliarlo, o pellízcalo con dos dedos para acercarte más. Muévelo con el dedo. Vuelve a tocar para verlo entero.</p>
   </section>
 
   <section class="tvbox tvsec" id="pantallaSec">
@@ -2420,6 +2422,17 @@ const FEST = {
   // Sense «open»: 7 dies abans → l'endemà de l'últim dia
   open: ['2026-11-30', '2026-12-08'],
   geo: [41.5536, 2.2492],       // on és el recinte (Sol i Tiempo, si no hi ha mapa): Espai Can Guitet, Montmeló
+  // Mapa (01-12): plànol propi amb l'estètica del Black Hangar (img/plano.svg, el genera plano.py a partir del PDF tècnic
+  // «2026 11 24 Plànols DURO CFA_1.0», 1/600). SVG: nítid amb qualsevol zoom i ~71 KB (redissenyat amb un expert en mapes, 01-12). Punts GPS d'en Pau (Google Maps, 01-12) → [lat, lon, x, y]
+  maps: [
+    { img: 'img/plano.svg', title: 'El plano',
+      alt: 'Plano del recinto: carpa Black Hangar, entrada y salida, acreditaciones, foodtrucks, box media, ambulancias y la masía Can Guitet',
+      geo: [[41.56411949615225, 2.2499934146431886, 0.1915, 0.5273],  // Escenari (centre)
+            [41.56386507868563, 2.251451155145388, 0.6702, 0.6006],  // Entrada principal
+            [41.563889078191266, 2.2517009787751037, 0.7723, 0.5662],  // Acreditacions
+            [41.56447789808254, 2.251225079967539, 0.6011, 0.2532],  // Sortida principal (A3)
+            [41.563690135612035, 2.2496714705029337, 0.1053, 0.6429]] },  // Caseta / box media
+  ],
   // Diversos dies (opcional): un nom per dia, seguits a partir de «date». Cada dia de «start» a «end». A l'horari, «2/11:00» = 2n dia
   days: ['Sábado 5', 'Domingo 6'],
   start: '11:00', end: '23:00',
@@ -4110,9 +4123,14 @@ document.getElementById('tvStages').addEventListener('click', e => { const b = e
 // Mapa del recinte: tocar amplia (al punt tocat) i es mou amb el dit; tornar a tocar el mostra sencer
 const MAPS = FEST.maps || (FEST.map ? [{ img: FEST.map, title: 'Mapa del recinto' }] : []);
 document.getElementById('tabMapa').hidden = !MAPS.length;
+// (01-12) Momentos, fora del hub (en Pau): la fitxa porta «hidden» a l'HTML; el codi i les marques guardades es queden (treure «hidden» la torna).
+// Fitxes en parelles: si Cámaras hi és, Mapa s'hi posa al costat (mitja amplada); si no, ample
+document.getElementById('tabMapa').classList.toggle('w', !(Array.isArray(FEST.multicam) && FEST.multicam.length));
+// Sense punts GPS al mapa, la fitxa no promet «Dónde estoy»
+if (MAPS.length && !MAPS.some(m => m.geo)) { document.getElementById('ap-mapa-big').textContent = 'Plano'; document.getElementById('ap-mapa').textContent = 'El recinto, con zoom y sin conexión'; }
 if (MAPS.length) {
   document.getElementById('mapList').innerHTML = MAPS.map(m => `<div class="mapit"><h2>${html(m.title)}</h2>
-    <div class="mapbox"><div class="mapin"><img src="${m.img}" alt="${html(m.alt || m.title)}" decoding="async" loading="lazy">${m.geo ? '<i class="gpsacc" hidden></i><i class="gpscone" hidden></i><i class="gpsdot" hidden></i>' : ''}</div></div>
+    <div class="mapbox${m.dark === 'invert' ? ' inv' : ''}"><div class="mapin"><img src="${m.img}" alt="${html(m.alt || m.title)}" decoding="async" loading="lazy">${m.geo ? '<i class="gpsacc" hidden></i><i class="gpscone" hidden></i><i class="gpsdot" hidden></i>' : ''}</div></div>
     ${m.geo ? `<div class="gpsbar"><button type="button" class="btn gpsbtn">${ICO.loc}<span>Dónde estoy</span></button><span class="note gpsmsg" role="status"></span></div>` : ''}
     ${m.text || m.links ? `<div class="mapaddr">${m.text ? `<p>${html(m.text)}</p>` : ''}${(m.links || []).map((l, i) => i ? `<a class="linkbtn" href="${l}" target="_blank" rel="noopener">¿No sale bien? Prueba esta otra ubicación</a>` : `<a class="btn primary" href="${l}" target="_blank" rel="noopener">${ICO.loc}Abrir en Google Maps</a>`).join('')}</div>` : ''}</div>`).join('');
   document.getElementById('mapa').hidden = false;
@@ -4120,11 +4138,49 @@ if (MAPS.length) {
     if (e.target.closest('.gpsbtn')) return gpsToggle(e.target.closest('.mapit'));
     const mi = e.target.closest('.mapbox img');
     if (!mi) return;
-    const box = mi.closest('.mapbox'), r = mi.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
-    box.style.height = box.classList.contains('z') ? '' : box.getBoundingClientRect().height + 'px';  // el requadre no canvia de mida, només s'amplia la imatge
-    box.classList.toggle('z');
-    if (box.classList.contains('z')) { box.scrollLeft = fx * mi.offsetWidth - box.clientWidth / 2; box.scrollTop = fy * mi.offsetHeight - box.clientHeight / 2; }
+    const box = mi.closest('.mapbox');
+    if (Date.now() - (box._pz || 0) < 450) return;  // acaba de pessigar: aquest toc no compta
+    if ((box._z || 1) > 1.01) return mapZoom(box, 1);
+    const r = box.getBoundingClientRect();
+    mapZoom(box, 2.5, e.clientX, e.clientY);
+    // el punt tocat, al mig del requadre
+    box.scrollLeft += e.clientX - r.left - box.clientWidth / 2; box.scrollTop += e.clientY - r.top - box.clientHeight / 2;
   });
+  // (01-12) Pessic amb dos dits dins del mapa (1×–6×): el punt que hi ha entre els dits es queda entre els dits (també en moure'ls)
+  const pz = { box: null };
+  const two = e => { const [a, b] = e.touches; return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 }; };
+  const ml = document.getElementById('mapList');
+  ml.addEventListener('touchstart', e => {
+    const box = e.target.closest('.mapbox'); if (!box || e.touches.length !== 2) return;
+    e.preventDefault();
+    const t = two(e), z = box._z || 1;
+    mapZoom(box, z);  // fixa l'alçada del requadre abans de començar
+    const r = box.getBoundingClientRect();
+    Object.assign(pz, { box, d0: t.d, z0: z, px: (box.scrollLeft + t.x - r.left) / z, py: (box.scrollTop + t.y - r.top) / z });
+  }, { passive: false });
+  ml.addEventListener('touchmove', e => {
+    if (!pz.box || e.touches.length !== 2) return;
+    e.preventDefault();
+    const t = two(e), box = pz.box, z = mapZoom(box, pz.z0 * t.d / pz.d0), r = box.getBoundingClientRect();
+    box.scrollLeft = pz.px * z - (t.x - r.left); box.scrollTop = pz.py * z - (t.y - r.top);
+  }, { passive: false });
+  const pzEnd = e => { if (pz.box && e.touches.length < 2) { pz.box._pz = Date.now(); if ((pz.box._z || 1) < 1.08) mapZoom(pz.box, 1); pz.box = null; } };
+  ml.addEventListener('touchend', pzEnd); ml.addEventListener('touchcancel', pzEnd);
+  // Safari: que el pessic no ampliï la pàgina sencera
+  for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) ml.addEventListener(ev, e => { if (e.target.closest('.mapbox')) e.preventDefault(); }, { passive: false });
+}
+// Amplia un mapa (z = 1 el mostra sencer). Amb cx/cy (punt de la pantalla), aquell punt no es mou. Torna el zoom aplicat
+function mapZoom(box, z, cx, cy) {
+  z = Math.min(6, Math.max(1, z));
+  const old = box._z || 1, r = box.getBoundingClientRect(), img = box.querySelector('img');
+  if (z <= 1) { box._z = 1; box.classList.remove('z'); box.querySelector('.mapin').style.width = ''; box.style.height = ''; return 1; }
+  // ampliat: el requadre es fa més alt (fins al 62% de la pantalla) i no canvia mentre s'amplia
+  if (!box.classList.contains('z')) box.style.height = Math.max(r.height, Math.min(innerHeight * .62, (img.offsetHeight || r.height) * 2)) + 'px';
+  if (cx === undefined) { cx = r.left + box.clientWidth / 2; cy = r.top + box.clientHeight / 2; }
+  const px = (box.scrollLeft + cx - r.left) / old, py = (box.scrollTop + cy - r.top) / old;
+  box._z = z; box.classList.add('z'); box.querySelector('.mapin').style.width = z * 100 + '%';
+  box.scrollLeft = px * z - (cx - r.left); box.scrollTop = py * z - (cy - r.top);
+  return z;
 }
 // «Dónde estoy»: el punt del GPS sobre el plànol. Amb 3 punts coneguts (lat/lon → x/y) es fa una transformació afí,
 // que també absorbeix que el plànol està girat i no del tot a escala. Només es demana la ubicació en tocar el botó

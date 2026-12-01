@@ -311,7 +311,7 @@ _imgs = sorted(f for f in IMG.iterdir() if f.is_file() and not f.name.startswith
 version = hashlib.sha1((page + page_ca).encode() + b"".join(f.name.encode() + f.read_bytes() for f in _imgs)).hexdigest()[:8]
 (OUT / "sw.js").write_text(f"""const VERSION = 'bitp-{version}';
 const FILES = ['./', 'ca', 'manifest.webmanifest', 'icon-32.png', 'icon-180.png', 'icon-192.png', 'icon-512.png',
-  {json.dumps(sorted(IMGURL + f.name for f in _imgs if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp") or f.name in _fontfiles) + (["vendor/three-0.170.0.module.min.js"] if USES3D else []))[1:-1]}];
+  {json.dumps(sorted(IMGURL + f.name for f in _imgs if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp", ".svg") or f.name in _fontfiles) + (["vendor/three-0.170.0.module.min.js"] if USES3D else []))[1:-1]}];
 
 // cache: 'reload' salta la cache HTTP de GitHub Pages (10 min): així la versió nova no es guarda amb fitxers vells
 self.addEventListener('install', e => {{
