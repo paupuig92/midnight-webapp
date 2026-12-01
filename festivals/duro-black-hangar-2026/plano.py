@@ -95,12 +95,13 @@ _L = math.dist(_C1, _C2); _u = ((_C2[0]-_C1[0])/_L, (_C2[1]-_C1[1])/_L); _p = (-
 W_TOP = (_C1[0] + _p[0]*(_R+40) - _u[0]*110, _C1[1] + _p[1]*(_R+40) - _u[1]*110)   # tram oest = carpa + 40 px
 W_BOT = (_C2[0] + _p[0]*(_R+40) - _u[0]*67, _C2[1] + _p[1]*(_R+40) - _u[1]*67)
 NW = (740, 110); NE = along(NW, EA, 465)
-SW_C = (407, 1262); SE_C = along(SW_C, EA, 155)
 _diag = lambda x: 1500 - (1125 - x) * 0.5574                           # tanca sud (diagonal del CAD)
-_t = next(t for t in range(0, 200) if along(SE_C, NA, t)[1] <= _diag(along(SE_C, NA, t)[0]))
-SE_N = along(SE_C, NA, _t)
+# cantonada SO: la diagonal sud del CAD es troba amb el tram oest (sense la butxaca vella del box media)
+_wd = ((W_BOT[0]-385)/math.dist(W_BOT, (385,1050)), (W_BOT[1]-1050)/math.dist(W_BOT, (385,1050)))
+_k = next(k/10 for k in range(0, 2000) if 1050 - _wd[1]*k/10 >= _diag(385 - _wd[0]*k/10))
+SW_X = (385 - _wd[0]*_k, 1050 - _wd[1]*_k)
 FENCE = [NW, NE, (1255,98), (1340,285), (1385,322), (1575,690), (1722,832), (1612,898), (1405,1075), (1250,1290),
-         (1125,1500), SE_N, SE_C, SW_C, along(SW_C, NA, 213), W_BOT, W_TOP]
+         (1125,1500), SW_X, W_BOT, W_TOP]
 # Obertures (portes): (índex del tram, des de, fins a) en px al llarg del tram
 GAPS = {4: (40, 124), 7: (8, 130)}                                     # sortida A3 · entrada A1–A2
 def fence_path():
@@ -125,11 +126,16 @@ for clip in (' clip-path="url(#rc)"', ' clip-path="url(#stub)"'):
         f'<path d="{smooth(GRAV)}" fill="none" stroke="url(#grit)" stroke-width="36"/></g>')
 defs.append('<clipPath id="stub"><polygon points="1447,400 1470,470 1640,380 1560,280"/></clipPath>')
 # Bosc dins la tanca (sud): vora de copes
-FOREST_IN = [(395,1130),(470,1100),(560,1060),(640,990),(720,958),(800,925),(900,893),(1000,868),(1100,862),(1140,905),(1230,985),
-             (1300,1030),(1350,1062),(1420,1080),(1330,1300),(1150,1560),(640,1300),(585,1250),(570,1160),(480,1150),(395,1160)]
+FOREST_IN = [(395,975),(480,985),(560,1018),(640,990),(720,958),(800,925),(900,893),(1000,868),(1100,862),(1140,905),(1230,985),
+             (1300,1030),(1350,1062),(1420,1080),(1330,1300),(1150,1560),(640,1300),(360,1110)]
 fd = scallop(FOREST_IN, 32, 9)
-add(f'<g clip-path="url(#rc)"><path d="{fd}" fill="{FOREST}"/><path d="{fd}" fill="url(#canopy)"/>'
-    f'<path d="{fd}" fill="none" stroke="#33363c" stroke-width="2.2"/></g>')
+# (01-12, en Pau) clariana en triangle dins el bosc, just darrere (sud) de la punta de la carpa: hi ha el box media
+CLEAR = [(530,1080), (720,958), (630,1215)]   # base sobre la vora del bosc (camí de grava), punta al sud
+defs.append(f'<clipPath id="noclear"><path clip-rule="evenodd" d="M{X0},{Y0} H{X1} V{Y1} H{X0} Z M{pts(CLEAR).replace(" ", " L")} Z"/></clipPath>')
+add(f'<g clip-path="url(#rc)"><g clip-path="url(#noclear)"><path d="{fd}" fill="{FOREST}"/><path d="{fd}" fill="url(#canopy)"/>'
+    f'<path d="{fd}" fill="none" stroke="#33363c" stroke-width="2.2"/></g>'
+    f'<path d="M{pts(CLEAR).replace(" ", " L")} Z" fill="{FIELD}"/><path d="M{pts(CLEAR).replace(" ", " L")} Z" fill="url(#ground)"/>'
+    f'<path d="M{pts(CLEAR).replace(" ", " L")} Z" fill="none" stroke="#33363c" stroke-width="2.2" stroke-linejoin="round"/></g>')
 T(960, 1205, 'BOSQUE', 'zone', 'middle')
 
 TP('grav', 'CAMINO DE GRAVA', 'grav', '50%', 5)
@@ -208,7 +214,8 @@ add(f'<g transform="translate(1556 528) rotate(71)"><rect x="-50" y="-26" width=
 # acreditacions
 cabin(1752, 882, 72, 28, 55)   # entre la tanca i el Camí, paral·lela al Camí
 # box media: una caseta, alineada amb la tanca
-cabin(455, 1208, 80, 40, AX, 3)   # dins la cantonada SO, sobre l'eix (conté el punt GPS 445,1200)
+BOXM = (610, 1095)   # caseta box media (punt GPS d'en Pau)
+cabin(BOXM[0], BOXM[1], 72, 36, AX, 3)   # a la clariana, sobre l'eix del lloc
 # (01-12, en Pau) Sense barres de porta a l'entrada i la sortida: només la icona
 
 # =====================================================================  PICTOGRAMES I ETIQUETES
@@ -240,8 +247,8 @@ mk(1366, 400, 'out'); lab(1366, 400, 'SALIDA', 'PRINCIPAL · A3', 'l')
 mk(1598, 996, 'in'); lab(1598, 996, 'ENTRADA', 'PRINCIPAL · A1–A2')
 mk(1816, 870, 'id', small=True); lab(1816, 870, 'ACREDITACIONES', 'CASETA', small=True)
 mk(1650, 512, 'cross', red=True); lab(1650, 512, 'EMERGENCIAS', 'AMBULANCIAS', red=True)
-leader([(455,1300),(455,1230)])
-mk(455, 1340, 'cam'); lab(455, 1340, 'BOX MEDIA', 'CASETA')
+leader([(688,1095),(650,1095)])
+mk(728, 1095, 'cam'); lab(728, 1095, 'BOX MEDIA', 'CASETA')
 T(2098, 940, 'PASARELA', 'tag', 'middle'); T(2098, 962, 'PORTA 6', 'tag', 'middle')
 
 # =====================================================================  MARC, CARTELA, LLEGENDA, NORD, ESCALA
@@ -349,5 +356,5 @@ svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{X0} {Y0} {W} {H}" wid
 OUT.write_text(svg, encoding='utf-8')
 print(OUT, len(svg) // 1024, 'KB')
 print(f'viewBox {X0} {Y0} {W} {H}')
-for n, (x, y) in {'escenario': (660, 822), 'entrada': (1560, 935), 'acreditaciones': (1752, 882), 'salida A3': (1430, 400), 'box media': (445, 1200)}.items():
+for n, (x, y) in {'escenario': (660, 822), 'entrada': (1560, 935), 'acreditaciones': (1752, 882), 'salida A3': (1430, 400), 'box media': BOXM}.items():
     print(f'  {n:15s} fx={(x-X0)/W:.4f} fy={(y-Y0)/H:.4f}')

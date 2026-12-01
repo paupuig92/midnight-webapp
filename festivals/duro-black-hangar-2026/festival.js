@@ -22,7 +22,7 @@ const FEST = {
             [41.56386507868563, 2.251451155145388, 0.6702, 0.6006],  // Entrada principal
             [41.563889078191266, 2.2517009787751037, 0.7723, 0.5662],  // Acreditacions
             [41.56447789808254, 2.251225079967539, 0.6011, 0.2532],  // Sortida principal (A3)
-            [41.563690135612035, 2.2496714705029337, 0.0771, 0.7727]] },  // Caseta / box media
+            [41.563690135612035, 2.2496714705029337, 0.1649, 0.7045]] },  // Caseta / box media
   ],
   // Diversos dies (opcional): un nom per dia, seguits a partir de «date». Cada dia de «start» a «end». A l'horari, «2/11:00» = 2n dia
   days: ['Sábado 5', 'Domingo 6'],
