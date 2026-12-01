@@ -115,15 +115,7 @@ for k in range(1, 8):
     add(f'<line x1="{C2[0]}" y1="{C2[1]}" x2="{f(C2[0]+R*math.cos(t))}" y2="{f(C2[1]+R*math.sin(t))}"/>')
 add('</g>')
 add(f'<path d="{tent}" fill="none" stroke="{INK}" stroke-width="6"/>')
-# Escenari
-S = [at(C2, -38, -132), at(C2, -38, 132), at(C2, 62, 118), at(C2, 62, -118)]
-add(f'<polygon points="{pts(S)}" fill="{INK}"/>')
-sc = at(C2, 12, 0)
-T(sc[0] + 4, sc[1] + 12, 'ESCENARIO', 'stg', 'middle', rot=ang - 90)
-# FOH
-add(f'<rect x="{C1[0]-22}" y="{C1[1]-22}" width="44" height="44" fill="{BG}" stroke="{INK}" stroke-width="3" transform="rotate({f(ang-90)} {C1[0]} {C1[1]})"/>')
-T(C1[0], C1[1] + 7, 'FOH', 'foh', 'middle')
-T(C1[0], C1[1] + 48, 'LIMITADOR', 'tech', 'middle')
+# (01-12, en Pau) Sense escenari ni FOH: la carpa ja ho diu
 # Nom de la carpa al flanc est
 for txt, a, cls in (('BLACK', 140, 'hangar'), ('HANGAR', 192, 'hangar'), ('CARPA 40 × 85 M', 226, 'tech')):
     q = at(C1, a, 0); T(q[0], q[1], txt, cls, 'middle', rot=ang - 90)
@@ -143,29 +135,18 @@ for x in (885, 960, 1035, 1100):
     y = 112 - (x - 885) * .06
     add(f'<g transform="translate({x} {f(y)}) rotate(-4)"><rect x="-26" y="-13" width="38" height="26" fill="#1d1f24" stroke="{INK}" stroke-width="2.5"/>'
         f'<path d="M12,-9 H22 L28,-1 V13 H12 Z" fill="#1d1f24" stroke="{INK}" stroke-width="2.5" stroke-linejoin="round"/></g>')
-# producció: containers
-rbox(1032, 459, 96, 20, -1, '#1d1f24'); rbox(1150, 515, 30, 50, 0, '#1d1f24')
 # box media (casetes) dins el seu recinte
 add(f'<polygon points="375,1062 470,1078 512,1150 470,1262 382,1250" fill="{FIELD}" stroke="{INK}" stroke-width="2.5" stroke-linejoin="round" opacity=".9"/>')
-for (x, y, w, h, r) in ((418, 1128, 34, 92, 38), (458, 1142, 34, 92, 38), (440, 1208, 34, 80, 38), (478, 1222, 30, 60, 38)):
-    rbox(x, y, w, h, r, '#1d1f24', sw=2)
+rbox(445, 1170, 70, 120, 38, '#1d1f24', sw=3)  # (01-12, en Pau) una sola caseta
 # acreditacions, casetes (cashless 2), caseta recàrrega nord
 rbox(1752, 882, 28, 74, -28, '#1d1f24'); rbox(1497, 512, 24, 60, -22, '#1d1f24'); rbox(1486, 570, 24, 60, -22, '#1d1f24')
-rbox(1168, 96, 46, 22, 18, '#1d1f24')
 # WC: blocs de cabines
 def cabins(x, y, n, rot, cw=13):
     g = f'<g transform="translate({x} {y}) rotate({rot})">'
     g += f'<rect x="{-n*cw/2}" y="-9" width="{n*cw}" height="18" fill="#1d1f24" stroke="{INK}" stroke-width="2"/>'
     g += ''.join(f'<path d="M{-n*cw/2+i*cw},-9 V9" stroke="{INK}" stroke-width="1" opacity=".6"/>' for i in range(1, n))
     add(g + '</g>')
-cabins(1262, 188, 8, -25); cabins(1288, 236, 8, -25); cabins(1240, 150, 5, -25)
-cabins(1655, 742, 7, 58); cabins(1690, 800, 7, 58); cabins(1612, 715, 4, 10)
-# lockers
-for i in range(8):
-    for j in range(2):
-        if i > 5 and j: continue
-        x, y = 1190 + i*27 + j*16, 936 + i*19 - j*24
-        rbox(x, y, 15, 15, 45, 'none', MUTED, 2)
+# (01-12, en Pau) WC, cashless, aigua, lockers i containers fora: «ens és igual»
 # ambulàncies: zona fora de la tanca
 add(f'<rect x="1540" y="498" width="74" height="84" fill="none" stroke="{RED}" stroke-width="2.5" stroke-dasharray="7 6" transform="rotate(-22 1577 540)"/>')
 
@@ -227,12 +208,6 @@ lab(1546, 395, 'SALIDA', 'PRINCIPAL · A3')
 mk(1752, 882, 'id')
 lab(1792, 894, 'ACREDITACIONES', '', 'start', 'lbl3')
 mk(950, 172, 'food'); lab(950, 258, 'FOODTRUCKS', '', 'middle')
-mk(1188, 156, 'eur'); T(1144, 163, 'CASHLESS', 'sub', 'end')
-mk(1436, 560, 'eur'); T(1436, 616, 'CASHLESS', 'sub', 'middle')
-mk(1292, 226, 'wc'); mk(1658, 772, 'wc')
-mk(1160, 888, 'drop'); lab(1116, 932, 'AGUA', 'GRATIS', 'end')
-mk(1232, 1008, 'lock'); lab(1188, 1046, 'LOCKERS', '', 'end', 'lbl2')
-mk(1028, 520, 'box'); lab(1062, 392, 'CONTAINERS', 'PRODUCCIÓN', 'middle', 'lbl2', 26)
 mk(445, 1170, 'cam'); lab(372, 1312, 'BOX MEDIA', 'CASETAS', 'start')
 mk(1577, 540, 'cross', red=True); lab(1622, 532, 'EMERGENCIAS', 'AMBULANCIAS', 'start', 'lbl2 red', 26)
 T(1444, 462, 'ACCESO', 'xcode', 'end'); T(1444, 482, 'VEHÍCULOS', 'xcode', 'end')
