@@ -33,6 +33,7 @@ Festival actual a l'app: **Duro / Black Hangar**, 5–6 des. 2026, Espai Can Gui
 | `push/instala.sh` | Instal·la/actualitza el servidor via API de Cloudflare (sense wrangler). |
 | `push/claus.sh` | Claus VAPID (ja fetes). |
 | `push/retira-web-vella.sh` | (06-11) Retira el worker vell `midnight-app` (còpia del Bass): redirigeix a visualcrew i esborra el service worker dels mòbils que el tenien. Un sol cop, amb l'OK d'en Pau. |
+| `mood.py` | (01-12) Prepara les imatges del Moodboard: `python3 mood.py <id> <fitxers o carpeta>` → `festivals/<id>/img/mood/<nom>.webp` (1600 px) + `<nom>.t.webp` (miniatura 480 px) i escriu les línies per a `FEST.mood`. Els originals no entren al repo. |
 | `mvr3d.py` | (30-11) Converteix el .mvr del dissenyador d'escenari en el 3D lleuger de «Cámaras» (`festivals/<id>/img/3d-*.json`, un per dia a `scene3d.model`). |
 | `icons/make_icon.swift` | Icona vermella «MIDNIGHT APP» (com la de Midnight Suite). |
 | `festivals/<id>/` | Un festival per carpeta: `festival.js` (bloc FEST) + `img/` (banner, logos, fonts, il·lustracions). Ja no hi ha `img/` general. |
@@ -91,6 +92,12 @@ Decisió d'en Pau (18-11): fer-ho abans del Duro, per fases, cadascuna amb el se
 - **Textos dels avisos** (worker `schedText` / `taskText`, app `schedDiff`): «🕐 Cambio de horario · sábado» + «Nhymph empieza a las 11:30 (antes 11:00)», «Cancelado: X», «Nuevo: X a las…», «A las 14:00: Y en lugar de X», com a molt 4 línies; «📢 Aviso importante» / «📢 Aviso para Producción» amb «Nom: text»; **avís nou de tasques** («✅ Tarea nueva para ti» / «✅ Cambios en tus tareas») només a qui li toca (subs.yo), sense cap petició més (es calcula al cron). Push en castellà (el servidor no sap l'idioma del mòbil); toasts i «Últimos avisos» també en català. `cartel.json` porta `dayNames`.
 - Proves: `prova/servidor.mjs` (72, inclou usuaris i textos), **`prova/admin.mjs`** (17, Chromium: Pau entra, posa contrasenya a Producción, sessió desada, canvi signat, tasques de dues persones juntades).
 - Després de publicar: en Pau entra amb la seva contrasenya → Usuarios → posa contrasenya a Producción i a Organización i els la dona en persona.
+
+## Moodboard (01-12-2026, fil «Afegir moodboard a Apps»)
+- App nova al hub d'Apps (fitxa ampla al final, `order: 5`): paleta de colors (tocar = copiar l'hex), xips per secció, graella de 2 columnes i visor a pantalla completa (lliscar = passar, avall = tancar). Compartiment propi `mood` (marques `// ==== MOODBOARD ====`, a `PARTS`).
+- Dades a `FEST.mood` (bloc del festival, **després** de l'objecte FEST i entre parèntesis `FEST.mood = ({ … });` perquè build_web.py llegeix FEST fins a l'últim «};»): `note`, `colors: [[hex, nom]]`, `sections: [{ name, note, imgs: [[nom, peu]] }]`. Sense `mood`, la fitxa no surt. Les dades no es tradueixen a ca.html (com l'horari).
+- Decisió d'en Pau (01-12): s'omple per **carpeta del festival** (no pujant des de l'app ni amb enllaços). Cap petició al servidor d'avisos: són fitxers de la web. No es precarreguen (són a `img/mood/`, subcarpeta): el service worker guarda les que es veuen. El del Duro és un EXEMPLE amb imatges del cartell i del 3D; en Pau hi posarà les seves.
+- Compte: el repositori és públic, les referències també ho seran.
 
 ## Regles
 - **Abans de publicar (`publica-web.sh` o `push/instala.sh`) SEMPRE preguntar a en Pau** (28-10-2026).

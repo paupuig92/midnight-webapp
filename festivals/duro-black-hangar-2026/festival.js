@@ -236,4 +236,21 @@ FEST.multicam = [
     },
     rider: [] },
 ];
+// Moodboard (01-12-2026, en Pau): referències visuals per a l'equip (Apps → Moodboard). Opcional: sense «mood», la fitxa no surt.
+// Imatges: `python3 mood.py <id> <fitxers o carpeta>` les deixa a img/mood/ (gran + miniatura .t.webp) i escriu les línies per enganxar aquí.
+// colors: [hex, nom] · sections: { name, note (opcional), imgs: [[nom del fitxer sense .webp, peu de foto]] }
+// EXEMPLE amb imatges del cartell i del disseny d'escenari: en Pau hi posarà les seves referències.
+// Compte: entre parèntesis i sense «}» seguit de «;» (build_web.py llegeix FEST fins a l'últim d'aquests)
+FEST.mood = ({
+  note: 'Black Hangar: negro total, líneas de luz finas y los triángulos ámbar. Poco color: que mande la luz.',
+  colors: [['#050608', 'Negro hangar'], ['#f2f2f2', 'Blanco línea'], ['#d89878', 'Ámbar triángulos'], ['#1d2fb4', 'Azul Makina'], ['#9a9ca2', 'Gris acero']],
+  sections: [
+    { name: 'Luz', note: 'Contraluces y líneas finas. La cúpula encendida de arriba abajo.',
+      imgs: [['luz-cupula', 'La cúpula se enciende: una línea blanca sobre negro'], ['luz-triangulos', 'Triángulos ámbar con el blanco en el centro']] },
+    { name: 'Escenario', note: 'Diseño de Juanjo Reverte: carpa de 85 m, cabina en el centro.',
+      imgs: [['escenario-carpa', 'La carpa entera en 3D'], ['escenario-stage-plot', 'Stage plot isométrico']] },
+    { name: 'Marca',
+      imgs: [['marca-blackhangar', 'Black Hangar'], ['marca-makina', 'Sábado · Universo Makina'], ['marca-240', 'Domingo · 240 km/h']] },
+  ],
+});
 /* ==== /FESTIVAL ==== */
