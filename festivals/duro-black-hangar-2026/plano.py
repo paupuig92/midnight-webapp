@@ -170,13 +170,7 @@ for a, b in (((1430,400),(1452,433)), ((1515,968),(1560,940)), ((1572,926),(1610
 
 # Generadors (capa tècnica: es llegeix fent zoom)
 def gen(x, y): add(f'<rect x="{x-8}" y="{y-8}" width="16" height="16" fill="{BG}" stroke="{MUTED}" stroke-width="2.5"/><path d="M{x+2},{y-6} L{x-3},{y+1} H{x+2} L{x-2},{y+6}" stroke="{INK}" stroke-width="1.6" fill="none"/>')
-for (x, y) in ((1380,104),(1386,128),(461,940),(481,946),(448,968),(437,1000),(1467,1128),(1490,1148),(1117,600)):
-    gen(x, y)
-T(1404, 104, 'G2 · 60 kVA', 'tech'); T(1404, 132, 'G1 · 160 kVA', 'tech')
-T(422, 900, 'kVA', 'tech', 'end'); T(422, 924, 'G3 200', 'tech', 'end'); T(422, 946, 'G5 250', 'tech', 'end')
-T(422, 968, 'G4 500', 'tech', 'end'); T(418, 1006, 'G6 40', 'tech', 'end')
-T(1510, 1124, 'G7 · 100 kVA', 'tech'); T(1510, 1170, 'G8 · 40 kVA', 'tech')
-T(1137, 606, 'G9 · 40 kVA', 'tech')
+# (01-12, en Pau) Generadors fora del plànol: «les coses elèctriques ens és igual». gen() queda per si es tornen a posar
 
 # =====================================================================  PICTOGRAMES
 ICON = {
@@ -208,7 +202,7 @@ lab(1546, 395, 'SALIDA', 'PRINCIPAL · A3')
 mk(1752, 882, 'id')
 lab(1792, 894, 'ACREDITACIONES', '', 'start', 'lbl3')
 mk(950, 172, 'food'); lab(950, 258, 'FOODTRUCKS', '', 'middle')
-mk(445, 1170, 'cam'); lab(372, 1312, 'BOX MEDIA', 'CASETAS', 'start')
+mk(445, 1170, 'cam'); lab(372, 1312, 'BOX MEDIA', '', 'start')
 mk(1577, 540, 'cross', red=True); lab(1622, 532, 'EMERGENCIAS', 'AMBULANCIAS', 'start', 'lbl2 red', 26)
 T(1444, 462, 'ACCESO', 'xcode', 'end'); T(1444, 482, 'VEHÍCULOS', 'xcode', 'end')
 
@@ -236,13 +230,13 @@ T(tx, ty + 236, '5–6 DIC 2026 · 11–23 H', 'mono dimt')
 cross(tx - 20, ty, 12); cross(tx - 20, ty + 280, 12)
 
 # Llegenda (SE)
-lx, ly, lw, lh = 1786, 1200, X1 - 1786 - 40, 300
+lx, ly, lw, lh = 1786, 1237, X1 - 1786 - 40, 263
 add(f'<rect x="{lx}" y="{ly}" width="{lw}" height="{lh}" fill="{BG}" stroke="{RULE}" stroke-width="2"/>')
 for cx in (lx, lx + lw):
     for cy in (ly, ly + lh): cross(cx, cy, 10)
 T(lx + 24, ly + 40, 'LEYENDA', 'kick')
 rows = [('line', RED, 'Salida emergencia'), ('gate', INK, 'Puerta principal'), ('walk', MUTED, 'Recorrido'),
-        ('gen', '', 'Generador'), ('truss', '', 'Estructura'), ('fence', INK, 'Valla del recinto')]
+        ('truss', '', 'Estructura'), ('fence', INK, 'Valla del recinto')]
 for i, (k, c, s) in enumerate(rows):
     y = ly + 84 + i * 37; x = lx + 24
     if k == 'line': add(f'<line x1="{x}" y1="{y}" x2="{x+40}" y2="{y}" stroke="{RED}" stroke-width="10" stroke-linecap="round"/>')
