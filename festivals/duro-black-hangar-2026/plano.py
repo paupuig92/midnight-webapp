@@ -170,18 +170,14 @@ for x in (885, 960, 1035, 1100):
     add(f'<g transform="translate({x} {f(y)}) rotate(-4)"><rect x="-30" y="-13" width="40" height="26" fill="{CABIN}" stroke="{INK}" stroke-width="2.5"/>'
         f'<path d="M13,-11 H23 L29,-6 V6 L23,11 H13 Z" fill="{CABIN}" stroke="{INK}" stroke-width="2.5" stroke-linejoin="round"/>'
         f'<path d="M23,-8 V8" stroke="{INK}" stroke-width="2"/><path d="M-24,13 H2" stroke="{INK}" stroke-width="5"/></g>')
-# casetes al costat de les ambulàncies (CAD: «casetes confinament»)
-cabin(1497, 512, 24, 58, -22); cabin(1485, 572, 24, 58, -22)
+# (01-12, en Pau) Sense les casetes del costat de les ambulàncies
 # zona d'ambulàncies (fora de la tanca): calaix vermell net amb ratllat
 add(f'<g transform="translate(1574 530) rotate(-22)"><rect x="-26" y="-50" width="52" height="100" fill="url(#rhatch)" stroke="{RED}" stroke-width="3"/></g>')
 # acreditacions
 cabin(1752, 882, 28, 72, -28)
 # box media: una caseta, alineada amb la tanca
 cabin(445, 1196, 92, 44, 33, 3)
-# portes principals (barres blanques gruixudes sobre la tanca)
-for a, b in (((1430,400),(1452,433)), ((1515,968),(1560,940)), ((1572,926),(1610,905))):
-    add(f'<line x1="{a[0]}" y1="{a[1]}" x2="{b[0]}" y2="{b[1]}" stroke="{BG}" stroke-width="20" stroke-linecap="round"/>'
-        f'<line x1="{a[0]}" y1="{a[1]}" x2="{b[0]}" y2="{b[1]}" stroke="{INK}" stroke-width="12" stroke-linecap="round"/>')
+# (01-12, en Pau) Sense barres de porta a l'entrada i la sortida: només la icona
 
 # =====================================================================  PICTOGRAMES I ETIQUETES
 ICON = {
@@ -240,10 +236,10 @@ for i, (k, v) in enumerate((('EVENTO', 'BLACK HANGAR × DURO'), ('LUGAR', 'CAN G
     T(px, yy, k, 'meta k'); T(px + 104, yy, v, 'meta')
 
 # Llegenda (SE)
-lx, ly, lw, lh = 1604, 1290, X1 - 1604 - 44, 220
+lx, ly, lw, lh = 1604, 1336, X1 - 1604 - 44, 174
 panel(lx, ly, lw, lh)
 T(lx + 30, ly + 44, 'LEYENDA', 'kick')
-rows = [('fence', 'Valla del recinto'), ('gate', 'Puerta principal'),
+rows = [('fence', 'Valla del recinto'),
         ('grav', 'Camino de grava'), ('forest', 'Bosque'), ('truss', 'Estructura')]
 for i, (k, s) in enumerate(rows):
     col, row = i % 2, i // 2
