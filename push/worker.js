@@ -171,12 +171,45 @@ async function loginGuard(env, ipLim, k) {
 }
 // Només els intents fallats gasten el límit global
 const loginFail = env => callStore(env, '/rl', { _rl: LOGIN_ALL });
+// Usuaris d'organització (01-12-2026, en Pau): cada admin té el seu usuari i la seva contrasenya (Pau, Producción, Organización…).
+// Pau (owner) entra amb ADMIN_PW (la contrasenya de sempre) i és l'únic que crea usuaris i en posa la contrasenya, des de l'app.
+// Les contrasenyes es guarden al Durable Object (taula «adm») com a HMAC amb SEND_KEY: sense el secret no es poden provar.
+// Sessió «a.caducitat.usuari.versió.signatura», 30 dies: es queda desada a cada aparell (Mac, mòbil).
+// Canviar la contrasenya d'un usuari o treure'l (versió nova) li tanca totes les sessions; canviar ADMIN_PW les tanca totes.
+const ADM_SESSION = 30 * 24 * 3600000;
+const ADM_SEED = [['pau', 'Pau', 1], ['produccion', 'Producción', 0], ['organizacion', 'Organización', 0]];
+const admKey = n => String(n || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 40);
+const admName = n => typeof n === 'string' ? n.replace(/[\u0000-\u001f<>"`:]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30) : '';
+const pwHash = (env, k, pw) => hmacHex(env.SEND_KEY, `pw|${k}|${pw}`);
+const signAdm = (env, exp, k, v) => hmacHex(env.SEND_KEY, `adm2|${exp}|${k}|${v}|${env.ADMIN_PW}`);
+const admPub = u => ({ k: u.k, n: u.n, owner: !!u.owner });
+async function admSession(env, u) {
+  const exp = Date.now() + ADM_SESSION;
+  return { session: `a.${exp}.${u.k}.${u.v}.${await signAdm(env, exp, u.k, u.v)}`, exp, who: admPub(u) };
+}
+// De qui és aquesta contrasenya: de Pau (ADMIN_PW) o d'un usuari amb contrasenya pròpia. null = de ningú
+async function admByPw(env, pw) {
+  if (!pw || !env.SEND_KEY || !env.ADMIN_PW) return null;
+  const users = (await callStore(env, '/admlist', {})).users || [];
+  if (await sameText(pw, env.ADMIN_PW)) return users.find(u => u.owner) || null;
+  for (const u of users) if (u.h && await sameText(u.h, await pwHash(env, u.k, pw))) return u;
+  return null;
+}
+// Sessió vàlida → l'usuari ({ k, n, owner, v }); si no, null. Les sessions d'abans (12 h, sense usuari) són de Pau.
 async function okSession(env, s) {
-  const m = typeof s === 'string' && s.match(/^(\d{10,16})\.([0-9a-f]{64})$/);
-  if (!m || !env.ADMIN_PW || !env.SEND_KEY) return false;
+  if (typeof s !== 'string' || !env.ADMIN_PW || !env.SEND_KEY) return null;
+  let m = s.match(/^(\d{10,16})\.([0-9a-f]{64})$/);
+  if (m) {
+    const exp = +m[1];
+    if (exp < Date.now() || exp > Date.now() + SESSION + MIN || !(await sameText(m[2], await sign(env, exp)))) return null;
+    return ((await callStore(env, '/admlist', {})).users || []).find(u => u.owner) || null;
+  }
+  m = s.match(/^a\.(\d{10,16})\.([a-z0-9]{1,40})\.(\d{1,9})\.([0-9a-f]{64})$/);
+  if (!m) return null;
   const exp = +m[1];
-  if (exp < Date.now() || exp > Date.now() + SESSION + MIN) return false;
-  return sameText(m[2], await sign(env, exp));
+  if (exp < Date.now() || exp > Date.now() + ADM_SESSION + MIN || !(await sameText(m[4], await signAdm(env, exp, m[2], +m[3])))) return null;
+  const u = (await callStore(env, '/admget', { k: m[2] })).user;
+  return u && u.v === +m[3] ? u : null;
 }
 
 // GitHub (només des del servidor; el token no surt mai d'aquí)
@@ -278,7 +311,7 @@ async function fetchSchedule(env, raw) {
     const c = r.data;
     if (!c || typeof c !== 'object' || typeof c.updated !== 'string') return null;
     if (!sameFest(c)) return { sets: CARTEL.sets, stamp: 'cartel', notice: '' };  // són d'un altre festival
-    return { sets: c.sets && typeof c.sets === 'object' ? c.sets : CARTEL.sets, stamp: c.updated, notice: c.notice, noticeTeam: cleanTeam(c.noticeTeam) };
+    return { sets: c.sets && typeof c.sets === 'object' ? c.sets : CARTEL.sets, stamp: c.updated, notice: c.notice, noticeTeam: cleanTeam(c.noticeTeam), byN: admName(c.byN), noticeByN: admName(c.noticeByN) };
   } catch (e) { return null; }
 }
 
@@ -295,6 +328,59 @@ async function fetchTasks(env, raw) {
       .slice(0, 2000).map(x => ({ id: x.id, a: x.a, b: Number.isFinite(x.b) ? x.b : 0, t: x.t.slice(0, 120), p: x.p.filter(k => cleanYo(k)) }));
     return { list, stamp: String(c.updated || '') };
   } catch (e) { return null; }
+}
+// Textos dels avisos de l'organització (01-12-2026, en Pau: «que la gent entengui què ha canviat»).
+// Hora «11:30» (Madrid) i dia curt del festival («sábado») quan n'hi ha més d'un.
+const hm = t => new Date(wallOf(t)).toISOString().slice(11, 16);
+const DAY_T = Array.from({ length: NDAYS }, (_, d) => T((NDAYS > 1 ? `${d + 1}/` : '') + CARTEL.start) - 6 * 3600000);
+const dayIx = t => { let d = 0; for (let i = 0; i < NDAYS; i++) if (t >= DAY_T[i]) d = i; return d; };
+const dayW = d => String((CARTEL.dayNames || [])[d] || `día ${d + 1}`).split(/\s+/)[0].toLowerCase();
+const TEAM_N = { prod: 'Producción', mkt: 'Marketing', video: 'Vídeo', foto: 'Foto' };
+// Llista curta: com a molt 4 línies (la resta, «y N cambios más»)
+const lines = (L, more = 'cambios') => (L.length > 4 ? [...L.slice(0, 3), `y ${L.length - 3} ${more} más`] : L).join('\n');
+// Horari d'abans i d'ara ({ id: { n, a, b, stage, note } }) → { title, body }. null = no hi ha res a explicar
+function schedText(oldAll, newAll) {
+  const L = [], stages = new Set(), days = new Set();
+  const nSt = CARTEL.stages.length;
+  const at = (x, t) => { stages.add(x.stage); days.add(dayIx(t)); return hm(t); };
+  const st = x => nSt > 1 ? ` (${x.stage})` : '';
+  for (const [id, x] of Object.entries(newAll)) {
+    const o = oldAll[id];
+    if (!o) { L.push(`Nuevo: ${x.n} a las ${at(x, x.a)}${st(x)}`); continue; }
+    if (o.a !== x.a && o.b !== x.b && x.b - x.a !== o.b - o.a) L.push(`${x.n}: ahora de ${at(x, x.a)} a ${hm(x.b)} (antes ${hm(o.a)}–${hm(o.b)})${st(x)}`);
+    else if (o.a !== x.a) L.push(`${x.n} empieza a las ${at(x, x.a)} (antes ${hm(o.a)})${st(x)}`);
+    else if (o.b !== x.b) L.push(`${x.n} acaba a las ${at(x, x.b)} (antes ${hm(o.b)})${st(x)}`);
+    if (o.n !== x.n) L.push(`A las ${at(x, x.a)}: ${x.n} en lugar de ${o.n}${st(x)}`);
+    if (o.note !== x.note && x.note) L.push(`Nota de ${x.n}: ${x.note}`);
+  }
+  for (const [id, o] of Object.entries(oldAll)) if (!newAll[id]) L.push(`Cancelado: ${o.n} (${at(o, o.a)})${st(o)}`);
+  if (!L.length) return null;
+  const where = [nSt > 1 && stages.size === 1 ? [...stages][0] : '', NDAYS > 1 && days.size === 1 ? dayW([...days][0]) : ''].filter(Boolean).join(' · ');
+  return { title: `🕐 Cambio de horario${where ? ' · ' + where : ''}`, body: lines(L).slice(0, 400) };
+}
+// Tasques d'abans i d'ara → { persona: { title, body } } amb les tasques noves, mogudes o tretes de cadascú (només les que encara no han passat)
+function taskText(oldL, newL, now) {
+  const by = L => { const m = {}; for (const x of L || []) for (const k of x.p) (m[k] = m[k] || []).push(x); return m; };
+  const O = by(oldL), N = by(newL), out = {};
+  const when = x => (NDAYS > 1 ? dayW(dayIx(x.a)) + ' ' : '') + hm(x.a);
+  for (const k of new Set([...Object.keys(O), ...Object.keys(N)])) {
+    const sig = x => `${x.a}|${x.t}`, os = new Set((O[k] || []).map(sig)), ns = new Set((N[k] || []).map(sig));
+    let add = (N[k] || []).filter(x => !os.has(sig(x)) && x.a > now - 30 * MIN);
+    let gone = (O[k] || []).filter(x => !ns.has(sig(x)) && x.a > now);
+    const L = [];
+    for (const x of add.slice()) {
+      const o = gone.find(g => g.t === x.t);
+      if (!o) continue;
+      L.push(`${x.t.slice(0, 70)}: ahora ${when(x)} (antes ${hm(o.a)})`);
+      add = add.filter(y => y !== x); gone = gone.filter(y => y !== o);
+    }
+    const nAdd = add.length;
+    L.unshift(...add.sort((p, q) => p.a - q.a).map(x => `${when(x)} · ${x.t.slice(0, 80)}`));
+    L.push(...gone.map(x => `Quitada: ${x.t.slice(0, 70)} (${hm(x.a)})`));
+    if (!L.length) continue;
+    out[k] = { title: nAdd && L.length === nAdd ? (nAdd === 1 ? '✅ Tarea nueva para ti' : `✅ ${nAdd} tareas nuevas para ti`) : '✅ Cambios en tus tareas', body: lines(L).slice(0, 400) };
+  }
+  return out;
 }
 function dueTasks(sub, list, from, to) {
   const items = [];
@@ -418,6 +504,9 @@ export class Store {
     if (!this.sql.exec('PRAGMA table_info(mc)').toArray().some(c => c.name === 'since')) this.sql.exec('ALTER TABLE mc ADD COLUMN since INTEGER NOT NULL DEFAULT 0');
     this.sql.exec(`CREATE TABLE IF NOT EXISTS inc (n INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, who TEXT NOT NULL, txt TEXT NOT NULL, urg INTEGER NOT NULL, img TEXT NOT NULL, st TEXT NOT NULL, sby TEXT NOT NULL, sat INTEGER NOT NULL)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS mk (id TEXT PRIMARY KEY, uid TEXT NOT NULL, t INTEGER NOT NULL, s TEXT NOT NULL, n TEXT NOT NULL, k TEXT NOT NULL, note TEXT NOT NULL, who TEXT NOT NULL, at INTEGER NOT NULL)`);
+    // Usuaris d'organització (01-12-2026): h = HMAC de la contrasenya (buida = sense contrasenya pròpia), v = versió de les sessions
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS adm (k TEXT PRIMARY KEY, n TEXT NOT NULL, h TEXT NOT NULL, v INTEGER NOT NULL, owner INTEGER NOT NULL, at INTEGER NOT NULL)`);
+    if (!this.sql.exec('SELECT COUNT(*) AS n FROM adm').toArray()[0].n) for (const [k, n, o] of ADM_SEED) this.sql.exec('INSERT INTO adm (k, n, h, v, owner, at) VALUES (?, ?, ?, 1, ?, ?)', k, n, '', o, Date.now());
     this.sql.exec('DROP TABLE IF EXISTS av');  // fotos de perfil (05-11, mig dia): tretes el mateix dia per decisió d'en Pau
     this.sql.exec(`CREATE TABLE IF NOT EXISTS mclog (n INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL, st TEXT NOT NULL, ssd TEXT NOT NULL, who TEXT NOT NULL, at INTEGER NOT NULL)`);
     // Columnes noves (tasques): qui és el mòbil i quants minuts abans vol l'avís de les seves tasques
@@ -551,6 +640,17 @@ export class Store {
       if (b._peek) { const r = this.rl.get(String(k).slice(0, 80)); return json(r && r.reset > Date.now() && r.n >= +max ? { error: 'slow' } : { ok: true }, 200); }
       if (!this.hit(String(k).slice(0, 80), +max, +win)) return json({ error: 'slow' }, 429);
       if (url.pathname === '/rl') return json({ ok: true });
+    }
+    // Usuaris d'organització (el worker comprova la contrasenya i la sessió; aquí només es guarden)
+    if (url.pathname === '/admlist') return json({ users: this.sql.exec('SELECT k, n, h, v, owner FROM adm ORDER BY owner DESC, at').toArray() });
+    if (url.pathname === '/admget') return json({ user: this.sql.exec('SELECT k, n, h, v, owner FROM adm WHERE k = ?', String(b.k || '')).toArray()[0] || null });
+    if (url.pathname === '/admset') {
+      const k = String(b.k || ''), cur = this.sql.exec('SELECT * FROM adm WHERE k = ?', k).toArray()[0];
+      if (b.del) { if (cur && !cur.owner) this.sql.exec('DELETE FROM adm WHERE k = ?', k); }
+      else if (cur) this.sql.exec('UPDATE adm SET n = ?, h = ?, v = ? WHERE k = ?', b.n || cur.n, typeof b.h === 'string' ? b.h : cur.h, typeof b.h === 'string' ? cur.v + 1 : cur.v, k);
+      else if (this.sql.exec('SELECT COUNT(*) AS n FROM adm').toArray()[0].n < 20) this.sql.exec('INSERT INTO adm (k, n, h, v, owner, at) VALUES (?, ?, ?, 1, 0, ?)', k, b.n, typeof b.h === 'string' ? b.h : '', Date.now());
+      else return json({ error: 'full' });
+      return json({ ok: true });
     }
     if (url.pathname === '/sub') {
       const id = await idOf(b.endpoint);
@@ -704,14 +804,24 @@ export class Store {
       const { now, fresh } = b;
       if (b.docs) await this.docPut(Object.fromEntries(Object.entries(b.docs).filter(([, t]) => typeof t === 'string')), false, Array.isArray(b.docs.web) ? b.docs.web : []);
       const sch = current(fresh);
+      let tkNew = null;
       // Tasques: les fresques si n'hi ha; si GitHub falla, les últimes bones
       if (b.tasks) {
         if (this.tasksStamp === undefined) this.tasksStamp = (this.get('tasks') || {}).stamp;
-        if (b.tasks.stamp !== this.tasksStamp) { this.put('tasks', b.tasks); this.tasksStamp = b.tasks.stamp; }
+        if (b.tasks.stamp !== this.tasksStamp) {
+          // Tasques noves, mogudes o tretes (01-12): avís a cada persona afectada, amb quines són
+          const prevT = this.get('tasks');
+          if (prevT && prevT.stamp && prevT.stamp !== 'none' && b.tasks.stamp !== 'none' && !(Date.parse(b.tasks.stamp) <= Date.parse(prevT.stamp))) {
+            const per = taskText(prevT.list, b.tasks.list, now);
+            if (Object.keys(per).length) { this.put('tklast', { stamp: b.tasks.stamp, at: now, per }); tkNew = per; }
+          }
+          this.put('tasks', b.tasks); this.tasksStamp = b.tasks.stamp;
+        }
       }
       const tasks = (b.tasks || this.get('tasks') || {}).list || [];
+      const prevSets = fresh ? this.get('sets') : null;
       if (fresh) {
-        const s = this.get('sets');
+        const s = prevSets;
         if (!s || s.stamp !== fresh.stamp) this.put('sets', { sets: fresh.sets, stamp: fresh.stamp, notice: fresh.notice, noticeTeam: fresh.noticeTeam || '' });
       }
       const targets = new Map();
@@ -729,15 +839,21 @@ export class Store {
           const schedChanged = last.key !== undefined ? last.key !== sch.key : !newNotice;
           // Un avís només per a un equip: als altres mòbils només els arriba si a més ha canviat l'horari
           const team = newNotice ? cleanTeam(fresh.noticeTeam) : '';
+          // Què ha canviat, en paraules (01-12): «Nhymph empieza a las 11:30 (antes 11:00)»
+          const sx = schedChanged && prevSets ? schedText(digest(prevSets.sets).all, sch.all) : null;
+          const sTitle = sx ? sx.title : '🕐 Cambio de horario', sBody = sx ? sx.body : 'La organización ha cambiado el horario. Ábrelo para verlo (los cambios salen en lila).';
+          const who = fresh.noticeByN || fresh.byN;
           const ev = {
             stamp: sch.stamp, notice: sch.notice, key: sch.key, at: now, silent: !newNotice && !schedChanged, team, sched: schedChanged,
-            title: newNotice ? 'Aviso de la organización' : 'Cambio de horario',
-            body: newNotice ? sch.notice.slice(0, 180) : 'La organización ha cambiado el horario.',
+            title: newNotice ? (team ? `📢 Aviso para ${TEAM_N[team]}` : '📢 Aviso importante') : sTitle,
+            body: newNotice ? `${who ? who + ': ' : ''}${sch.notice.slice(0, 300)}${schedChanged ? '\nTambién ha cambiado el horario.' : ''}` : sBody,
+            sTitle, sBody,
           };
           this.put('last', ev);
           if (!ev.silent) for (const sub of this.sql.exec('SELECT id, endpoint, team, ok FROM subs WHERE changes = 1').toArray()) if (!team || sub.team === team || schedChanged) targets.set(sub.id, sub);
         }
       }
+      if (tkNew) for (const sub of this.sql.exec("SELECT id, endpoint, yo, ok FROM subs WHERE changes = 1 AND yo <> ''").toArray()) if (tkNew[sub.yo]) targets.set(sub.id, sub);
       return json({ targets: [...targets].map(([id, s]) => ({ id, endpoint: s.endpoint, v: s.ok ? 1 : 0 })) });
     }
 
@@ -750,8 +866,10 @@ export class Store {
       const last = this.get('last');
       if (sub.changes && last && last.at && !last.silent && b.now - last.at < 15 * MIN) {
         if (!last.team || sub.team === last.team) items.push({ title: last.title, body: last.body, tag: 'org-' + last.stamp });
-        else if (last.sched) items.push({ title: 'Cambio de horario', body: 'La organización ha cambiado el horario.', tag: 'org-' + last.stamp });
+        else if (last.sched) items.push({ title: last.sTitle || '🕐 Cambio de horario', body: last.sBody || 'La organización ha cambiado el horario.', tag: 'org-' + last.stamp });
       }
+      const tl = this.get('tklast');
+      if (sub.changes && sub.yo && tl && tl.per && tl.per[sub.yo] && b.now - tl.at < 15 * MIN) items.push({ ...tl.per[sub.yo], tag: 'tkc-' + tl.stamp });
       return json({ items });
     }
     return json({ error: 'not found' }, 404);
@@ -785,7 +903,8 @@ export default {
         const rl = await loginGuard(env, lim('login'), b.k);
         if (rl.error) return json(rl, 429, origin);
         if (env.APP_CODE && await sameText(pw, env.APP_CODE)) { const exp = Date.now() + APP_SESSION; return json({ session: `c.${exp}.${await signApp(env, exp)}`, role: 'team', exp, k: await devPass(env) }, 200, origin); }
-        if (env.ADMIN_PW && await sameText(pw, env.ADMIN_PW)) { const exp = Date.now() + SESSION; return json({ session: `${exp}.${await sign(env, exp)}`, role: 'admin', exp, k: await devPass(env) }, 200, origin); }
+        const u = await admByPw(env, pw);
+        if (u) return json({ ...(await admSession(env, u)), role: 'admin', k: await devPass(env) }, 200, origin);
         await loginFail(env);
         return json({ error: 'pw' }, 401, origin);
       }
@@ -881,13 +1000,48 @@ export default {
           // un mòbil amb passi (ja ha entrat bé abans) no depèn del global: ningú el pot deixar fora
           const rl = await loginGuard(env, lim('login'), b.k);
           if (rl.error) return json(rl, 429, origin);
-          if (!(await sameText(b.pw || '', env.ADMIN_PW))) { await loginFail(env); return json({ error: 'pw' }, 401, origin); }
-          const exp = Date.now() + SESSION;
-          return json({ session: `${exp}.${await sign(env, exp)}`, exp, k: await devPass(env) }, 200, origin);
+          const u = await admByPw(env, String(b.pw || ''));
+          if (!u) { await loginFail(env); return json({ error: 'pw' }, 401, origin); }
+          return json({ ...(await admSession(env, u)), k: await devPass(env) }, 200, origin);
         }
         const rl = await callStore(env, '/rl', lim('admin'));
         if (rl.error) return json(rl, 429, origin);
-        if (!(await okSession(env, b.s))) return json({ error: 'session' }, 401, origin);
+        const me = await okSession(env, b.s);
+        if (!me) return json({ error: 'session' }, 401, origin);
+        // Qui sóc (l'app ho mira en obrir Organización amb una sessió desada)
+        if (url.pathname === '/admin/me') return json({ who: admPub(me) }, 200, origin);
+        // Contrasenya nova: la pròpia (qualsevol usuari) o la d'un altre (només Pau). Mínim 8 i diferent de les dels altres
+        const pwBad = async (k, pw) => {
+          if (typeof pw !== 'string' || pw.length < 8 || pw.length > 100) return 'short';
+          if (await sameText(pw, env.ADMIN_PW)) return 'taken';
+          for (const u of (await callStore(env, '/admlist', {})).users || []) if (u.k !== k && u.h && await sameText(u.h, await pwHash(env, u.k, pw))) return 'taken';
+          return '';
+        };
+        if (url.pathname === '/admin/pw') {
+          const e = await pwBad(me.k, b.pw);
+          if (e) return json({ error: e }, 400, origin);
+          await callStore(env, '/admset', { k: me.k, h: await pwHash(env, me.k, b.pw) });
+          const u = (await callStore(env, '/admget', { k: me.k })).user;
+          return json(await admSession(env, u), 200, origin);
+        }
+        // Usuaris (només Pau): llistar, crear, canviar el nom o la contrasenya, treure
+        if (url.pathname === '/admin/users' || url.pathname === '/admin/user') {
+          if (!me.owner) return json({ error: 'owner' }, 403, origin);
+          if (url.pathname === '/admin/user') {
+            const n = admName(b.n), k = typeof b.k === 'string' && b.k ? admKey(b.k) : admKey(n);
+            const cur = k && (await callStore(env, '/admget', { k })).user;
+            if (b.del) { if (!cur || cur.owner) return json({ error: 'bad' }, 400, origin); await callStore(env, '/admset', { k, del: 1 }); }
+            else {
+              if (!k || !n || (!cur && !b.pw)) return json({ error: 'bad' }, 400, origin);
+              let h;
+              if (b.pw) { const e = await pwBad(k, b.pw); if (e) return json({ error: e }, 400, origin); h = await pwHash(env, k, b.pw); }
+              const r = await callStore(env, '/admset', { k, n, ...(h ? { h } : {}) });
+              if (r.error) return json(r, 400, origin);
+            }
+          }
+          const users = ((await callStore(env, '/admlist', {})).users || []).map(u => ({ ...admPub(u), pw: !!u.h || !!u.owner }));
+          return json({ users }, 200, origin);
+        }
         try {
           if (url.pathname === '/admin/read') {
             if (!ADMIN_FILES.includes(b.path)) return json({ error: 'path' }, 400, origin);
@@ -900,7 +1054,9 @@ export default {
             // Un fitxer més gran que el que el servidor pot servir no es publica (si no, els mòbils no el rebrien mai)
             if (files.some(f => JSON.stringify(JSON.parse(f.content)).length > DOC_MAX)) return json({ error: 'big' }, 413, origin);
             const msg = String(b.message || 'Cambios de la organización').replace(/[\r\n]+/g, ' ').slice(0, 200);
-            const r = await ghCommit(env, files.map(f => ({ path: f.path, content: f.content })), msg);
+            // Qui ho ha fet: ho posa el servidor (el nom de la sessió), no l'app (01-12)
+            for (const f of files) { const d = JSON.parse(f.content); if (d && typeof d === 'object' && !Array.isArray(d)) { d.byN = me.n; if (f.path === 'docs/changes.json' && d.noticeByK && d.noticeByK === me.k) d.noticeByN = me.n; f.content = JSON.stringify(d, null, 1); } }
+            const r = await ghCommit(env, files.map(f => ({ path: f.path, content: f.content })), `${me.n}: ${msg.replace(/^[\w-]{1,12}: /, '')}`);
             // Publicat: els mòbils el veuen a la pregunta següent (/live), sense esperar GitHub ni la web
             if (!r.error) await callStore(env, '/docput', { own: 1, docs: Object.fromEntries(files.map(f => [f.path.slice(5), JSON.stringify(JSON.parse(f.content))])) }).catch(() => {});
             return json(r, r.error ? 409 : 200, origin);

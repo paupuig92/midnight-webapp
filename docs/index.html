@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tilecache.rainviewer.com https://tile.openstreetmap.org https://push.midnightgroup.app; media-src 'self' data: blob:; connect-src 'self' https://api.open-meteo.com https://analisi.transparenciacatalunya.cat https://api.rainviewer.com https://push.midnightgroup.app; frame-src https://embed.windy.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tilecache.rainviewer.com https://tile.openstreetmap.org ; media-src 'self' data: blob:; connect-src 'self' https://api.open-meteo.com https://analisi.transparenciacatalunya.cat https://api.rainviewer.com ; frame-src https://embed.windy.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#050608">
@@ -1311,6 +1311,23 @@ body[data-tab="ajustes"] .wrap > :not(#config) { display: none !important; }
 body[data-tab="org"] .wrap > :not(#admin):not(#orgOff) { display: none !important; }
 body:is([data-tab="ajustes"], [data-tab="equipo"], [data-tab="org"], [data-tab="mapa"], [data-tab="sol"], [data-tab="multi"]) .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 56px); }
 .terows { display: flex; flex-direction: column; gap: 8px; }
+/* Usuaris d'organització (01-12-2026) */
+.admwho { margin: 8px 0 0; font-size: var(--fs-s); color: var(--muted); }
+.admwho b { color: var(--ink); }
+.usrows { display: flex; flex-direction: column; gap: 8px; }
+.usrow { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: center; padding: 10px; border: 1.5px solid var(--rule); border-radius: 10px; background: var(--panel); }
+.usrow .usn { font-weight: 700; color: var(--ink); }
+.usrow .uss { display: block; font-weight: 400; font-size: var(--fs-s); color: var(--muted); }
+.usrow .uss.no { color: var(--accent); }
+.usrow .usact { display: flex; gap: 6px; }
+.usrow .usact .btn { min-height: 40px; padding: 0 10px; }
+.usrow .uspw { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.usrow .uspw[hidden] { display: none; }
+.ush { margin: 16px 0 6px; }
+.usnew { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; }
+.usnew.one { grid-template-columns: 1fr auto; }
+.usnew input, .usrow input { min-height: 44px; min-width: 0; font: 16px var(--body); color: var(--ink); background: var(--panel); border: 1.5px solid var(--line); border-radius: 8px; padding: 0 10px; }
+@media (max-width: 420px) { .usnew:not(.one) { grid-template-columns: 1fr 1fr; } .usnew:not(.one) .btn { grid-column: 1 / -1; } }
 .terow { display: grid; grid-template-columns: 1fr auto 44px; gap: 6px; align-items: center; padding: 8px; border: 1.5px solid var(--rule); border-radius: 10px; background: var(--panel); }
 .terow .teg { grid-column: 1 / 3; }
 .terow .tex { grid-row: 1 / 3; grid-column: 3; min-height: 44px; padding: 0; }
@@ -1991,7 +2008,7 @@ body[data-tab="apps"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 
     <button class="orgback" type="button" data-back="ajustes">‹ Ajustes</button>
     <h2>Organización</h2>
     <form id="pwForm" class="pwform">
-      <label for="pw">Cambios de última hora (solo organización)</label>
+      <label for="pw">Entra con tu contraseña de organización</label>
       <div class="pwrow">
         <!-- Usuari fix i invisible (09-11): així el Llavero / iCloud reconeix el formulari i ofereix desar la contrasenya -->
         <input type="text" name="username" autocomplete="username" value="Midnight · Organización" class="kc-user" tabindex="-1" aria-hidden="true" readonly>
@@ -2001,13 +2018,16 @@ body[data-tab="apps"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 
       <div class="hint" id="pwMsg" hidden></div>
     </form>
     <div id="editor" class="editor" hidden>
+      <p class="admwho" id="admWho" hidden></p>
       <div class="orgmenu">
         <button type="button" class="btn" data-panel="pHorario" aria-expanded="false">Editar horario</button>
         <button type="button" class="btn" data-panel="pAviso" aria-expanded="false">Enviar aviso</button>
         <button type="button" class="btn" data-panel="pEquipo" aria-expanded="false">Equipo</button>
         <button type="button" class="btn" data-panel="pTareas" aria-expanded="false">Tareas</button>
         <button type="button" class="btn" data-panel="pGlobal" aria-expanded="false">Vista global</button>
-        <button type="button" class="btn" id="edClose">Salir</button>
+        <button type="button" class="btn" data-panel="pUsers" aria-expanded="false" id="usBtn" hidden>Usuarios</button>
+        <button type="button" class="btn" data-panel="pMyPw" aria-expanded="false">Mi contraseña</button>
+        <button type="button" class="btn" id="edClose">Cerrar sesión</button>
       </div>
 
       <div class="panel" id="pHorario" hidden>
@@ -2063,6 +2083,19 @@ body[data-tab="apps"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 
         <p class="note edhelp">Quién tiene qué a cada hora. Con ✓, lo hecho; en rojo, lo que va tarde. Toca una persona para ver solo lo suyo.</p>
         <div id="gvBody"></div>
         <button type="button" class="linkbtn" id="gvRefresh">Actualizar</button>
+      </div>
+
+      <div class="panel" id="pUsers" hidden>
+        <p class="note edhelp">Quién puede entrar en Organización y cambiar horario, avisos y tareas. Cada uno entra con su contraseña y su nombre sale en lo que publica. Solo tú creas usuarios y pones contraseñas. Si cambias una, esa persona tendrá que volver a entrar en todos sus aparatos.</p>
+        <div id="usRows" class="usrows"></div>
+        <h3 class="ush">Nuevo usuario</h3>
+        <div class="usnew"><input id="usN" type="text" placeholder="Nombre (ej.: Producción)" aria-label="Nombre del usuario nuevo" maxlength="30" autocapitalize="words" autocomplete="off"><input id="usP" type="text" placeholder="Contraseña (mínimo 8)" aria-label="Contraseña del usuario nuevo" maxlength="100" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="btn primary" id="usAdd">Crear</button></div>
+        <p class="note">Los perfiles normales (los que solo ven sus tareas) no necesitan usuario: se crean en «Equipo».</p>
+      </div>
+
+      <div class="panel" id="pMyPw" hidden>
+        <p class="note edhelp">Tu contraseña para entrar en Organización (mínimo 8 letras o números). Al cambiarla, se cierra tu sesión en los otros aparatos.</p>
+        <form id="myPwForm" class="usnew one" autocomplete="on"><input type="text" name="username" autocomplete="username" value="Midnight · Organización" class="kc-user" tabindex="-1" aria-hidden="true" readonly><input id="myPw" type="password" name="password" autocomplete="new-password" placeholder="Contraseña nueva" aria-label="Contraseña nueva" maxlength="100" required><button type="submit" class="btn primary">Guardar</button></form>
       </div>
 
       <div class="edmsg" id="edMsg" role="status"></div>
@@ -3400,7 +3433,7 @@ try {
 const yoPush = () => !!PROF && YO && YO !== '-' ? YO : '';
 function savePrefs() { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch (e) {} }
 // Amb el servidor de notificacions actiu, els avisos els envia ell (així no surten repetits)
-const PUSH = {"url": "https://push.midnightgroup.app", "public": "BCFdLY7tYu_Ok-tS6wa2SMcfLgMAqNiA_rodGIhm8AOJSiIU7AJ5Q02TWbs-Sc6ZTD5ITQ3nHhNFUvbyMxKuGTU"};
+const PUSH = null;
 let pushActive = false;
 async function sysNotify(title, body, tag) {
   if (sim !== null || !canNotify() || pushActive) return;
@@ -3925,7 +3958,7 @@ prefInc.addEventListener('change', () => { prefs.inc = prefInc.checked; savePref
 document.addEventListener('change', e => { if (e.target.name === 'prof') setTimeout(() => { prefInc.checked = incOn(); syncPush(); }, 0); });
 
 // Actualitzar l'app a mà (des de la pantalla d'inici, l'iPhone la refresca poc)
-const BUILD = '30/11 19:19';
+const BUILD = '01/12 09:21';
 document.getElementById('appVer').textContent = BUILD ? `Versión del ${BUILD}.` : '';
 // Errores de la app (XARXA DE SEGURETAT, 06-11-2026): els últims 30 d'aquest mòbil, amb data, hora i on
 function errPaint() {
@@ -4945,7 +4978,9 @@ try {
 const REPO = 'paupuig92/midnight-webapp';
 const ONLINE = !/claude(usercontent)?\.(ai|com)$/.test(location.hostname);  // a tot arreu menys a la vista prèvia de Claude (GitHub, Cloudflare, domini propi)
 const CKEY = FEST.key + '-changes-v1';
-let stamp = '', notice = '', noticeBy = '', noticeById = '', noticeTeam = '';
+let stamp = '', notice = '', noticeBy = '', noticeById = '', noticeTeam = '', noticeByN = '', noticeByK = '';
+// Nom de l'usuari d'organització que ha fet el canvi (01-12-2026): el posa el servidor (byN, noticeByN)
+const cleanN = v => typeof v === 'string' ? v.replace(/[<>"`]/g, '').trim().slice(0, 30) : '';
 // Un aviso pot ser només per a un equip: els altres no el veuen (ni la notificació)
 const noticeMine = () => notice && (!noticeTeam || noticeTeam === PROF) ? notice : '';
 const noticeHead = () => `${noticeBy ? 'De ' : ''}${html(noticeBy || 'Organización')}${noticeTeam ? ` <i class="nteam">· para ${html(WHO_L[noticeTeam])}</i>` : ''}`;
@@ -4999,12 +5034,28 @@ document.getElementById('feedBell').addEventListener('click', () => { feedAll = 
 const WHO_L = { prod: 'Producción', mkt: 'Marketing', video: 'Vídeo', foto: 'Foto' };
 const WHO_S = { prod: 'Prod', mkt: 'Mkt', video: 'Vídeo', foto: 'Foto' };  // curt, per a la píndola de la barra fina
 const WHO_OK = w => Object.hasOwn(WHO_L, w) ? WHO_L[w] : '';
+// Horari d'abans i d'ara → llista de frases curtes del que ha canviat (01-12-2026; el servidor fa el mateix per als avisos push)
+function schedDiff(prev, cur) {
+  const O = Object.fromEntries(prev.map(x => [x.id, x])), L = [], st = x => STAGES.length > 1 ? ` (${x.s.name})` : '';
+  for (const x of cur) {
+    const o = O[x.id];
+    if (!o) { L.push(`Nuevo: ${x.n} a las ${lbl(x.a)}${st(x)}`); continue; }
+    if (o.a !== x.a && o.b !== x.b && x.b - x.a !== o.b - o.a) L.push(`${x.n}: ahora de ${lbl(x.a)} a ${lbl(x.b)} (antes ${lbl(o.a)}–${lbl(o.b)})${st(x)}`);
+    else if (o.a !== x.a) L.push(`${x.n} empieza a las ${lbl(x.a)} (antes ${lbl(o.a)})${st(x)}`);
+    else if (o.b !== x.b) L.push(`${x.n} acaba a las ${lbl(x.b)} (antes ${lbl(o.b)})${st(x)}`);
+    if (o.n !== x.n) L.push(`A las ${lbl(x.a)}: ${x.n} en lugar de ${o.n}${st(x)}`);
+    if (o.note !== x.note && x.note) L.push(`Nota de ${x.n}: ${x.note}`);
+  }
+  for (const o of prev) if (!cur.some(x => x.id === o.id)) L.push(`Cancelado: ${o.n} (${lbl(o.a)})${st(o)}`);
+  return L;
+}
+const schedShort = L => L.length > 4 ? [...L.slice(0, 3), `y ${L.length - 3} cambios más`] : L;
 function applyChanges(d, quiet) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) return;
   if (!sameFest(d)) d = { updated: 'cartel', notice: '', sets: null };  // són d'un altre festival: horari del cartell
   const st = String(d.updated || '').slice(0, 40);
   if (!st || st === stamp) return;
-  const wasLoaded = stamp !== '', oldNotice = noticeMine(), oldKey = setsKey();
+  const wasLoaded = stamp !== '', oldNotice = noticeMine(), oldKey = setsKey(), oldAll = ALL;
   const prev = { SETS, ALL, BYID, TEND, H };
   const oldFavSets = ALL.filter(x => favs.has(x.id)).map(x => ({ id: x.id, n: x.n, a: x.a, b: x.b }));
   const newNotice = typeof d.notice === 'string' ? d.notice.slice(0, 500) : '';
@@ -5021,9 +5072,10 @@ function applyChanges(d, quiet) {
   stamp = st;
   notice = newNotice;
   noticeTeam = notice && PROF_OK(d.noticeTeam) || '';
-  const by = WHO_OK(d.by);
+  const by = cleanN(d.byN) || WHO_OK(d.by);
   noticeById = notice ? (WHO_OK(d.noticeBy) ? d.noticeBy : WHO_OK(d.by) ? d.by : '') : '';
-  noticeBy = WHO_OK(noticeById);
+  noticeByN = notice ? cleanN(d.noticeByN) : ''; noticeByK = notice && typeof d.noticeByK === 'string' ? d.noticeByK.slice(0, 40) : '';
+  noticeBy = noticeByN || WHO_OK(noticeById);
   const org = by || 'La organización';
   const nt = document.getElementById('notice');
   nt.hidden = true;  // ara surt al requadre «Últimos avisos»
@@ -5039,23 +5091,25 @@ function applyChanges(d, quiet) {
 
   // Si l'app ja tenia un horari i n'arriba un de nou (no a la primera càrrega), s'avisa del que ha canviat
   const schedChanged = setsKey() !== oldKey;
+  // Què ha canviat, en paraules (01-12-2026): «Nhymph empieza a las 11:30 (antes 11:00)», com l'avís del servidor
+  const what = schedChanged && wasLoaded ? schedDiff(oldAll, ALL) : [];
   if (wasLoaded && !quiet) {
     // Queda apuntat a «Últimos avisos» (encara que no es vulguin avisos emergents)
     if (noticeMine() && noticeMine() !== oldNotice) feedAdd(`<b>${noticeHead()}:</b> ${html(notice)}`);
-    if (schedChanged) feedAdd(!hasSets ? `<b>${html(org)}</b> ha vuelto al horario del cartel.` : `<b>${html(org)}</b> ha cambiado el horario. Los cambios salen en lila.`);
+    if (schedChanged) feedAdd(!hasSets ? `<b>${html(org)}</b> ha vuelto al horario del cartel.` : what.length ? `<b>${html(org)}</b> ha cambiado el horario:<br>${what.map(html).join('<br>')}` : `<b>${html(org)}</b> ha cambiado el horario. Los cambios salen en lila.`);
   }
   paintFeed();
   if (!wasLoaded || quiet || !prefs.changes) return;
   if (noticeMine() && noticeMine() !== oldNotice) {
     toast(`<b>Aviso de ${html(noticeBy || 'la organización')}${noticeTeam ? ' para ' + html(WHO_L[noticeTeam]) : ''}</b><br>${html(notice)}`, 'org', null, 30000);
-    sysNotify(noticeTeam ? `Aviso para ${WHO_L[noticeTeam]}` : 'Aviso de la organización', notice, 'aviso-' + st);
+    sysNotify(noticeTeam ? `📢 Aviso para ${WHO_L[noticeTeam]}` : '📢 Aviso importante', (noticeBy ? noticeBy + ': ' : '') + notice, 'aviso-' + st);
   } else if (!noticeMine() && oldNotice && !schedChanged) {
     toast('La organización ha quitado el aviso.', 'info', null, 6000);
   }
   if (schedChanged) {
     const msg = !hasSets ? `${org} ha vuelto al horario del cartel.` : `${org} ha cambiado el horario. Los cambios salen en lila.`;
-    toast(`<b>${msg}</b>`, 'org', null, 20000);
-    sysNotify('Cambio de horario', msg, 'horario-' + st);
+    toast(what.length && hasSets ? `<b>${html(org)} ha cambiado el horario:</b><br>${schedShort(what).map(html).join('<br>')}` : `<b>${msg}</b>`, 'org', null, 20000);
+    sysNotify('🕐 Cambio de horario', what.length && hasSets ? schedShort(what).join('\n') : msg, 'horario-' + st);
     // Els meus artistes: cancel·lats o amb una altra hora (si el tenien al calendari, l'han de tornar a afegir)
     const gone = oldFavSets.filter(o => !BYID[o.id]);
     const moved = oldFavSets.filter(o => BYID[o.id] && (BYID[o.id].a !== o.a || BYID[o.id].b !== o.b));
@@ -5064,8 +5118,18 @@ function applyChanges(d, quiet) {
   }
 }
 // Sessió d'admin (09-11): a més de l'editor, obre l'app fora de les dates del festival. El servidor també la demana (x-s)
-let ADM_S = null;
-const admOk = () => !!ADM_S && +String(ADM_S).split('.')[0] > Date.now();
+// Usuaris (01-12-2026): cada admin (Pau, Producción, Organización…) té la seva contrasenya. La sessió dura 30 dies i es queda
+// desada en aquest aparell (Mac, mòbil) fins que es tanca: ADMK = { s, exp, who: { k, n, owner } }. Comuna a tots els festivals.
+const ADMK = 'midnight-adm-v1';
+let ADM_S = null, ADM_WHO = null;
+try { const a = JSON.parse(localStorage.getItem(ADMK) || 'null'); if (a && typeof a.s === 'string' && a.exp > Date.now() && a.who && a.who.k) { ADM_S = a.s; ADM_WHO = a.who; } } catch (e) {}
+const admExp = s => +String(s).split('.')[String(s).startsWith('a.') ? 1 : 0];
+const admOk = () => !!ADM_S && admExp(ADM_S) > Date.now();
+function admKeep(d) {
+  ADM_S = d.session; ADM_WHO = d.who && d.who.k ? { k: String(d.who.k), n: cleanN(d.who.n), owner: !!d.who.owner } : null;
+  try { if (ADM_WHO && String(ADM_S).startsWith('a.')) localStorage.setItem(ADMK, JSON.stringify({ s: ADM_S, exp: admExp(ADM_S), who: ADM_WHO })); } catch (e) {}
+}
+function admForget() { ADM_S = null; ADM_WHO = null; try { localStorage.removeItem(ADMK); } catch (e) {} }
 // Codi d'equip (09-11): sessió que només obre l'app fora de dates (no edita). Es desa al mòbil (14 dies), per festival
 const GATEK = FEST.key + '-gate-v1';
 let APP_S = null;
@@ -5148,7 +5212,7 @@ async function pullChanges() {
 // Des del 03-11-2026 el token de GitHub NO va dins la web: viu al servidor d'avisos. La contrasenya s'envia a POST /admin/login
 // (màxim 10 intents cada 15 min) i el servidor torna una sessió de 12 h; amb la sessió, el servidor llegeix i publica
 // NOMÉS changes.json i tasks.json. ADMIN = true si l'editor està disponible (el posa build_web.py; a l'artifact és null).
-const ADMIN = true;
+const ADMIN = null;
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function adm(path, body) {
   if (!PUSH || !PUSH.url) throw new Error('sin servidor');
@@ -5158,6 +5222,7 @@ async function adm(path, body) {
   if (!r.ok) {
     const err = new Error(r.status === 401 && d.error === 'session' ? 'la sesión ha caducado: sal y vuelve a entrar' : r.status === 429 ? 'demasiados intentos, espera unos minutos' : d.error === 'github' ? `GitHub ${d.status}` : d.error === 'busy' ? 'GitHub ocupado' : d.error || `servidor ${r.status}`);
     err.status = r.status; err.code = d.error;
+    if (r.status === 401 && d.error === 'session' && path !== 'login') { admForget(); token = null; }
     throw err;
   }
   return d;
@@ -5165,6 +5230,7 @@ async function adm(path, body) {
 async function unlock(pw) {
   const d = await adm('login', { pw, k: devK() });
   devKSet(d.k);
+  admKeep(d);
   return d.session;
 }
 let token = null, draft = null, edStage = STAGES[0].id;
@@ -5203,7 +5269,7 @@ function gatePaint() {
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { err.textContent = d.error === 'pw' ? 'Código incorrecto.' : r.status === 429 ? 'Demasiados intentos, espera unos minutos.' : 'No se ha podido entrar (servidor ' + r.status + ').'; return; }
       devKSet(d.k);
-      if (d.role === 'admin') ADM_S = d.session;
+      if (d.role === 'admin') admKeep(d);
       else { APP_S = d.session; try { localStorage.setItem(GATEK, APP_S); } catch (e) {} }
       gatePaint();
     } catch (x) { err.textContent = 'Sin conexión: no se ha podido entrar.'; }
@@ -5311,7 +5377,7 @@ function merge3(base, mine, theirs, bn, mn, tn) {
       const b = norm(B[id]), m = norm(M[id]), o = norm(O[id]);
       let r;
       if (m === b) r = O[id]; else if (o === b || o === m) r = M[id];
-      else { r = M[id]; clash.push((M[id] || O[id]).n); }
+      else { r = M[id] || O[id]; clash.push((M[id] || O[id]).n); }  // tots dos l'han tocat: es queda el meu canvi, però si jo l'havia tret i l'altre l'ha canviat, no s'esborra
       if (r) sets[s.id].push({ ...r });
     }
     sets[s.id].sort((x, y) => T(x.a) - T(y.a));
@@ -5340,9 +5406,34 @@ document.getElementById('pwForm').addEventListener('submit', async e => {
   go.disabled = true;
   try {
     token = await unlock(document.getElementById('pw').value);
-    ADM_S = token;
     document.getElementById('pw').value = '';
-    msg.hidden = true;
+    await openEditor();
+  } catch (err) {
+    msg.textContent = err.code === 'pw' ? 'Contraseña incorrecta.' : err.status === 429 ? 'Demasiados intentos. Espera 15 minutos y vuelve a probar.' : err.name === 'AbortError' || err instanceof TypeError ? 'Sin conexión con el servidor. Vuelve a probar en un momento.' : 'No se ha podido entrar (' + err.message + ').';
+  }
+  go.disabled = false;
+});
+// Sessió desada en aquest aparell: en obrir Organización s'entra directament (es comprova al servidor que encara val)
+let admResuming = false;
+async function admResume() {
+  if (admResuming || token || !admOk() || !ADM_WHO || !document.getElementById('editor').hidden || document.getElementById('admin').hidden) return;
+  admResuming = true;
+  const msg = document.getElementById('pwMsg');
+  msg.hidden = false; msg.textContent = `Entrando como ${ADM_WHO.n}…`;
+  try {
+    const d = await adm('me', { s: ADM_S });
+    ADM_WHO = { ...ADM_WHO, ...d.who }; admKeep({ session: ADM_S, who: ADM_WHO });
+    token = ADM_S;
+    await openEditor();
+  } catch (err) {
+    if (err.code === 'session') { admForget(); msg.textContent = 'La sesión se ha cerrado (contraseña cambiada o usuario quitado). Vuelve a entrar.'; }
+    else msg.textContent = 'Sin conexión con el servidor. Vuelve a probar en un momento.';
+  }
+  admResuming = false;
+}
+async function openEditor() {
+  const msg = document.getElementById('pwMsg');
+  {
     msg.hidden = false; msg.textContent = 'Cargando el último horario publicado…';
     // La web (GitHub Pages) pot servir un changes.json de fa uns minuts: per editar es llegeix l'original de GitHub,
     // si no, s'editaria un horari vell i en publicar s'esborraria el que ha fet una altra persona
@@ -5368,11 +5459,9 @@ document.getElementById('pwForm').addEventListener('submit', async e => {
     openPanel('');
     renderEditor();
     edMsg(saved && saved.draft ? 'Hemos recuperado los cambios que aún no habías publicado.' : '');
-  } catch (err) {
-    msg.textContent = err.code === 'pw' ? 'Contraseña incorrecta.' : err.status === 429 ? 'Demasiados intentos. Espera 15 minutos y vuelve a probar.' : err.name === 'AbortError' || err instanceof TypeError ? 'Sin conexión con el servidor. Vuelve a probar en un momento.' : 'No se ha podido entrar (' + err.message + ').';
+    admWhoPaint();
   }
-  go.disabled = false;
-});
+}
 // Menú d'Organización: un apartat obert cada vegada
 function openPanel(id) {
   for (const b of document.querySelectorAll('.orgmenu [data-panel]')) {
@@ -5479,7 +5568,7 @@ async function publish(data) {
   applyChanges(data, true);
   if (stamp !== data.updated) { stamp = prevStamp; throw new Error('datos'); }
   const files = [{ path: 'docs/changes.json', content: JSON.stringify(data, null, 1) }];
-  await commitFiles(files, `${data.by ? data.by + ': ' : ''}${data.sets ? 'Cambio de última hora en el horario' : 'Vuelve el horario del cartel'}`);
+  await commitFiles(files, data.sets ? 'Cambio de última hora en el horario' : 'Vuelve el horario del cartel');
 }
 async function save(data) {
   const btns = document.querySelectorAll('#editor button');
@@ -5519,7 +5608,8 @@ document.getElementById('edSave').addEventListener('click', () => {
     }
   }
   const nt = String(draft.notice || '').trim();
-  save({ v: 1, fest: FEST.id, updated: new Date().toISOString(), by: whoNow(), notice: nt, noticeBy: nt && nt === String(notice || '').trim() ? noticeById || whoNow() : whoNow(), noticeTeam: nt ? PROF_OK(draft.noticeTeam) : '', sets: draft.sets });
+  const same = nt && nt === String(notice || '').trim();
+  save({ v: 1, fest: FEST.id, updated: new Date().toISOString(), by: whoNow(), notice: nt, noticeBy: same ? noticeById || whoNow() : whoNow(), noticeByK: nt ? (same ? noticeByK : ADM_WHO ? ADM_WHO.k : '') : '', noticeByN: same ? noticeByN : '', noticeTeam: nt ? PROF_OK(draft.noticeTeam) : '', sets: draft.sets });
 });
 document.getElementById('edReset').addEventListener('click', () => {
   if (!confirm('Se borrarán todos los cambios del horario y volverá el del cartel para todos. El aviso para todos se queda. ¿Continuar?')) return;
@@ -5529,14 +5619,80 @@ document.getElementById('edReset').addEventListener('click', () => {
   document.getElementById('edNoticeTeam').value = noticeTeam || '';
   edOpen = -1;
   renderEditor();
-  save({ v: 1, fest: FEST.id, updated: new Date().toISOString(), by: whoNow(), notice: notice || '', noticeBy: notice ? noticeById : '', noticeTeam: notice ? noticeTeam : '', sets: null });
+  save({ v: 1, fest: FEST.id, updated: new Date().toISOString(), by: whoNow(), notice: notice || '', noticeBy: notice ? noticeById : '', noticeByK: notice ? noticeByK : '', noticeByN: notice ? noticeByN : '', noticeTeam: notice ? noticeTeam : '', sets: null });
 });
 document.getElementById('edClose').addEventListener('click', () => {
   if (dirty && !confirm('Tienes cambios sin publicar. ¿Salir y perderlos?')) return;
+  if (!dirty && !confirm('¿Cerrar la sesión en este aparato? Para volver a entrar necesitarás la contraseña.')) return;
   clearDraft();
-  token = null; draft = null;
+  token = null; draft = null; admForget(); admWhoPaint();
   document.getElementById('editor').hidden = true;
   document.getElementById('pwForm').hidden = false;
+});
+
+// --- Usuaris d'organització (01-12-2026) ---
+function admWhoPaint() {
+  const el = document.getElementById('admWho'), on = !!(token && ADM_WHO);
+  el.hidden = !on;
+  if (on) el.innerHTML = `Has entrado como <b>${html(ADM_WHO.n)}</b>${ADM_WHO.owner ? ' · acceso total' : ''}. La sesión se queda guardada en este aparato.`;
+  document.getElementById('usBtn').hidden = !(on && ADM_WHO.owner);
+}
+const usErr = e => e.code === 'short' ? 'La contraseña tiene que tener 8 letras o números como mínimo.' : e.code === 'taken' ? 'Esa contraseña ya la usa otra persona. Pon otra.' : e.code === 'owner' ? 'Solo Pau puede cambiar usuarios.' : e.code === 'full' ? 'Ya hay demasiados usuarios.' : e.code === 'session' ? 'La sesión ha caducado: vuelve a entrar.' : `No se ha podido guardar (${e.message}).`;
+let USERS = [];
+function usRender() {
+  document.getElementById('usRows').innerHTML = USERS.map(u => `<div class="usrow" data-k="${esc(u.k)}">
+    <span class="usn">${html(u.n)}${u.owner ? ' 👑' : ''}<span class="uss${u.pw ? '' : ' no'}">${u.owner ? 'Acceso total · crea usuarios' : u.pw ? 'Admin · con contraseña' : 'Sin contraseña: aún no puede entrar'}</span></span>
+    <span class="usact">${u.owner ? '' : `<button type="button" class="btn usp">${u.pw ? 'Cambiar contraseña' : 'Poner contraseña'}</button><button type="button" class="btn quiet usx" aria-label="Quitar a ${esc(u.n)}">✕</button>`}</span>
+    <div class="uspw" hidden><input type="text" class="usnp" placeholder="Contraseña nueva (mínimo 8)" aria-label="Contraseña nueva para ${esc(u.n)}" maxlength="100" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="btn primary usok">Guardar</button></div>
+  </div>`).join('');
+}
+async function usLoad() {
+  edMsg('Cargando usuarios…');
+  try { USERS = (await adm('users', { s: token })).users || []; usRender(); edMsg(''); } catch (e) { edMsg(usErr(e), true); }
+}
+async function usSave(body, ok) {
+  edMsg('Guardando…');
+  try { USERS = (await adm('user', { s: token, ...body })).users || []; usRender(); edMsg(ok); return true; } catch (e) { edMsg(usErr(e), true); return false; }
+}
+document.querySelector('.orgmenu').addEventListener('click', e => {
+  const b = e.target.closest('[data-panel="pUsers"]');
+  if (b && b.getAttribute('aria-expanded') === 'true') usLoad();
+});
+document.getElementById('usRows').addEventListener('click', async e => {
+  const row = e.target.closest('.usrow');
+  if (!row) return;
+  const u = USERS.find(x => x.k === row.dataset.k);
+  if (!u) return;
+  if (e.target.closest('.usp')) { const f = row.querySelector('.uspw'); f.hidden = !f.hidden; if (!f.hidden) f.querySelector('input').focus(); return; }
+  if (e.target.closest('.usok')) {
+    const pw = row.querySelector('.usnp').value;
+    if (pw.length < 8) return edMsg('La contraseña tiene que tener 8 letras o números como mínimo.', true);
+    await usSave({ k: u.k, n: u.n, pw }, `Contraseña de ${u.n} guardada. Dásela en persona: con ella entra en Organización.`);
+    return;
+  }
+  if (e.target.closest('.usx')) {
+    if (!confirm(`¿Quitar a ${u.n}? Ya no podrá entrar en Organización (se le cierra la sesión en todos sus aparatos).`)) return;
+    await usSave({ k: u.k, del: 1 }, `${u.n} ya no puede entrar en Organización.`);
+  }
+});
+document.getElementById('usAdd').addEventListener('click', async () => {
+  const n = document.getElementById('usN').value.trim(), pw = document.getElementById('usP').value;
+  if (!n) return edMsg('Escribe el nombre del usuario.', true);
+  if (USERS.some(u => nk(u.n) === nk(n))) return edMsg(`Ya hay un usuario «${n}». Para cambiarle la contraseña, toca «Cambiar contraseña».`, true);
+  if (pw.length < 8) return edMsg('La contraseña tiene que tener 8 letras o números como mínimo.', true);
+  if (await usSave({ n, pw }, `Usuario ${n} creado. Dale la contraseña en persona.`)) { document.getElementById('usN').value = ''; document.getElementById('usP').value = ''; }
+});
+document.getElementById('myPwForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pw = document.getElementById('myPw').value;
+  if (pw.length < 8) return edMsg('La contraseña tiene que tener 8 letras o números como mínimo.', true);
+  edMsg('Guardando…');
+  try {
+    const d = await adm('pw', { s: token, pw });
+    admKeep(d); token = ADM_S;
+    document.getElementById('myPw').value = '';
+    edMsg('Contraseña cambiada. En tus otros aparatos tendrás que entrar con la nueva.');
+  } catch (err) { edMsg(usErr(err), true); }
 });
 
 try { applyChanges(JSON.parse(localStorage.getItem(CKEY) || 'null')); } catch (e) {}
@@ -6115,7 +6271,7 @@ pullTasks();
 
 // --- Organización → Tareas: escriure l'equip i les tasques i publicar docs/tasks.json ---
 const tkTeam = document.getElementById('tkTeam'), tkList = document.getElementById('tkList');
-let tkBase = null, tkLoaded = false;
+let tkBase = null, tkLoaded = false, tkBaseData = { team: '', tasks: '' };  // tkBaseData: el text publicat del qual parteix l'edició (per combinar)
 async function remoteTasks() {
   return (await adm('read', { s: token, path: 'docs/tasks.json' })).data;
 }
@@ -6156,15 +6312,17 @@ async function loadTk() {
   try { remote = await remoteTasks(); } catch (e) {}
   const base = okTasks(remote) ? remote : TASKS;
   tkBase = okTasks(remote) ? String(remote.updated || '') : '';
+  tkBaseData = { team: base.team || '', tasks: base.tasks || '' };
   let dr = null;
   try { dr = JSON.parse(localStorage.getItem(TDK) || 'null'); } catch (e) {}
-  if (dr && typeof dr.team === 'string') { tkTeam.value = dr.team; tkList.value = dr.tasks; tkBase = dr.base; edMsg('Hemos recuperado las tareas que aún no habías publicado.'); }
+  // Un esborrany de fa dies (p. ex. del Mac) porta el text del qual partia: en publicar es combina amb el que hi ha ara
+  if (dr && typeof dr.team === 'string') { tkTeam.value = dr.team; tkList.value = dr.tasks; tkBase = dr.base; if (dr.bd && typeof dr.bd.team === 'string') tkBaseData = dr.bd; edMsg('Hemos recuperado las tareas que aún no habías publicado.'); }
   else { tkTeam.value = base.team || ''; tkList.value = base.tasks || ''; edMsg(''); }
   tkLoaded = true;
   tkPreview();
   tkRowsSync();
 }
-const tkDraft = () => { try { localStorage.setItem(TDK, JSON.stringify({ team: tkTeam.value, tasks: tkList.value, base: tkBase })); } catch (e) {} };
+const tkDraft = () => { try { localStorage.setItem(TDK, JSON.stringify({ team: tkTeam.value, tasks: tkList.value, base: tkBase, bd: tkBaseData })); } catch (e) {} };
 tkTeam.addEventListener('input', () => { tkDraft(); tkPreview(); });
 tkList.addEventListener('input', () => { tkDraft(); tkPreview(); tkRowsSync(); });
 
@@ -6295,6 +6453,32 @@ document.querySelector('.orgmenu').addEventListener('click', e => {
   if (b.dataset.panel === 'pTareas') { if (!tkLoaded) loadTk(); else tkRowsRender(); }
   if (b.dataset.panel === 'pGlobal') { renderGlobal(); pullDone().then(renderGlobal); }
 });
+// Combina tres versions de l'equip i les tasques: de la qual partia (base), la meva i la publicada per una altra persona.
+// Equip (per persona): si només l'ha canviada un, guanya aquell canvi; si tots dos, la meva; si jo l'he treta i l'altre l'ha canviada, es queda.
+// Tasques (per fila): les de l'altre + les que jo he afegit − les que jo he tret. Una tasca canviada per tots dos surt dues vegades
+// (millor repetida que perduda: es veu i se'n treu una).
+function tkMerge(base, mine, theirs) {
+  const lines = t => String(t || '').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+  const byK = t => { const m = new Map(); for (const l of lines(t)) { const k = nk(l.split(/[:\t]/)[0]); if (k && !m.has(k)) m.set(k, l); } return m; };
+  const B = byK(base.team), M = byK(mine.team), O = byK(theirs.team), team = [];
+  for (const k of new Set([...O.keys(), ...M.keys()])) {
+    const b = B.get(k), m = M.get(k), o = O.get(k);
+    const r = m === b ? o : o === b || o === m ? m : m || o;
+    if (r) team.push(r);
+  }
+  const ppl = parseTeam(team.join('\n')).people;
+  const rk = r => JSON.stringify([r.h, r.d || 0, r.a, r.b, r.t.trim(), r.w, !!r.raw]);
+  const R = t => tkToRows(t, ppl);
+  const bk = new Set(R(base.tasks).map(rk)), mr = R(mine.tasks), mk = new Set(mr.map(rk));
+  const out = R(theirs.tasks).filter(r => !(bk.has(rk(r)) && !mk.has(rk(r))));   // les que jo he tret, fora
+  const seen = new Set(out.map(rk));
+  for (const r of mr) if (!bk.has(rk(r)) && !seen.has(rk(r))) { out.push(r); seen.add(rk(r)); }   // les que jo he afegit o canviat
+  const keep = tkRowsData, tv = tkTeam.value;
+  tkTeam.value = team.join('\n'); tkRowsData = out;
+  const tasks = tkFromRows();
+  tkRowsData = keep; tkTeam.value = tv;
+  return { team: team.join('\n'), tasks };
+}
 document.getElementById('tkSave').addEventListener('click', async () => {
   const { team, tasks, warn } = tkPreview();
   if (!team.people.length) return edMsg('Escribe primero el equipo (una persona por línea).', true);
@@ -6306,15 +6490,24 @@ document.getElementById('tkSave').addEventListener('click', async () => {
   try {
     const remote = await remoteTasks();
     const rs = okTasks(remote) ? String(remote.updated || '') : '';
-    if (rs !== (tkBase || '') && !confirm('Otra persona ha publicado tareas mientras editabas. Si sigues, se cambian por las tuyas. ¿Continuar?')) throw new Error('cancelado');
+    // Una altra persona (o un altre aparell) ha publicat mentrestant: es combinen (01-12-2026, en Pau: «que no borrin l'anterior»).
+    // Abans es preguntava i, si es deia que sí, les seves tasques desapareixien.
+    if (rs !== (tkBase || '')) {
+      const m = tkMerge(tkBaseData, { team: tkTeam.value, tasks: tkList.value }, { team: String(remote.team || ''), tasks: String(remote.tasks || '') });
+      tkTeam.value = m.team; tkList.value = m.tasks;
+      tkBase = rs; tkBaseData = { team: String(remote.team || ''), tasks: String(remote.tasks || '') };
+      tkDraft(); tkPreview(); tkRowsSync();
+      if (!document.getElementById('pEquipo').hidden) teRender();
+      const e = new Error('combinado'); throw e;
+    }
     const data = { v: 1, fest: FEST.id, updated: new Date().toISOString(), by: whoNow(), team: tkTeam.value, tasks: tkList.value, people: team.people, list: tasks.list };
-    await commitFiles([{ path: 'docs/tasks.json', content: JSON.stringify(data, null, 1) }], `${data.by}: Tareas del equipo`);
-    tkBase = data.updated; tkPub = data.updated; tkPubUntil = Date.now() + 15 * MIN;
+    await commitFiles([{ path: 'docs/tasks.json', content: JSON.stringify(data, null, 1) }], 'Tareas del equipo');
+    tkBase = data.updated; tkBaseData = { team: data.team, tasks: data.tasks }; tkPub = data.updated; tkPubUntil = Date.now() + 15 * MIN;
     try { localStorage.removeItem(TDK); localStorage.setItem(TKK, JSON.stringify(data)); } catch (e) {}
     applyTasks(data);
     edMsg('Tareas publicadas. Cada uno las verá en «Tareas» en 1 o 2 minutos.');
   } catch (err) {
-    edMsg(err.message === 'cancelado' ? 'No se ha publicado nada.' : err.code === 'session' ? 'La sesión ha caducado: sal y vuelve a entrar.' : /^GitHub 40[13]/.test(err.message) ? 'GitHub no deja publicar: hay que revisar el token del servidor.' : err.status === 429 ? 'Demasiadas peticiones: espera unos minutos.' : 'No se ha podido publicar. Mira la conexión y vuelve a probar.', true);
+    edMsg(err.message === 'combinado' ? 'Otra persona ha publicado tareas mientras editabas. Las hemos juntado con las tuyas (no se borra nada de nadie). Revísalo y pulsa «Guardar y publicar» otra vez.' : err.message === 'cancelado' ? 'No se ha publicado nada.' : err.code === 'session' ? 'La sesión ha caducado: sal y vuelve a entrar.' : /^GitHub 40[13]/.test(err.message) ? 'GitHub no deja publicar: hay que revisar el token del servidor.' : err.status === 429 ? 'Demasiadas peticiones: espera unos minutos.' : 'No se ha podido publicar. Mira la conexión y vuelve a probar.', true);
   }
   btn.disabled = false;
 });
@@ -8808,6 +9001,7 @@ function showTab(t, top = true) {
   if (ch || t === 'sol') safe('sol', () => solShow(t === 'sol'));  // el sol: la brúixola només amb la pestanya a la vista
   if (t === 'equipo') { holaPaint(); tgScrolled = false; renderTg(true); }
   if (t === 'ajustes') errPaint();
+  if (t === 'org') admResume();
   if (ch || t === 'multi') safe('multi', () => mcShow(t === 'multi'));  // estat de les càmeres: es refresca només amb la pestanya a la vista
   if (ch || t === 'tiempo') safe('tiempo', () => tqShow(t === 'tiempo'));  // el temps: es baixa i es refresca només amb la pestanya a la vista
   if (t !== 'ahora' && t !== 'multi') safe('momentos', () => mkClose());

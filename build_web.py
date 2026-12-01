@@ -277,6 +277,7 @@ defaults = {sid: [{"id": f"{sid}-{j}", "a": a, "b": b, "n": n} for j, (a, b, n, 
 (OUT / "cartel.json").write_text(json.dumps({
     "fest": FEST["id"], "name": FEST["name"], "date": FEST["date"], "start": FEST["start"], "end": FEST["end"],
     "days": max(1, len(FEST.get("days") or [])),  # festivals de diversos dies: les hores «2/11:00» són del 2n dia
+    "dayNames": FEST.get("days") or [],  # noms dels dies («Sábado 5»): els avisos diuen «sábado» (01-12-2026)
     "stages": [{"id": st["id"], "name": st["name"]} for st in FEST["stages"]],
     "sets": defaults,
     "open": FEST.get("open"),  # dates en què l'app és oberta per a l'equip (fora, només admin); None = 7 dies abans → l'endemà

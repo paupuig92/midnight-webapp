@@ -29,6 +29,8 @@ function github(req) {
     if (req.headers.get('if-none-match') === etag) return new Response(null, { status: 304 });
     return new Response(t, { headers: { etag, 'content-type': 'application/json' } });
   }
+  if (req.method === 'POST' && u.pathname.endsWith('/git/trees')) return req.json().then(b => { try { GH.blob = JSON.parse(b.tree[0].content); } catch (e) {} return Response.json({ sha: 'b' }); });
+  if (req.method === 'POST' && u.pathname.endsWith('/git/commits')) return req.json().then(b => { GH.lastCommit = { msg: b.message, byN: GH.blob && GH.blob.byN }; return Response.json({ sha: 'c', tree: { sha: 'b' } }); });
   return Response.json({ object: { sha: 'a' }, tree: { sha: 'b' }, sha: 'c' });
 }
 let n = 0, fail = 0;
@@ -118,5 +120,63 @@ live = await J(await call('/live?p=inc', null, '4.5.0.2')); ok(r.headers.get('x-
 r = await mf.dispatchFetch('http://x/doc/tasks.json', { headers: { origin: 'https://visualcrew.midnightgroup.app', 'cf-connecting-ip': '4.5.0.5' } }); ok(r.headers.get('access-control-allow-origin') === 'https://visualcrew.midnightgroup.app', '/doc accepta la web de l\'app (CORS)'); await r.text();
 let s429 = 0; for (let i = 0; i < 320; i++) { const x = await call('/doc/changes.json', null, '4.5.9.9'); if (x.status === 429) s429++; await x.text(); }
 ok(s429 >= 15 && s429 <= 25, `/doc té límit per adreça (${s429} de 320 frenades)`);
+
+// 5. Usuaris d'organització (01-12-2026): Pau (contrasenya de sempre) crea Producción i Organización amb contrasenya pròpia
+const U = (path, body, ip = '9.9.8.1') => call('/admin/' + path, body, ip).then(J);
+r = await U('login', { pw: 'admin-secret-123', k: pass }); ok(r.s === 200 && r.who && r.who.k === 'pau' && r.who.owner && /^a\./.test(r.session), 'la contrasenya de sempre = usuari Pau (propietari)');
+const sPau = r.session;
+ok(r.exp - Date.now() > 29 * 24 * 3600000, 'la sessió dura 30 dies (es queda desada a l\'aparell)');
+r = await U('users', { s: sPau }); ok(r.s === 200 && r.users.map(u => u.k).join() === 'pau,produccion,organizacion', `usuaris prefets: ${r.users && r.users.map(u => u.n).join(', ')}`);
+ok(r.users.find(u => u.k === 'produccion').pw === false, 'Producción encara no té contrasenya (no pot entrar)');
+r = await U('user', { s: sPau, k: 'produccion', n: 'Producción', pw: 'curt' }); ok(r.s === 400 && r.error === 'short', 'contrasenya de menys de 8: no');
+r = await U('user', { s: sPau, k: 'produccion', n: 'Producción', pw: 'admin-secret-123' }); ok(r.s === 400 && r.error === 'taken', 'no pot ser la mateixa que la de Pau');
+r = await U('user', { s: sPau, k: 'produccion', n: 'Producción', pw: 'prod-pass-2026' }); ok(r.s === 200 && r.users.find(u => u.k === 'produccion').pw, 'Pau posa contrasenya a Producción');
+r = await U('user', { s: sPau, k: 'organizacion', n: 'Organización', pw: 'prod-pass-2026' }); ok(r.s === 400 && r.error === 'taken', 'dues persones no poden tenir la mateixa contrasenya');
+r = await U('user', { s: sPau, k: 'organizacion', n: 'Organización', pw: 'mkt-pass-2026' }); ok(r.s === 200, 'Pau posa contrasenya a Organización');
+r = await U('login', { pw: 'prod-pass-2026', k: pass }); ok(r.s === 200 && r.who.k === 'produccion' && !r.who.owner, 'Producción entra amb la seva contrasenya');
+const sProd = r.session;
+r = await U('users', { s: sProd }); ok(r.s === 403, 'Producción NO pot veure ni crear usuaris');
+r = await U('user', { s: sProd, n: 'Hacker', pw: 'hacker-pass-1' }); ok(r.s === 403, 'Producción NO pot crear admins');
+r = await U('me', { s: sProd }); ok(r.s === 200 && r.who.n === 'Producción', '/admin/me diu qui és');
+r = await U('commit', { s: sProd, files: [{ path: 'docs/changes.json', content: ch('2026-12-05T11:40:00.000Z') }], message: 'prod: Cambio' });
+ok(r.s === 200 && GH.lastCommit && GH.lastCommit.msg === 'Producción: Cambio' && GH.lastCommit.byN === 'Producción', `el canvi surt signat amb el nom (${GH.lastCommit && GH.lastCommit.msg})`);
+r = await J(await call('/gate/login', { pw: 'mkt-pass-2026', k: pass }, '9.9.8.2')); ok(r.s === 200 && r.role === 'admin' && r.who.k === 'organizacion', 'la pantalla tancada també accepta la contrasenya d\'un usuari');
+r = await U('user', { s: sPau, k: 'produccion', n: 'Producción', pw: 'prod-pass-NOVA' }); ok(r.s === 200, 'Pau canvia la contrasenya de Producción');
+r = await U('me', { s: sProd }); ok(r.s === 401, '…i la sessió vella de Producción deixa de valer');
+r = await U('login', { pw: 'prod-pass-2026', k: pass }); ok(r.s === 401, '…i la contrasenya vella també');
+r = await U('user', { s: sPau, n: 'Marta Stories', pw: 'marta-pass-1' }); ok(r.s === 200 && r.users.some(u => u.k === 'martastories'), 'Pau crea un usuari nou');
+r = await U('user', { s: sPau, k: 'martastories', del: 1 }); ok(r.s === 200 && !r.users.some(u => u.k === 'martastories'), 'Pau el treu');
+r = await U('login', { pw: 'marta-pass-1', k: pass }); ok(r.s === 401, 'un usuari tret ja no entra');
+r = await U('user', { s: sPau, k: 'pau', del: 1 }); ok(r.s === 400, 'Pau no es pot treure a si mateix');
+r = await U('pw', { s: sPau, pw: 'pau-nova-2026' }); ok(r.s === 200 && r.session, 'Pau es posa una contrasenya pròpia');
+r = await U('login', { pw: 'admin-secret-123', k: pass }); ok(r.s === 200 && r.who.k === 'pau', 'la contrasenya de sempre continua sent la clau de Pau');
+
+// 6. Textos dels avisos: diuen què ha canviat (01-12-2026)
+const sid = async e => [...new Uint8Array(await c.subtle.digest('SHA-256', new TextEncoder().encode(e)))].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
+r = await J(await call('/sub', { endpoint: ep('real', 9), favs: [], before: 10, changes: true, yo: 'pau', tb: 10 }, '4.6.0.1')); ok(r.s === 200, 'mòbil d\'en Pau registrat (yo = pau)');
+const myId = await sid(ep('real', 9));
+const st0 = cartel.stages[0].id, base = JSON.parse(JSON.stringify(cartel.sets));
+const chS = (u, sets, extra = {}) => JSON.stringify({ v: 1, fest: cartel.fest, updated: u, by: 'prod', notice: '', noticeTeam: '', sets, ...extra });
+GH['changes.json'] = chS('2026-12-05T12:00:00.000Z', base); await cron();
+const moved = JSON.parse(JSON.stringify(base)); const s0 = moved[st0][0], s1 = moved[st0][1];
+s0.a = s0.a.replace(/:00$/, ':30'); moved[st0].splice(moved[st0].indexOf(s1), 1);
+GH['changes.json'] = chS('2026-12-05T12:10:00.000Z', moved); await cron();
+let now = await J(await call('/now?id=' + myId, null, '4.6.0.2'));
+let it = (now.items || []).find(x => /^org-/.test(x.tag));
+console.log('      →', JSON.stringify(it));
+ok(it && it.title.startsWith('🕐 Cambio de horario') && it.body.includes(`${s0.n} empieza a las ${s0.a.replace(/^\d\//, '')}`) && it.body.includes(`Cancelado: ${s1.n}`), 'avís d\'horari: diu qui es mou i qui es cancel·la');
+GH['changes.json'] = chS('2026-12-05T12:20:00.000Z', moved, { notice: 'Comida a las 15:00 en el backstage', byN: 'Producción' }); await cron();
+now = await J(await call('/now?id=' + myId, null, '4.6.0.2'));
+it = (now.items || []).find(x => x.tag === 'org-2026-12-05T12:20:00.000Z');
+console.log('      →', JSON.stringify(it));
+ok(it && it.title === '📢 Aviso importante' && it.body === 'Producción: Comida a las 15:00 en el backstage', 'avís de l\'organització: títol clar i qui l\'envia');
+const tkL = (u, list) => JSON.stringify({ v: 1, fest: cartel.fest, updated: u, people: [{ k: 'pau', n: 'Pau', r: [] }], list });
+const T0 = Date.UTC(cartel.date[0], cartel.date[1] - 1, cartel.date[2], 17, 30);
+GH['tasks.json'] = tkL('2026-12-05T12:30:00.000Z', [{ id: 't1', a: T0, b: 0, t: 'Grabar la entrada', p: ['pau'] }]); await cron();
+GH['tasks.json'] = tkL('2026-12-05T12:40:00.000Z', [{ id: 't1', a: T0 + 30 * 60000, b: 0, t: 'Grabar la entrada', p: ['pau'] }, { id: 't2', a: T0 + 60 * 60000, b: 0, t: 'Cambiar baterías', p: ['pau'] }, { id: 't3', a: T0, b: 0, t: 'Foto de grupo', p: ['wari'] }]); await cron();
+now = await J(await call('/now?id=' + myId, null, '4.6.0.2'));
+it = (now.items || []).find(x => /^tkc-/.test(x.tag));
+console.log('      →', JSON.stringify(it));
+ok(it && it.title === '✅ Cambios en tus tareas' && /Cambiar baterías/.test(it.body) && /Grabar la entrada: ahora .*19:00 \(antes 18:30\)/.test(it.body) && !/Foto de grupo/.test(it.body), 'avís de tasques: només les meves, la nova i la que s\'ha mogut');
 console.log(`\n${n - fail}/${n} proves bé`);
 await mf.dispose(); process.exit(fail ? 1 : 0);
