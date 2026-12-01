@@ -13,6 +13,12 @@ const FEST = {
   // Sense «open»: 7 dies abans → l'endemà de l'últim dia
   open: ['2026-11-30', '2026-12-08'],
   geo: [41.5536, 2.2492],       // on és el recinte (Sol i Tiempo, si no hi ha mapa): Espai Can Guitet, Montmeló
+  // Mapa (01-12): el plànol tècnic d'Instal·lacions contra incendis (PDF «2026 11 24 Plànols DURO CFA_1.0», 1/600), sense el caixetí.
+  // És en blanc (CAD): «dark: 'invert'» el gira en tema fosc. Sense «geo» encara: per al «Dónde estoy» calen 3 punts del plànol amb Google Maps
+  maps: [
+    { img: 'img/plano.webp', title: 'El plano', dark: 'invert',
+      alt: 'Plano técnico del recinto: carpa, escenario, salidas de emergencia, extintores, generadores, WC, lockers, acreditaciones y ambulancias' },
+  ],
   // Diversos dies (opcional): un nom per dia, seguits a partir de «date». Cada dia de «start» a «end». A l'horari, «2/11:00» = 2n dia
   days: ['Sábado 5', 'Domingo 6'],
   start: '11:00', end: '23:00',

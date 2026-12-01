@@ -78,7 +78,7 @@ const srv = http.createServer((q, r) => {
   for (const t of ['equipo', 'apps', 'sol', 'tiempo', 'multi', 'ajustes', 'org', 'ahora']) await step('tab-' + t, () => tab(t));
   // Timecode i Momentos: s'obren a sobre (com en tocar la fitxa) i es tanquen
   await step('app-timecode', async () => { await tab('apps'); await p.click('#apps [data-app="tc"]', { timeout: 3000 }); await p.waitForTimeout(600); await p.evaluate(() => safe('timecode', () => tcClose())); });
-  await step('app-momentos', async () => { await tab('apps'); await p.click('#apps [data-app="mk"]', { timeout: 3000 }); await p.waitForTimeout(600); await p.evaluate(() => safe('momentos', () => mkCloseList())); });
+  await step('app-momentos', async () => { await tab('apps'); if (await p.$eval('#apps [data-app="mk"]', b => b.hidden)) return;  /* (01-12) Momentos fora del hub */ await p.click('#apps [data-app="mk"]', { timeout: 3000 }); await p.waitForTimeout(600); await p.evaluate(() => safe('momentos', () => mkCloseList())); });
   // (11-11-2026) Festival de diversos dies: baixar l'Excel de tasques i tornar-lo a pujar no pot canviar cap tasca de dia
   // (abans les del segon dia passaven al primer). També la taula de files: afegir una tasca al dia 2 s'hi queda
   await step('excel-dies', async () => {

@@ -35,7 +35,7 @@ Festival actual a l'app: **Duro / Black Hangar**, 5–6 des. 2026, Espai Can Gui
 | `push/retira-web-vella.sh` | (06-11) Retira el worker vell `midnight-app` (còpia del Bass): redirigeix a visualcrew i esborra el service worker dels mòbils que el tenien. Un sol cop, amb l'OK d'en Pau. |
 | `mvr3d.py` | (30-11) Converteix el .mvr del dissenyador d'escenari en el 3D lleuger de «Cámaras» (`festivals/<id>/img/3d-*.json`, un per dia a `scene3d.model`). |
 | `icons/make_icon.swift` | Icona vermella «MIDNIGHT APP» (com la de Midnight Suite). |
-| `festivals/<id>/` | Un festival per carpeta: `festival.js` (bloc FEST) + `img/` (banner, logos, fonts, il·lustracions). Ja no hi ha `img/` general. |
+| `festivals/<id>/` | Un festival per carpeta: `festival.js` (bloc FEST) + `img/` (banner, logos, fonts, il·lustracions, plànols de `maps`). Ja no hi ha `img/` general. |
 
 ## Com funciona
 - L'app llegeix `changes.json` cada 3 min (cada minut en mode pantalla/TV, i en tornar a primer pla o estirar avall) i `tasks.json` cada 2 min → tothom veu els canvis en pocs minuts. Si falla la connexió es queda l'últim horari bo i diu «sin conexión».
@@ -91,6 +91,15 @@ Decisió d'en Pau (18-11): fer-ho abans del Duro, per fases, cadascuna amb el se
 - **Textos dels avisos** (worker `schedText` / `taskText`, app `schedDiff`): «🕐 Cambio de horario · sábado» + «Nhymph empieza a las 11:30 (antes 11:00)», «Cancelado: X», «Nuevo: X a las…», «A las 14:00: Y en lugar de X», com a molt 4 línies; «📢 Aviso importante» / «📢 Aviso para Producción» amb «Nom: text»; **avís nou de tasques** («✅ Tarea nueva para ti» / «✅ Cambios en tus tareas») només a qui li toca (subs.yo), sense cap petició més (es calcula al cron). Push en castellà (el servidor no sap l'idioma del mòbil); toasts i «Últimos avisos» també en català. `cartel.json` porta `dayNames`.
 - Proves: `prova/servidor.mjs` (72, inclou usuaris i textos), **`prova/admin.mjs`** (17, Chromium: Pau entra, posa contrasenya a Producción, sessió desada, canvi signat, tasques de dues persones juntades).
 - Després de publicar: en Pau entra amb la seva contrasenya → Usuarios → posa contrasenya a Producción i a Organización i els la dona en persona.
+
+## Mapa del Duro i Momentos fora (01-12-2026, fil «Afegir app de mapa a Apps») — NO PUBLICAT
+- L'app **Mapa** ja era genèrica (`FEST.maps`, Castanyada/Cabró Rock): `{ img, title, alt, geo?, text?, links?, dark? }`. Duro: `img/plano.webp` = plànol contra incendis del PDF «2026 11 24 Plànols DURO CFA_1.0» (1/600) sense caixetí, webp sense pèrdua 3149 px (730 KB, va a la cache del SW → funciona sense cobertura).
+- Nou `dark: 'invert'` (opcional per mapa): plànols CAD en blanc es giren en tema fosc (`.mapbox.inv`, invert + hue-rotate).
+- Zoom: toc = 2,5× al punt tocat (abans 230%); **pessic amb dos dits 1×–6×** (`mapZoom`, touch events a `#mapList`, `touch-action: pan-x pan-y`); ampliat, el requadre creix fins al 62% de la pantalla.
+- Sense `geo` la fitxa diu «Plano» (no «GPS»). Per al «Dónde estoy» calen 3 punts del plànol amb lat/lon de Google Maps.
+- Fitxa Mapa: mitja amplada al costat de Multicams si n'hi ha; ample si no.
+- **Momentos fora del hub** (en Pau, 01-12): la fitxa porta `hidden` a l'HTML. El codi, les marques del mòbil (localStorage) i les del servidor (`/mk`) es queden; sense marcar res no fa cap petició. Tornar-la: treure `hidden` de `data-app="mk"`.
+- Porta imatge nova: cal fusionar la branca i `publica-web.sh` (publica-commit.sh no s'emporta imatges).
 
 ## Regles
 - **Abans de publicar (`publica-web.sh` o `push/instala.sh`) SEMPRE preguntar a en Pau** (28-10-2026).
