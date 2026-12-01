@@ -247,4 +247,22 @@ FEST.multicam = [
     },
     rider: [] },
 ];
+// Moodboard (01-12-2026, en Pau): referències visuals per a l'equip (Apps → Moodboard). Opcional: sense «mood», la fitxa no surt.
+// Imatges: `python3 mood.py <id> <fitxers o carpeta>` les deixa a img/mood/ (gran + miniatura .t.webp) i escriu les línies per enganxar aquí.
+// colors (opcional): [hex, nom] · sections: { name, note (opcional), imgs: [[nom del fitxer sense .webp, peu de foto, { v: 1 si és vídeo, url: enllaç a l'original }]] }
+// En Pau (01-12): el moodboard és de referències d'altres festivals (vídeo o foto), sense colors. Vídeo: GIF del doc «BLACKHANGAR x DURO - Media», p. 15, convertits a mp4.
+// Compte: entre parèntesis i sense «}» seguit de «;» (build_web.py llegeix FEST fins a l'últim d'aquests)
+FEST.mood = ({
+  sections: [
+    { name: 'Vídeo', note: 'Aftermovies de otros festivales. Estabilizador, movimientos suaves, la inmensidad de los escenarios y la gente en primer plano. Los que más me molan: Verknipt y Nacht Wacht.',
+      imgs: [
+        ['video-verknipt', 'Verknipt · Ziggo Dome 2025', { v: 1, url: 'https://www.youtube.com/watch?v=6NSlEuJJtDo' }],
+        ['video-nacht-wacht', 'Nacht Wacht · Rave of the Year, GelreDome', { v: 1, url: 'https://www.youtube.com/watch?v=Dxa7oQLLkhY' }],
+        ['video-klangkuenstler', 'Klangkuenstler · Outworld Madrid 2025', { v: 1, url: 'https://www.youtube.com/watch?v=CzJt3x0KtDM' }],
+        ['video-tegendraads', 'Tegendraads Indoor 2026', { v: 1, url: 'https://www.youtube.com/watch?v=Gf_4ZTDW1E0' }],
+        ['video-scandal', 'Scandal · Fantasm b2b Winson', { v: 1, url: 'https://www.youtube.com/watch?v=AzWUuYkbMnE' }],
+      ] },
+    { name: 'Foto', imgs: [] },  // el departament de foto hi posarà els seus referents (buida: surt «Aún no hay referencias»)
+  ],
+});
 /* ==== /FESTIVAL ==== */

@@ -1080,6 +1080,20 @@ PAIRS = [
     ("sysNotify('🕐 Cambio de horario'", "sysNotify('🕐 Canvi d’horari'"),
     ("'Otra persona ha publicado tareas mientras editabas. Las hemos juntado con las tuyas (no se borra nada de nadie). Revísalo y vuelve a publicar.'",
      "'Una altra persona ha publicat tasques mentre editaves. Les hem ajuntat amb les teves (no s’esborra res de ningú). Revisa-ho i torna a publicar.'"),
+
+    # --- Moodboard (01-12-2026). Les dades del festival (FEST.mood: notes, colors, peus de foto) no es tradueixen, com l'horari ---
+    ("<small id=\"ap-md\">Referencias visuales del festival</small>", "<small id=\"ap-md\">Referències visuals del festival</small>"),
+    ("} referencias${", "} referències${"),
+    ('aria-label="Sección"', 'aria-label="Secció"'),
+    ("Toca para verla en grande y desliza para pasar.", "Toca per veure-la en gran i llisca per passar."),
+    (">Aún no hay referencias de ${", ">Encara no hi ha referències de ${"),
+    ("> Toca un color para copiar su código.</span>", "> Toca un color per copiar-ne el codi.</span>"),
+    ('aria-label="Imagen del moodboard"', 'aria-label="Imatge del moodboard"'),
+    ('id="mdX" aria-label="Cerrar"', 'id="mdX" aria-label="Tancar"'),
+    ('aria-label="Anterior">', 'aria-label="Anterior">'),
+    ('id="mdNext" aria-label="Siguiente"', 'id="mdNext" aria-label="Següent"'),
+    ("`Color copiado: ${", "`Color copiat: ${"),
+    ("Ver el original ↗</a>", "Veure l’original ↗</a>"),
 ]
 
 

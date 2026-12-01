@@ -33,6 +33,7 @@ Festival actual a l'app: **Duro / Black Hangar**, 5–6 des. 2026, Espai Can Gui
 | `push/instala.sh` | Instal·la/actualitza el servidor via API de Cloudflare (sense wrangler). |
 | `push/claus.sh` | Claus VAPID (ja fetes). |
 | `push/retira-web-vella.sh` | (06-11) Retira el worker vell `midnight-app` (còpia del Bass): redirigeix a visualcrew i esborra el service worker dels mòbils que el tenien. Un sol cop, amb l'OK d'en Pau. |
+| `mood.py` | (01-12) Prepara les imatges del Moodboard: `python3 mood.py <id> <fitxers o carpeta>` → `festivals/<id>/img/mood/<nom>.webp` (1600 px) + `<nom>.t.webp` (miniatura 480 px) i escriu les línies per a `FEST.mood`. Els originals no entren al repo. |
 | `mvr3d.py` | (30-11) Converteix el .mvr del dissenyador d'escenari en el 3D lleuger de «Cámaras» (`festivals/<id>/img/3d-*.json`, un per dia a `scene3d.model`). |
 | `icons/make_icon.swift` | Icona vermella «MIDNIGHT APP» (com la de Midnight Suite). |
 | `festivals/<id>/` | Un festival per carpeta: `festival.js` (bloc FEST) + `img/` (banner, logos, fonts, il·lustracions, plànols de `maps`). Ja no hi ha `img/` general. |
@@ -106,6 +107,13 @@ Decisió d'en Pau (18-11): fer-ho abans del Duro, per fases, cadascuna amb el se
 - Sense `geo` la fitxa diu «Plano» (no «GPS»). Fitxa Mapa: mitja amplada al costat de Multicams si n'hi ha; ample si no.
 - **Momentos fora del hub** (en Pau, 01-12): la fitxa porta `hidden` a l'HTML. El codi, les marques del mòbil (localStorage) i les del servidor (`/mk`) es queden; sense marcar res no fa cap petició. Tornar-la: treure `hidden` de `data-app="mk"`.
 - Toca build_web.py i porta imatge nova: cal fusionar la branca sencera i `publica-web.sh` (sense instala.sh).
+
+## Moodboard (01-12-2026, fil «Afegir moodboard a Apps»)
+- App nova al hub d'Apps (fitxa ampla al final, `order: 5`): cada secció és una pestanya (Duro: **Vídeo** i **Foto**, en Pau 01-12; buida = «Aún no hay referencias»), graella i visor a pantalla completa (lliscar = passar, avall = tancar). Els vídeos es veuen sols a la graella com un GIF (amplada sencera, en bucle i sense so; `IntersectionObserver`: només el que és a la pantalla es baixa i es reprodueix, es paren en sortir) i porten botó «YouTube ↗». Paleta de colors opcional (el Duro no en porta). Compartiment propi `mood` (marques `// ==== MOODBOARD ====`, a `PARTS`).
+- Dades a `FEST.mood` (bloc del festival, **després** de l'objecte FEST i entre parèntesis `FEST.mood = ({ … });` perquè build_web.py llegeix FEST fins a l'últim «};»): `note`, `colors: [[hex, nom]]`, `sections: [{ name, note, imgs: [[nom, peu]] }]`. Sense `mood`, la fitxa no surt. Les dades no es tradueixen a ca.html (com l'horari).
+- Decisió d'en Pau (01-12): s'omple per **carpeta del festival** (no pujant des de l'app ni amb enllaços). Cap petició al servidor d'avisos: són fitxers de la web. No es precarreguen (són a `img/mood/`, subcarpeta): el service worker guarda les que es veuen. En Pau (01-12): el moodboard és de **referències d'altres festivals (vídeo o foto)**, sense colors ni imatges pròpies. Secció buida = no surt.
+- **Vídeos** (01-12): GIF/mp4/mov → `mood.py` en fa `<nom>.mp4` (H.264 sense so, ~0,5–0,9 MB) + pòster; a `FEST.mood` porten `{ v: 1, url }`. Al visor van en bucle i sense so; el mp4 no es guarda offline (el service worker deixa passar els .mp4), sense xarxa es veu el pòster. `url` = botó «Ver el original ↗». Duro: 5 aftermovies de la p. 15 del doc de Media.
+- Compte: el repositori és públic, les referències també ho seran.
 
 ## Regles
 - **Abans de publicar (`publica-web.sh` o `push/instala.sh`) SEMPRE preguntar a en Pau** (28-10-2026).

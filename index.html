@@ -1705,6 +1705,59 @@ body[data-tab="apps"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 
 .apptile.tc .ai { background: rgba(255,255,255,.12); color: #fff; }
 @media (prefers-reduced-motion: reduce) { .apptile .dots i.grabando { animation: none; } }
 .appback { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 6px -4px; padding: 0 8px; border: 0; background: none; color: var(--accent); font: 700 var(--fs-m) var(--body); cursor: pointer; }
+/* Moodboard (01-12-2026): referències visuals del festival (FEST.mood) */
+#apps .apptile.md { order: 5; }
+.apptile .mdstrip { grid-area: big; display: flex; gap: 4px; height: 58px; margin-top: 12px; border-radius: 10px; overflow: hidden; }
+.mdstrip i { flex: 1 1 0; min-width: 0; }
+.mdstrip i.c { flex: .45 1 0; }
+.mdstrip img { flex: 1.4 1 0; min-width: 0; height: 100%; object-fit: cover; background: var(--panel); }
+body:not([data-tab="mood"]) #mood { display: none !important; }
+body[data-tab="mood"] .wrap > :not(#mood) { display: none !important; }
+body[data-tab="mood"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 56px); }
+#mood .note:empty { display: none; }
+.mdcols { display: flex; gap: 8px; overflow-x: auto; margin: 14px -16px 6px; padding: 0 16px 4px; scrollbar-width: none; }
+.mdcols:empty { display: none; }
+.mdsw { flex: 0 0 104px; display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; background: var(--panel); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.mdsw i { display: block; height: 40px; background: var(--c); border-bottom: 1px solid var(--rule); }
+.mdsw b { padding: 6px 8px 0; font-size: var(--fs-s); font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mdsw span { padding: 1px 8px 7px; font: 500 12px/1.2 var(--mono, ui-monospace, monospace); color: var(--muted); text-transform: uppercase; }
+.mdsw:active { transform: scale(.96); }
+.mdchips { display: flex; gap: 6px; overflow-x: auto; margin: 14px -16px 4px; padding: 0 16px 4px; scrollbar-width: none; }
+.mdchips:empty { display: none; }
+.mdchips button { flex: none; min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink); font: 600 var(--fs-s) var(--body); cursor: pointer; }
+.mdchips button[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+#mdList h3 { margin: 22px 0 2px; }
+#mdList h3 small { margin-left: 6px; font: 500 var(--fs-s) var(--mono, var(--body)); color: var(--muted); }
+#mdList .mdsn { margin: 2px 0 0; color: var(--muted); font-size: var(--fs-s); line-height: 1.35; }
+.mdgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 8px; align-items: start; margin-top: 12px; }
+.mdit { margin: 0; min-width: 0; }
+.mdit.v { grid-column: span 2; }
+.mdit button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.mdit :is(img, video) { display: block; width: 100%; height: auto; border-radius: 12px; background: var(--panel); border: 1px solid var(--rule); }
+.mdit video { aspect-ratio: 16 / 9; object-fit: cover; }
+.mdit button:active :is(img, video) { opacity: .75; }
+.mdit figcaption { display: flex; align-items: center; gap: 8px; padding: 6px 2px 0; color: var(--muted); font-size: var(--fs-s); line-height: 1.3; }
+.mdit figcaption span { flex: 1; min-width: 0; }
+.mdit.v figcaption span { color: var(--ink); font-weight: 600; }
+.mdyt { flex: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font: 600 12px/1 var(--body); text-decoration: none; }
+.mdempty { margin: 24px 0; padding: 22px 16px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); text-align: center; }
+.mdchips button small { margin-left: 6px; opacity: .6; font-weight: 500; }
+.mdv { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: #000; touch-action: pan-y pinch-zoom; }
+.mdv[hidden] { display: none; }
+.mdv video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: transparent; }
+.mdv video[hidden] { display: none; }
+.mdurl { display: inline-block; margin-top: 10px; padding: 8px 14px; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; color: #fff; font: 600 var(--fs-s) var(--body); text-decoration: none; pointer-events: auto; }
+.mdurl[hidden] { display: none; }
+.mdv img { max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.mdv button { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font: 400 24px/1 var(--body); cursor: pointer; }
+.mdx { top: calc(env(safe-area-inset-top, 0px) + 10px); right: 12px; font-size: 18px !important; }
+.mdnav { top: 50%; margin-top: -22px; font-size: 32px !important; }
+.mdnav.prev { left: 8px; } .mdnav.next { right: 8px; }
+.mdnav[hidden] { display: none; }
+.mdcap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px calc(env(safe-area-inset-bottom, 0px) + 16px); background: linear-gradient(transparent, rgba(0,0,0,.8)); color: #fff; pointer-events: none; }
+.mdcap span { font: 600 12px/1.2 var(--mono, ui-monospace, monospace); letter-spacing: .06em; text-transform: uppercase; opacity: .7; }
+.mdcap p { margin: 4px 0 0; font-size: var(--fs-m); line-height: 1.35; }
+.mdcap p:empty { display: none; }
 .tqwindy { margin-top: 14px; }
 /* Claqueta: pantalla negra amb el timecode en gran; el destell la posa blanca 2 fotogrames */
 .tcs { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
@@ -1903,10 +1956,27 @@ body[data-tab="apps"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 
     <div class="appgrid">
       <button type="button" class="apptile w tc" data-app="tc" style="--ac:#f5f5f5"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3.5 10h17v9.5a1.5 1.5 0 01-1.5 1.5H5a1.5 1.5 0 01-1.5-1.5z M3.2 9.6l-.6-3a1.5 1.5 0 011.2-1.8l13.6-2.6a1.5 1.5 0 011.8 1.2l.6 3z M7.5 4.6l2.6 4 M12.5 3.6l2.6 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><b>Timecode</b><span class="big mono" id="ap-tc-big">00:00:00<small>:00</small></span><small>Hora real con fotogramas, destello y pitido para sincronizar cámaras</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       <button type="button" class="apptile" data-tab="tiempo" id="tabTiempo" style="--ac:#4b9bff"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 18.5h10.2a4.3 4.3 0 00.6-8.6A6 6 0 006.4 11a3.8 3.8 0 00.6 7.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>Tiempo</b><span class="big" id="ap-tiempo-big">—</span><small id="ap-tiempo">Lluvia: radar y previsión</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+      <button type="button" class="apptile w md" data-tab="mood" id="tabMood" hidden style="--ac:#c58bff"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="10" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="3.5" width="7.5" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3.5" y="15.5" width="7.5" height="5" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="11.5" width="7.5" height="9" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><b>Moodboard</b><span class="mdstrip" id="ap-md-strip" aria-hidden="true"></span><small id="ap-md">Referencias visuales del festival</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       <button type="button" class="apptile" data-tab="sol" id="tabSol" style="--ac:#f2a93b"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>Sol</b><span class="big" id="ap-sol-big">—</span><small id="ap-sol">Luz, hora dorada y brújula</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       <button type="button" class="apptile" data-app="mk" hidden style="--ac:#ffd23b"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>Momentos</b><span class="big" id="ap-mk-big">0</span><small id="ap-mk">Marcas para la edición</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       <button type="button" class="apptile" data-tab="multi" id="tabMulti" hidden style="--ac:#ff3b3b"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2.5" y="7" width="13" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 10.5l5.5-3v9l-5.5-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>Multicams</b><span class="big" id="ap-multi-big">—</span><small id="ap-multi">Dónde va cada cámara y quién graba</small><span class="dots" id="ap-multi-dots" aria-hidden="true"></span><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       <button type="button" class="apptile w" data-tab="mapa" id="tabMapa" hidden style="--ac:#3ddc97"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z M9 4.5v13M15 6.5v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>Mapa</b><span class="big" id="ap-mapa-big">GPS</span><small id="ap-mapa">El recinto y dónde estás</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+    </div>
+  </section>
+  <section id="mood" aria-labelledby="mdH">
+    <h2 id="mdH">Mood<span>board</span></h2>
+    <p class="note" id="mdNote"></p>
+    <div class="mdcols" id="mdCols"></div>
+    <div class="mdchips" id="mdChips" role="tablist" aria-label="Sección"></div>
+    <div id="mdList"></div>
+    <p class="legend" id="mdLeg">Toca para verla en grande y desliza para pasar.<span id="mdLegC" hidden> Toca un color para copiar su código.</span></p>
+    <div class="mdv" id="mdV" hidden role="dialog" aria-modal="true" aria-label="Imagen del moodboard">
+      <img id="mdImg" alt="">
+      <video id="mdVid" muted loop playsinline preload="none" hidden></video>
+      <button type="button" class="mdx" id="mdX" aria-label="Cerrar">✕</button>
+      <button type="button" class="mdnav prev" id="mdPrev" aria-label="Anterior">‹</button>
+      <button type="button" class="mdnav next" id="mdNext" aria-label="Siguiente">›</button>
+      <div class="mdcap"><span id="mdN"></span><p id="mdCap"></p><a id="mdUrl" class="mdurl" href="#" target="_blank" rel="noopener" hidden>Ver el original ↗</a></div>
     </div>
   </section>
   <section id="tiempo" aria-labelledby="tqH">
@@ -2656,6 +2726,24 @@ FEST.multicam = [
     },
     rider: [] },
 ];
+// Moodboard (01-12-2026, en Pau): referències visuals per a l'equip (Apps → Moodboard). Opcional: sense «mood», la fitxa no surt.
+// Imatges: `python3 mood.py <id> <fitxers o carpeta>` les deixa a img/mood/ (gran + miniatura .t.webp) i escriu les línies per enganxar aquí.
+// colors (opcional): [hex, nom] · sections: { name, note (opcional), imgs: [[nom del fitxer sense .webp, peu de foto, { v: 1 si és vídeo, url: enllaç a l'original }]] }
+// En Pau (01-12): el moodboard és de referències d'altres festivals (vídeo o foto), sense colors. Vídeo: GIF del doc «BLACKHANGAR x DURO - Media», p. 15, convertits a mp4.
+// Compte: entre parèntesis i sense «}» seguit de «;» (build_web.py llegeix FEST fins a l'últim d'aquests)
+FEST.mood = ({
+  sections: [
+    { name: 'Vídeo', note: 'Aftermovies de otros festivales. Estabilizador, movimientos suaves, la inmensidad de los escenarios y la gente en primer plano. Los que más me molan: Verknipt y Nacht Wacht.',
+      imgs: [
+        ['video-verknipt', 'Verknipt · Ziggo Dome 2025', { v: 1, url: 'https://www.youtube.com/watch?v=6NSlEuJJtDo' }],
+        ['video-nacht-wacht', 'Nacht Wacht · Rave of the Year, GelreDome', { v: 1, url: 'https://www.youtube.com/watch?v=Dxa7oQLLkhY' }],
+        ['video-klangkuenstler', 'Klangkuenstler · Outworld Madrid 2025', { v: 1, url: 'https://www.youtube.com/watch?v=CzJt3x0KtDM' }],
+        ['video-tegendraads', 'Tegendraads Indoor 2026', { v: 1, url: 'https://www.youtube.com/watch?v=Gf_4ZTDW1E0' }],
+        ['video-scandal', 'Scandal · Fantasm b2b Winson', { v: 1, url: 'https://www.youtube.com/watch?v=AzWUuYkbMnE' }],
+      ] },
+    { name: 'Foto', imgs: [] },  // el departament de foto hi posarà els seus referents (buida: surt «Aún no hay referencias»)
+  ],
+});
 /* ==== /FESTIVAL ==== */
 
 for (const [k, v] of Object.entries({ '--accent': FEST.accent, '--accent-rgb': FEST.accentRgb, '--accent-dim': FEST.accentDim, '--accent-deep': FEST.accentDeep, '--accent-ink': FEST.accentInk }))
@@ -8990,8 +9078,107 @@ addEventListener('resize', () => { if (tqOn) { clearTimeout(tqShow.r); tqShow.r 
 PART_OK.add('tiempo');  // ha arrencat bé (XARXA DE SEGURETAT)
 // ==== /TIEMPO ====
 
+// ==== MOODBOARD ==== (01-12-2026, en Pau: referències visuals del festival a Apps)
+// Les dades són a FEST.mood (bloc del festival): paleta, seccions i imatges. Les imatges es preparen amb `python3 mood.py <id> <fitxers>`
+// (festivals/<id>/img/mood/<nom>.webp + <nom>.t.webp, la miniatura). Res al servidor d'avisos: són fitxers de la web i el service worker
+// guarda les que s'han vist (sense cobertura es veuen les que ja s'han obert). Sense FEST.mood, la fitxa no surt.
+const MD = FEST.mood && Array.isArray(FEST.mood.sections) && FEST.mood.sections.some(x => (x.imgs || []).length) ? FEST.mood : null;
+const mdSrc = (n, th) => 'img/mood/' + encodeURIComponent(n) + (th ? '.t' : '') + '.webp', mdVid = n => 'img/mood/' + encodeURIComponent(n) + '.mp4';
+const MDI = MD ? MD.sections.flatMap((x, si) => (x.imgs || []).map(([n, c, o]) => ({ n, c: c || '', s: x.name || '', si, v: !!(o && o.v), url: o && /^https:\/\//.test(o.url || '') ? o.url : '' }))) : [];
+const MDC = MD && Array.isArray(MD.colors) ? MD.colors.filter(c => /^#[0-9a-f]{3,8}$/i.test(c[0] || '')) : [];
+let mdSec = -1, mdCur = -1, mdShown = [];
+function mdTile() {
+  const tl = document.getElementById('tabMood');
+  tl.hidden = !MD;
+  if (!MD) return;
+  const secs = MD.sections.filter(x => (x.imgs || []).length).map(x => x.name).filter(Boolean);
+  document.getElementById('ap-md').textContent = `${MDI.length} referencias${secs.length ? ' · ' + secs.join(', ') : ''}`;
+  document.getElementById('ap-md-strip').innerHTML = MDC.slice(0, 5).map(c => `<i class="c" style="background:${c[0]}"></i>`).join('')
+    + MDI.slice(0, 3).map(x => `<img src="${mdSrc(x.n, 1)}" alt="" loading="lazy" decoding="async">`).join('');
+}
+// Vídeo i foto són dues pestanyes (en Pau, 01-12: «un moodboard vídeo i un moodboard foto»). Els vídeos es veuen sols a la graella,
+// com un GIF (en bucle, sense so), però només el que és a la pantalla: es baixa quan hi arriba (preload none) i es para quan en surt
+let mdIO = null;
+function mdPaint() {
+  if (!MD) return;
+  document.getElementById('mdNote').textContent = MD.note || '';
+  document.getElementById('mdLegC').hidden = !MDC.length;
+  document.getElementById('mdCols').innerHTML = MDC.map(c => `<button type="button" class="mdsw" data-hex="${c[0]}" style="--c:${c[0]}"><i></i><b>${esc(c[1] || '')}</b><span>${c[0]}</span></button>`).join('');
+  const secs = MD.sections.map((x, i) => ({ x, i }));
+  if (!secs[mdSec]) mdSec = Math.max(0, secs.findIndex(o => (o.x.imgs || []).length));
+  document.getElementById('mdChips').innerHTML = secs.length > 1 ? secs.map(o => `<button type="button" role="tab" data-si="${o.i}" aria-selected="${o.i === mdSec}">${esc(o.x.name || '')}<small>${(o.x.imgs || []).length}</small></button>`).join('') : '';
+  const o = secs[mdSec];
+  mdShown = MDI.filter(x => x.si === mdSec);
+  document.getElementById('mdList').innerHTML = (o.x.note ? `<p class="mdsn">${esc(o.x.note)}</p>` : '')
+    + (mdShown.length ? '<div class="mdgrid">' + mdShown.map((x, k) => `<figure class="mdit${x.v ? ' v' : ''}"><button type="button" data-k="${k}" aria-label="${esc(x.c || x.s)}">`
+      + (x.v ? `<video muted loop playsinline preload="none" poster="${mdSrc(x.n, 1)}" data-src="${mdVid(x.n)}"></video>` : `<img src="${mdSrc(x.n, 1)}" alt="" loading="lazy" decoding="async">`)
+      + `</button><figcaption><span>${esc(x.c)}</span>${x.url ? `<a class="mdyt" href="${esc(x.url)}" target="_blank" rel="noopener">${/youtu/.test(x.url) ? 'YouTube' : 'Ver'} ↗</a>` : ''}</figcaption></figure>`).join('') + '</div>'
+      : `<p class="mdempty">Aún no hay referencias de ${esc((o.x.name || '').toLowerCase())}.</p>`);
+  if (mdIO) mdIO.disconnect();
+  const vids = document.querySelectorAll('#mdList video');
+  if (!vids.length || !('IntersectionObserver' in window)) return;
+  mdIO = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target;
+    if (e.isIntersecting && mdCur < 0 && TAB === 'mood') { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); }
+    else v.pause();
+  }), { threshold: .5 });
+  vids.forEach(v => mdIO.observe(v));
+}
+// En obrir el visor o sortir de la pestanya, la graella es para (bateria); en tornar, es repinta i el que es veu torna a anar
+const mdGridStop = () => document.querySelectorAll('#mdList video').forEach(v => v.pause());
+function mdOpen(k) {
+  if (!mdShown[k]) return;
+  mdCur = k;
+  const x = mdShown[k], V = document.getElementById('mdV'), im = document.getElementById('mdImg'), vd = document.getElementById('mdVid'), a = document.getElementById('mdUrl');
+  // Primer la miniatura (ja és a la memòria), després la gran. Vídeo (GIF convertit): en bucle i sense so; sense xarxa queda el pòster
+  im.src = mdSrc(x.n, 1); im.alt = x.c || x.s;
+  const big = new Image(); big.onload = () => { if (mdCur === k) im.src = big.src; }; big.src = mdSrc(x.n);
+  vd.hidden = true; vd.pause(); vd.removeAttribute('src');
+  if (x.v) { vd.poster = mdSrc(x.n); vd.src = mdVid(x.n); vd.oncanplay = () => { if (mdCur === k) { vd.hidden = false; vd.play().catch(() => {}); } }; vd.load(); }
+  a.hidden = !x.url; if (x.url) a.href = x.url;
+  document.getElementById('mdN').textContent = `${x.s} · ${k + 1}/${mdShown.length}`;
+  document.getElementById('mdCap').textContent = x.c;
+  document.getElementById('mdPrev').hidden = k === 0; document.getElementById('mdNext').hidden = k === mdShown.length - 1;
+  mdGridStop();
+  if (V.hidden) { V.hidden = false; document.body.classList.add('locked'); anim(V, [{ opacity: 0 }, { opacity: 1 }], { duration: 180 }); }
+}
+function mdClose() {
+  const V = document.getElementById('mdV');
+  if (V.hidden) return;
+  V.hidden = true; document.body.classList.remove('locked'); mdCur = -1;
+  const vd = document.getElementById('mdVid'); vd.pause(); vd.removeAttribute('src'); vd.load();
+  if (TAB === 'mood') mdPaint();
+}
+const mdStep = d => { const k = mdCur + d; if (k >= 0 && k < mdShown.length) mdOpen(k); };
+document.getElementById('mdList').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) mdOpen(+b.dataset.k); });
+document.getElementById('mdChips').addEventListener('click', e => { const b = e.target.closest('[data-si]'); if (!b) return; mdSec = +b.dataset.si; mdPaint(); });
+document.getElementById('mdCols').addEventListener('click', async e => {
+  const b = e.target.closest('[data-hex]'); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.hex); toast(`Color copiado: ${b.dataset.hex}`, 'info', null, 2500); } catch (x) { toast(b.dataset.hex, 'info', null, 5000); }
+});
+document.getElementById('mdX').addEventListener('click', mdClose);
+document.getElementById('mdPrev').addEventListener('click', () => mdStep(-1));
+document.getElementById('mdNext').addEventListener('click', () => mdStep(1));
+document.addEventListener('keydown', e => { if (mdCur < 0) return; if (e.key === 'Escape') mdClose(); else if (e.key === 'ArrowLeft') mdStep(-1); else if (e.key === 'ArrowRight') mdStep(1); });
+// Lliscar: als costats passa d'imatge; avall tanca. Amb dos dits (zoom) no fa res
+let mdT = null;
+document.getElementById('mdV').addEventListener('touchstart', e => { mdT = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+document.getElementById('mdV').addEventListener('touchend', e => {
+  if (!mdT || e.touches.length || (window.visualViewport && visualViewport.scale > 1.05)) { mdT = null; return; }
+  const dx = e.changedTouches[0].clientX - mdT.x, dy = e.changedTouches[0].clientY - mdT.y; mdT = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) mdStep(dx < 0 ? 1 : -1);
+  else if (dy > 90 && dy > Math.abs(dx)) mdClose();
+}, { passive: true });
+document.getElementById('mood').addEventListener('click', e => { if (e.target.closest('.appback')) { mdClose(); mdGridStop(); } });
+document.getElementById('tabbar').addEventListener('click', () => { mdGridStop(); }, true);
+document.getElementById('tabMood').addEventListener('click', () => requestAnimationFrame(() => safe('mood', mdPaint)));
+document.addEventListener('visibilitychange', () => { if (document.hidden) mdGridStop(); });
+mdTile(); mdPaint();
+PART_OK.add('mood');  // ha arrencat bé (XARXA DE SEGURETAT)
+// ==== /MOODBOARD ====
+
 // ==== APPS ==== (hub, des del 04-11-2026: a baix només Horarios · Tareas · Apps · Ajustes)
-const APP_TABS = ['sol', 'tiempo', 'multi', 'mapa'];
+const APP_TABS = ['sol', 'tiempo', 'multi', 'mapa', 'mood'];
 for (const id of APP_TABS) { const sec = document.getElementById(id); if (sec) sec.insertAdjacentHTML('afterbegin', '<button class="appback" type="button">‹ Apps</button>'); }
 document.addEventListener('click', e => { if (e.target.closest('.appback')) showTab('apps'); });
 document.getElementById('apps').addEventListener('click', e => {
