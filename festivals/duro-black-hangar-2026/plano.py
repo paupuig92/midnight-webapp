@@ -3,7 +3,7 @@
 Coordenades = píxels del PDF tècnic (CFA 1.0) retallat i escalat a 2000 px d'ample (x est, y sud, ~7,8 px/m, nord amunt).
 La geometria NO es mou: l'app georeferencia amb punts fixos (escenari 660,822 · entrada 1560,935 · acreditacions 1752,882 ·
 sortida A3 1430,400 · box media 445,1200). Contingut decidit per en Pau (01-12): carpa, foodtrucks, entrada, sortida,
-emergències, acreditacions, box media (una caseta), ruïna de Can Guitet, estructures, bosc, carreteres i passarel·la.
+emergències, acreditacions, box media (una caseta), pòrtic de Can Guitet, estructures, bosc, carreteres i passarel·la.
 Ús: python3 plano3.py <carpeta img del festival> <sortida.svg>"""
 import base64, io, math, random, sys, pathlib
 from fontTools import subset
@@ -108,30 +108,21 @@ T(960, 1205, 'BOSQUE', 'zone', 'middle')
 
 TP('grav', 'CAMINO DE GRAVA', 'grav', '50%', 5)
 
-# Recorregut a peu: de l'entrada a la carpa
-WALK = [(1548,950),(1430,905),(1270,872),(1090,850),(905,838),(828,834)]
-add(f'<path d="{smooth(WALK)}" fill="none" stroke="{INK}" stroke-width="5" stroke-dasharray="0 15" stroke-linecap="round"/>')
-add(f'<circle cx="828" cy="834" r="7" fill="{INK}"/>')
+# (01-12, en Pau) Sense recorregut a peu
 
 # Tanca: la línia més forta del plànol
 add(f'<polygon points="{pts(FENCE)}" fill="none" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>')
 
-# =====================================================================  RUÏNA DE CAN GUITET (fita)
-# Murs: rectangle ~17 × 10 m (L sud + est del CAD), murs gruixuts trencats, interior ratllat, runa.
-RX, RY = 1032, 512
-add(f'<g transform="translate({RX} {RY}) rotate(-2)">')
-add(f'<rect x="-66" y="-40" width="132" height="80" fill="url(#hatch)" stroke="#6b6e75" stroke-width="2"/><path d="M-6,-8 V8" stroke="#6b6e75" stroke-width="2"/>')
-WALLS = ['M-66,-40 H-20', 'M4,-40 H40', 'M54,-40 H66 V12', 'M66,26 V40 H-30', 'M-46,40 H-66 V8', 'M-66,-8 V-40',
-         'M-6,-40 V-8', 'M-6,8 V40', 'M-6,-6 H22']
-add(f'<path d="{" ".join(WALLS)}" fill="none" stroke="#dcdee2" stroke-width="8" stroke-linecap="square"/>')
-for (x, y, r) in ((-28,-49,3),(-16,-52,2.5),(46,-50,3),(76,18,3),(74,6,2),(-38,50,3),(-25,53,2),(-75,-1,2.5),(-74,-14,2)):
-    add(f'<rect x="{x-r}" y="{y-r}" width="{2*r}" height="{2*r}" fill="{MUTED}" transform="rotate(30 {x} {y})"/>')
-add('</g>')
-# l'arbre gran del sud de la ruïna (fosc al satèl·lit i al CAD)
-td = scallop([(1010,605),(1060,598),(1095,630),(1085,680),(1040,700),(1000,672)], 22, 2)
-add(f'<path d="{td}" fill="{FOREST}" stroke="#33363c" stroke-width="2"/><path d="{td}" fill="url(#canopy)"/>')
-T(1128, 504, 'CAN GUITET', 'lmk')
-T(1130, 528, 'MASIA EN RUINAS', 'sub')
+# =====================================================================  PÒRTIC DE CAN GUITET (fita)
+# (01-12, en Pau: «la casa és com una línia»). Del satèl·lit: un mur llarg i prim gairebé est-oest i un tros curt
+# cap al nord a l'extrem est (una L). L'arbre gran és al SO. Res més.
+W0, W1, WN = (960, 552), (1095, 540), (1093, 517)   # mur (O → E) i retorn nord
+for (cx, cy, r, sd) in ((986, 694, 46, 4),):
+    P = [(cx + r*math.cos(t), cy + r*math.sin(t)) for t in [k*math.pi/4 for k in range(8)]]
+    td = scallop(P, 18, sd)
+    add(f'<path d="{td}" fill="{FOREST}" stroke="#33363c" stroke-width="2"/><path d="{td}" fill="url(#canopy)"/>')
+add(f'<polyline points="{pts([W0, W1, WN])}" fill="none" stroke="#dcdee2" stroke-width="10" stroke-linejoin="miter" stroke-linecap="square"/>')
+T(1050, 504, 'CAN GUITET', 'lmk', 'middle')
 
 # =====================================================================  CARPA (heroi)
 C1, C2, R = (790, 500), (670, 812), 148
@@ -252,7 +243,7 @@ for i, (k, v) in enumerate((('EVENTO', 'BLACK HANGAR × DURO'), ('LUGAR', 'CAN G
 lx, ly, lw, lh = 1604, 1290, X1 - 1604 - 44, 220
 panel(lx, ly, lw, lh)
 T(lx + 30, ly + 44, 'LEYENDA', 'kick')
-rows = [('fence', 'Valla del recinto'), ('gate', 'Puerta principal'), ('walk', 'Recorrido a pie'),
+rows = [('fence', 'Valla del recinto'), ('gate', 'Puerta principal'),
         ('grav', 'Camino de grava'), ('forest', 'Bosque'), ('truss', 'Estructura')]
 for i, (k, s) in enumerate(rows):
     col, row = i % 2, i // 2
