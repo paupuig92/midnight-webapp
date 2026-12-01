@@ -13,7 +13,7 @@ let chromium, devices;
 try { ({ chromium, devices } = require('playwright')); } catch (e) { console.log('SALTADA: falta Playwright (npm i -g playwright)'); process.exit(2); }
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
 const ROOT = path.resolve(__dirname, '..', 'docs'), TRENCA = arg('trenca'), CAPS = arg('captures'), PAGE = arg('pagina') || '';
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const srv = http.createServer((q, r) => {
   let f = decodeURIComponent(q.url.split('?')[0]); if (f.endsWith('/')) f += 'index.html'; if (f === '/ca') f = '/ca.html';
   const p = path.join(ROOT, f);

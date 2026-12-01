@@ -93,13 +93,15 @@ Decisió d'en Pau (18-11): fer-ho abans del Duro, per fases, cadascuna amb el se
 - Després de publicar: en Pau entra amb la seva contrasenya → Usuarios → posa contrasenya a Producción i a Organización i els la dona en persona.
 
 ## Mapa del Duro i Momentos fora (01-12-2026, fil «Afegir app de mapa a Apps») — NO PUBLICAT
-- L'app **Mapa** ja era genèrica (`FEST.maps`, Castanyada/Cabró Rock): `{ img, title, alt, geo?, text?, links?, dark? }`. Duro: `img/plano.webp` = plànol contra incendis del PDF «2026 11 24 Plànols DURO CFA_1.0» (1/600) sense caixetí, webp sense pèrdua 3149 px (730 KB, va a la cache del SW → funciona sense cobertura).
-- Nou `dark: 'invert'` (opcional per mapa): plànols CAD en blanc es giren en tema fosc (`.mapbox.inv`, invert + hue-rotate).
+- L'app **Mapa** ja era genèrica (`FEST.maps`, Castanyada/Cabró Rock): `{ img, title, alt, geo?, text?, links?, dark? }`.
+- Duro: **plànol propi** amb l'estètica del Black Hangar (en Pau: el PDF és només referència) = `festivals/duro-black-hangar-2026/img/plano.svg` (43 KB, fonts del festival incrustades i retallades). El genera `festivals/duro-black-hangar-2026/plano.py` (fora d'`img/`, no es publica) a partir del PDF «2026 11 24 Plànols DURO CFA_1.0» (1/600): coordenades = píxels del PDF retallat a 2000 px (~7,8 px/m, nord ≈ amunt). Per canviar-lo: editar plano.py → `python3 festivals/duro-black-hangar-2026/plano.py festivals/duro-black-hangar-2026/img festivals/duro-black-hangar-2026/img/plano.svg` (cal `pip install fonttools brotli`).
+- **GPS «Dónde estoy»**: 5 punts d'en Pau de Google Maps (escenari, entrada principal, acreditacions, sortida principal A3, caseta box media). Provat a Chromium amb ubicació simulada.
+- `build_web.py` ara també posa els `.svg` d'`img/` a la cache del SW (sense cobertura); `prova.js` serveix `.svg`.
+- Nou `dark: 'invert'` (opcional per mapa): plànols CAD en blanc es giren en tema fosc (`.mapbox.inv`). El Duro ja no el fa servir.
 - Zoom: toc = 2,5× al punt tocat (abans 230%); **pessic amb dos dits 1×–6×** (`mapZoom`, touch events a `#mapList`, `touch-action: pan-x pan-y`); ampliat, el requadre creix fins al 62% de la pantalla.
-- Sense `geo` la fitxa diu «Plano» (no «GPS»). Per al «Dónde estoy» calen 3 punts del plànol amb lat/lon de Google Maps.
-- Fitxa Mapa: mitja amplada al costat de Multicams si n'hi ha; ample si no.
+- Sense `geo` la fitxa diu «Plano» (no «GPS»). Fitxa Mapa: mitja amplada al costat de Multicams si n'hi ha; ample si no.
 - **Momentos fora del hub** (en Pau, 01-12): la fitxa porta `hidden` a l'HTML. El codi, les marques del mòbil (localStorage) i les del servidor (`/mk`) es queden; sense marcar res no fa cap petició. Tornar-la: treure `hidden` de `data-app="mk"`.
-- Porta imatge nova: cal fusionar la branca i `publica-web.sh` (publica-commit.sh no s'emporta imatges).
+- Toca build_web.py i porta imatge nova: cal fusionar la branca sencera i `publica-web.sh` (sense instala.sh).
 
 ## Regles
 - **Abans de publicar (`publica-web.sh` o `push/instala.sh`) SEMPRE preguntar a en Pau** (28-10-2026).
