@@ -238,14 +238,13 @@ FEST.multicam = [
 ];
 // Moodboard (01-12-2026, en Pau): referències visuals per a l'equip (Apps → Moodboard). Opcional: sense «mood», la fitxa no surt.
 // Imatges: `python3 mood.py <id> <fitxers o carpeta>` les deixa a img/mood/ (gran + miniatura .t.webp) i escriu les línies per enganxar aquí.
-// colors: [hex, nom] · sections: { name, note (opcional), imgs: [[nom del fitxer sense .webp, peu de foto, { v: 1 si és vídeo, url: enllaç a l'original }]] }
-// Aftermovies: GIF d'en Pau (doc «BLACKHANGAR x DURO - Media», p. 15) convertits a mp4. Luz/Escenario/Marca: exemple amb el cartell i el 3D.
+// colors (opcional): [hex, nom] · sections: { name, note (opcional), imgs: [[nom del fitxer sense .webp, peu de foto, { v: 1 si és vídeo, url: enllaç a l'original }]] }
+// En Pau (01-12): el moodboard és de referències d'altres festivals (vídeo o foto), sense colors. Vídeo: GIF del doc «BLACKHANGAR x DURO - Media», p. 15, convertits a mp4.
 // Compte: entre parèntesis i sense «}» seguit de «;» (build_web.py llegeix FEST fins a l'últim d'aquests)
 FEST.mood = ({
-  note: 'Aftermovies de referencia: estabilizador, movimientos suaves, la inmensidad de los escenarios y la gente en primer plano. Los que más me molan: Verknipt y Nacht Wacht.',
-  colors: [['#050608', 'Negro hangar'], ['#f2f2f2', 'Blanco línea'], ['#d89878', 'Ámbar triángulos'], ['#1d2fb4', 'Azul Makina'], ['#9a9ca2', 'Gris acero']],
+  note: 'Referencias de otros festivales para el vídeo y la foto. Estabilizador, movimientos suaves, la inmensidad de los escenarios y la gente en primer plano. Los que más me molan: Verknipt y Nacht Wacht.',
   sections: [
-    { name: 'Aftermovies', note: 'Toca para verlos en movimiento. El enlace abre el aftermovie entero.',
+    { name: 'Vídeo', note: 'Toca para verlos en movimiento. «Ver el original» abre el aftermovie entero.',
       imgs: [
         ['video-verknipt', 'Verknipt · Ziggo Dome 2025', { v: 1, url: 'https://www.youtube.com/watch?v=6NSlEuJJtDo' }],
         ['video-nacht-wacht', 'Nacht Wacht · Rave of the Year, GelreDome', { v: 1, url: 'https://www.youtube.com/watch?v=Dxa7oQLLkhY' }],
@@ -253,12 +252,7 @@ FEST.mood = ({
         ['video-tegendraads', 'Tegendraads Indoor 2026', { v: 1, url: 'https://www.youtube.com/watch?v=Gf_4ZTDW1E0' }],
         ['video-scandal', 'Scandal · Fantasm b2b Winson', { v: 1, url: 'https://www.youtube.com/watch?v=AzWUuYkbMnE' }],
       ] },
-    { name: 'Luz', note: 'Contraluces y líneas finas. La cúpula encendida de arriba abajo.',
-      imgs: [['luz-cupula', 'La cúpula se enciende: una línea blanca sobre negro']] },
-    { name: 'Escenario', note: 'Diseño de Juanjo Reverte: carpa de 85 m, cabina en el centro.',
-      imgs: [['escenario-carpa', 'La carpa entera en 3D'], ['escenario-stage-plot', 'Stage plot isométrico']] },
-    { name: 'Marca',
-      imgs: [['marca-blackhangar', 'Black Hangar'], ['marca-makina', 'Sábado · Universo Makina'], ['marca-240', 'Domingo · 240 km/h']] },
+    { name: 'Foto', imgs: [] },  // buida = no surt (en Pau hi posarà referències de foto)
   ],
 });
 /* ==== /FESTIVAL ==== */
