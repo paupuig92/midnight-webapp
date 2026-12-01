@@ -1,9 +1,9 @@
 {
  "v": 1,
  "fest": "duro-black-hangar-2026",
- "updated": "2026-11-05T10:47:55.040Z",
+ "updated": "2026-12-01T12:28:12.000Z",
  "by": "video",
- "team": "Pau: vídeo\nWari: vídeo",
+ "team": "Pau: vídeo\nWari: vídeo\nProducción: producción\nOrganización: marketing\nGisela: foto\nEdgar1: foto\nSama: vídeo\nOskar: vídeo\nEdgar2: vídeo\nAlex: marketing\nMarkitusi: marketing\nMarta: marketing",
  "tasks": "",
  "people": [
   {
@@ -21,7 +21,88 @@
     "vídeo"
    ],
    "e": "video"
+  },
+  {
+   "k": "produccion",
+   "n": "Producción",
+   "r": [
+    "producción"
+   ],
+   "e": "prod"
+  },
+  {
+   "k": "organizacion",
+   "n": "Organización",
+   "r": [
+    "marketing"
+   ],
+   "e": "mkt"
+  },
+  {
+   "k": "gisela",
+   "n": "Gisela",
+   "r": [
+    "foto"
+   ],
+   "e": "foto"
+  },
+  {
+   "k": "edgar1",
+   "n": "Edgar1",
+   "r": [
+    "foto"
+   ],
+   "e": "foto"
+  },
+  {
+   "k": "sama",
+   "n": "Sama",
+   "r": [
+    "vídeo"
+   ],
+   "e": "video"
+  },
+  {
+   "k": "oskar",
+   "n": "Oskar",
+   "r": [
+    "vídeo"
+   ],
+   "e": "video"
+  },
+  {
+   "k": "edgar2",
+   "n": "Edgar2",
+   "r": [
+    "vídeo"
+   ],
+   "e": "video"
+  },
+  {
+   "k": "alex",
+   "n": "Alex",
+   "r": [
+    "marketing"
+   ],
+   "e": "mkt"
+  },
+  {
+   "k": "markitusi",
+   "n": "Markitusi",
+   "r": [
+    "marketing"
+   ],
+   "e": "mkt"
+  },
+  {
+   "k": "marta",
+   "n": "Marta",
+   "r": [
+    "marketing"
+   ],
+   "e": "mkt"
   }
  ],
- "list": []
+ "list": [],
+ "byN": "Pau"
 }
