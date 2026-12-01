@@ -573,7 +573,7 @@ PAIRS = [
     # Ajustes: targeta de perfil
     ('<h3 id="profH" class="ch">Tu perfil</h3>', '<h3 id="profH" class="ch">El teu perfil</h3>'),
     ('<span class="mgo">Cambiar ›</span>', '<span class="mgo">Canviar ›</span>'),
-    ("Con perfil ves también tus tareas, las prioridades y los efectos. Se elige en un solo sitio: aquí o tocando tu nombre arriba.", "Amb perfil veus també les teves tasques, les prioritats i els efectes. Es tria en un sol lloc: aquí o tocant el teu nom a dalt."),
+    ("Con perfil ves también tus tareas, las prioridades y los efectos. Si eres de la organización, elige tu nombre y pon tu contraseña: sin contraseña, solo ves.", "Amb perfil veus també les teves tasques, les prioritats i els efectes. Si ets de l’organització, tria el teu nom i posa la teva contrasenya: sense contrasenya, només hi veus."),
     ("(el.classList.contains('card') ? 'Elige tu nombre' : '¿Quién?') : el.classList.contains('card') ? 'Sin perfil' : 'Perfil'", "(el.classList.contains('card') ? 'Tria el teu nom' : 'Qui ets?') : el.classList.contains('card') ? 'Sense perfil' : 'Perfil'"),
     ("el.classList.contains('card') ? 'Solo horarios' : ''", "el.classList.contains('card') ? 'Només horaris' : ''"),
     ("'<span class=\"tkf run\">En curso</span>'", "'<span class=\"tkf run\">En curs</span>'"),
@@ -746,8 +746,18 @@ PAIRS = [
     ("'Activa la brújula y la flecha seguirá al móvil.'", "'Activa la brúixola i la fletxa seguirà el mòbil.'"),
     ("`Sol ${az}° ${card} · móvil hacia ${", "`Sol ${az}° ${card} · mòbil cap a ${"),
     # --- Admin dins d'Ajustes (04-11) ---
-    ('<span class="on">Admin</span><small class="od">Horario, avisos y tareas · con contraseña</small></span><span class="ogo">Entrar ›</span>',
-     '<span class="on">Admin</span><small class="od">Horari, avisos i tasques · amb contrasenya</small></span><span class="ogo">Entrar ›</span>'),
+    ('<span class="on">Editar horario, avisos y tareas</span><small class="od" id="orgGoD"></small></span><span class="ogo">Abrir ›</span>',
+     '<span class="on">Editar horari, avisos i tasques</span><small class="od" id="orgGoD"></small></span><span class="ogo">Obrir ›</span>'),
+    # --- Un sol pas: perfil + contrasenya d'admin (01-12-2026) ---
+    ("`Has entrado como ${ADM_WHO.n}`", "`Has entrat com a ${ADM_WHO.n}`"),
+    ("'Eres de la organización. Pon tu contraseña para editar el horario, los avisos y las tareas.'", "'Ets de l’organització. Posa la teva contrasenya per editar l’horari, els avisos i les tasques.'"),
+    ("placeholder=\"Contraseña de ${esc(holaAdm.n)}\" aria-label=\"Contraseña de ${esc(holaAdm.n)}\"", "placeholder=\"Contrasenya de ${esc(holaAdm.n)}\" aria-label=\"Contrasenya de ${esc(holaAdm.n)}\""),
+    ("'Entrar sin contraseña (solo ver)'", "'Entrar sense contrasenya (només veure)'"),
+    ("'‹ Volver'", "'‹ Tornar'"),
+    ("¿Eres de la organización?", "Ets de l’organització?"),
+    ("`Saldrás de la sesión de ${ADM_WHO.n} (organización) en este aparato. ¿Seguir?`", "`Sortiràs de la sessió de ${ADM_WHO.n} (organització) en aquest aparell. Vols continuar?`"),
+    ("`<b>Has entrado como ${html(ADM_WHO ? ADM_WHO.n : a.n)}</b><br>La sesión se queda guardada en este aparato.`", "`<b>Has entrat com a ${html(ADM_WHO ? ADM_WHO.n : a.n)}</b><br>La sessió queda desada en aquest aparell.`"),
+    ("`Esta no es la contraseña de ${a.n}.`", "`Aquesta no és la contrasenya de ${a.n}.`"),
     ('data-back="ajustes">‹ Ajustes</button>', 'data-back="ajustes">‹ Ajustos</button>'),
     ('<h3 class="ch">Organización</h3>', '<h3 class="ch">Organització</h3>'),
     # Multicámara (04-11): pestanya «Cámaras»

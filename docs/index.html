@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tilecache.rainviewer.com https://tile.openstreetmap.org https://push.midnightgroup.app; media-src 'self' data: blob:; connect-src 'self' https://api.open-meteo.com https://analisi.transparenciacatalunya.cat https://api.rainviewer.com https://push.midnightgroup.app; frame-src https://embed.windy.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tilecache.rainviewer.com https://tile.openstreetmap.org ; media-src 'self' data: blob:; connect-src 'self' https://api.open-meteo.com https://analisi.transparenciacatalunya.cat https://api.rainviewer.com ; frame-src https://embed.windy.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#050608">
@@ -961,6 +961,17 @@ li.tk.tc { box-shadow: inset 4px 0 0 var(--tc); }
 .holafaces .face b { width: 64px; height: 64px; font-size: 26px; }
 .holafaces .face span { max-width: 76px; font-size: 14px; }
 .holaempty { margin-top: 16px; }
+.face b { position: relative; }
+.face b .hlock, .holaorg .hlock { display: inline-grid; place-items: center; }
+.face b .hlock { position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--bg); border: 2px solid var(--bg); }
+.holaorg .btn { gap: 8px; }
+.holaorg .hlock { color: var(--accent); }
+.holaorgh { margin: 18px 0 0; }
+.holapw { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 16px; }
+.holapw input[type=password] { min-height: 56px; font-size: var(--fs-l); padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--rule); background: var(--panel); color: var(--ink); }
+.holapw .btn { min-height: 56px; padding: 0 20px; }
+.holapw .hint { grid-column: 1 / -1; margin: 0; }
+.holapw .hint.bad { color: var(--bad, #ff6b6b); }
 .holamini .btn { min-height: 44px; font-size: inherit; opacity: .8; }
 body:not([data-tab="equipo"]) #hola, body[data-tab="equipo"]:not(.needyo) #hola { display: none !important; }
 body[data-tab="equipo"].needyo :is(#plan, #tkgrid) { display: none !important; }
@@ -2119,11 +2130,11 @@ body[data-tab="apps"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 
         <h3 class="ch">Soy…</h3>
         <select class="yosel" id="yoSel" aria-label="Quién eres"></select>
       </div>
-      <p class="note" style="margin:0">Con perfil ves también tus tareas, las prioridades y los efectos. Se elige en un solo sitio: aquí o tocando tu nombre arriba.</p>
+      <p class="note" style="margin:0">Con perfil ves también tus tareas, las prioridades y los efectos. Si eres de la organización, elige tu nombre y pon tu contraseña: sin contraseña, solo ves.</p>
     </div>
-    <div class="cgrp">
+    <div class="cgrp" id="orgGrp" hidden>
       <h3 class="ch">Organización</h3>
-      <button class="orggo" id="orgGo" type="button"><b class="oico"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></b><span class="otx"><span class="on">Admin</span><small class="od">Horario, avisos y tareas · con contraseña</small></span><span class="ogo">Entrar ›</span></button>
+      <button class="orggo" id="orgGo" type="button"><b class="oico"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></b><span class="otx"><span class="on">Editar horario, avisos y tareas</span><small class="od" id="orgGoD"></small></span><span class="ogo">Abrir ›</span></button>
     </div>
     <div class="cgrp">
       <h3 class="ch">Pantalla</h3>
@@ -3433,7 +3444,7 @@ try {
 const yoPush = () => !!PROF && YO && YO !== '-' ? YO : '';
 function savePrefs() { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch (e) {} }
 // Amb el servidor de notificacions actiu, els avisos els envia ell (així no surten repetits)
-const PUSH = {"url": "https://push.midnightgroup.app", "public": "BCFdLY7tYu_Ok-tS6wa2SMcfLgMAqNiA_rodGIhm8AOJSiIU7AJ5Q02TWbs-Sc6ZTD5ITQ3nHhNFUvbyMxKuGTU"};
+const PUSH = null;
 let pushActive = false;
 async function sysNotify(title, body, tag) {
   if (sim !== null || !canNotify() || pushActive) return;
@@ -3958,7 +3969,7 @@ prefInc.addEventListener('change', () => { prefs.inc = prefInc.checked; savePref
 document.addEventListener('change', e => { if (e.target.name === 'prof') setTimeout(() => { prefInc.checked = incOn(); syncPush(); }, 0); });
 
 // Actualitzar l'app a mà (des de la pantalla d'inici, l'iPhone la refresca poc)
-const BUILD = '01/12 13:14';
+const BUILD = '01/12 12:32';
 document.getElementById('appVer').textContent = BUILD ? `Versión del ${BUILD}.` : '';
 // Errores de la app (XARXA DE SEGURETAT, 06-11-2026): els últims 30 d'aquest mòbil, amb data, hora i on
 function errPaint() {
@@ -5128,8 +5139,36 @@ const admOk = () => !!ADM_S && admExp(ADM_S) > Date.now();
 function admKeep(d) {
   ADM_S = d.session; ADM_WHO = d.who && d.who.k ? { k: String(d.who.k), n: cleanN(d.who.n), owner: !!d.who.owner } : null;
   try { if (ADM_WHO && String(ADM_S).startsWith('a.')) localStorage.setItem(ADMK, JSON.stringify({ s: ADM_S, exp: admExp(ADM_S), who: ADM_WHO })); } catch (e) {}
+  admTell();
 }
-function admForget() { ADM_S = null; ADM_WHO = null; try { localStorage.removeItem(ADMK); } catch (e) {} }
+function admForget() { ADM_S = null; ADM_WHO = null; try { localStorage.removeItem(ADMK); } catch (e) {} admTell(); }
+// (01-12) Entrar/sortir com a admin canvia el perfil de dalt i Ajustes: s'avisa amb un event (el nucli no crida les apps)
+function admTell() { try { document.dispatchEvent(new Event('midnight-adm')); } catch (e) {} }
+// Noms dels admins per a «¿Quién eres?» (GET /admin/names, com a molt un cop cada 10 min; es desa al mòbil)
+const ADMNK = 'midnight-admn-v1';
+let ADM_NAMES = [];
+try { const a = JSON.parse(localStorage.getItem(ADMNK) || 'null'); if (a && Array.isArray(a.users)) ADM_NAMES = a.users; } catch (e) {}
+let admNamesAt = 0;
+async function admNames() {
+  if (!PUSH || !PUSH.url || !ADMIN || Date.now() - admNamesAt < 10 * 60000) return ADM_NAMES;
+  admNamesAt = Date.now();
+  try {
+    const r = await fetchT(PUSH.url + '/admin/names', { cache: 'no-store' }, 10000);
+    const d = r.ok ? await r.json() : null;
+    if (d && Array.isArray(d.users)) {
+      ADM_NAMES = d.users.filter(u => u && typeof u.k === 'string' && /^[a-z0-9]{1,40}$/.test(u.k)).map(u => ({ k: u.k, n: cleanN(u.n) || u.k })).slice(0, 20);
+      try { localStorage.setItem(ADMNK, JSON.stringify({ users: ADM_NAMES })); } catch (e) {}
+      admTell();
+    }
+  } catch (e) {}
+  return ADM_NAMES;
+}
+// Sortir de la sessió d'admin en aquest aparell (des de «Cerrar sesión» o en triar un altre perfil)
+function admLogout() {
+  token = null; draft = null; admForget(); admWhoPaint();
+  document.getElementById('editor').hidden = true;
+  document.getElementById('pwForm').hidden = false;
+}
 // Codi d'equip (09-11): sessió que només obre l'app fora de dates (no edita). Es desa al mòbil (14 dies), per festival
 const GATEK = FEST.key + '-gate-v1';
 let APP_S = null;
@@ -5212,7 +5251,7 @@ async function pullChanges() {
 // Des del 03-11-2026 el token de GitHub NO va dins la web: viu al servidor d'avisos. La contrasenya s'envia a POST /admin/login
 // (màxim 10 intents cada 15 min) i el servidor torna una sessió de 12 h; amb la sessió, el servidor llegeix i publica
 // NOMÉS changes.json i tasks.json. ADMIN = true si l'editor està disponible (el posa build_web.py; a l'artifact és null).
-const ADMIN = true;
+const ADMIN = null;
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function adm(path, body) {
   if (!PUSH || !PUSH.url) throw new Error('sin servidor');
@@ -5227,8 +5266,8 @@ async function adm(path, body) {
   }
   return d;
 }
-async function unlock(pw) {
-  const d = await adm('login', { pw, k: devK() });
+async function unlock(pw, u) {
+  const d = await adm('login', u ? { pw, u, k: devK() } : { pw, k: devK() });
   devKSet(d.k);
   admKeep(d);
   return d.session;
@@ -5416,7 +5455,8 @@ document.getElementById('pwForm').addEventListener('submit', async e => {
 // Sessió desada en aquest aparell: en obrir Organización s'entra directament (es comprova al servidor que encara val)
 let admResuming = false;
 async function admResume() {
-  if (admResuming || token || !admOk() || !ADM_WHO || !document.getElementById('editor').hidden || document.getElementById('admin').hidden) return;
+  if (admResuming || !admOk() || !ADM_WHO || !document.getElementById('editor').hidden || document.getElementById('admin').hidden) return;
+  if (token) return openEditor();  // acaba d'entrar des de «¿Quién eres?»
   admResuming = true;
   const msg = document.getElementById('pwMsg');
   msg.hidden = false; msg.textContent = `Entrando como ${ADM_WHO.n}…`;
@@ -5625,12 +5665,17 @@ document.getElementById('edClose').addEventListener('click', () => {
   if (dirty && !confirm('Tienes cambios sin publicar. ¿Salir y perderlos?')) return;
   if (!dirty && !confirm('¿Cerrar la sesión en este aparato? Para volver a entrar necesitarás la contraseña.')) return;
   clearDraft();
-  token = null; draft = null; admForget(); admWhoPaint();
-  document.getElementById('editor').hidden = true;
-  document.getElementById('pwForm').hidden = false;
+  admLogout();
 });
 
 // --- Usuaris d'organització (01-12-2026) ---
+function orgGrpPaint() {
+  const on = !!(ADMIN && admOk() && ADM_WHO);
+  document.getElementById('orgGrp').hidden = !on;
+  if (on) document.getElementById('orgGoD').textContent = `Has entrado como ${ADM_WHO.n}`;
+}
+document.addEventListener('midnight-adm', orgGrpPaint);
+orgGrpPaint();
 function admWhoPaint() {
   const el = document.getElementById('admWho'), on = !!(token && ADM_WHO);
   el.hidden = !on;
@@ -6759,7 +6804,14 @@ document.getElementById('pGlobal').addEventListener('click', e => {
 // --- «¿Quién eres?»: surt dins la pestanya Tareas mentre no hagis triat qui ets (triar el nom posa l'equip) ---
 var holaEl = document.getElementById('hola'), holaBody = document.getElementById('holaBody'), holaPick = '';
 var holaForce = false, holaDept = '';
-const needYo = () => holaForce || !taskOn() || !TASKS.people.length || !YO || YO === '-' || !person(YO);
+const admOnly = () => !!(admOk() && ADM_WHO) && !admTeam(ADM_WHO);  // admin sense nom a l'equip (Producción, Organización…)
+const needYo = () => holaForce || (!admOnly() && (!taskOn() || !TASKS.people.length || !YO || YO === '-' || !person(YO)));
+// (01-12, en Pau) Un sol pas: tries QUI ets; si el nom és d'un admin, et demana la contrasenya allà mateix. Sense contrasenya = lector
+const admOf = p => p ? ADM_NAMES.find(a => a.k === p.k || nk(a.n) === p.k || nk(a.n) === nk(p.n)) : null;  // persona de l'equip → el seu admin
+const admTeam = a => a ? TASKS.people.find(p => p.k === a.k || p.k === nk(a.n) || nk(p.n) === nk(a.n)) : null;  // admin → la seva persona
+const admCan = () => !!(ADMIN && PUSH && PUSH.url);
+var holaAdm = null;  // { k, n, pk }: el pas de la contrasenya
+const lockI = '<i class="hlock" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12"><rect x="5" y="10.5" width="14" height="9.5" rx="2" fill="currentColor"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></i>';
 const holaBtn = (v, t) => `<button class="btn" type="button" data-hola="${v}">${t}</button>`;
 function holaTeams(title, sub) {
   document.getElementById('holaT').textContent = title;
@@ -6774,15 +6826,29 @@ function holaPaint() {
   document.body.classList.toggle('needyo', needYo() || !!holaPick);
   const ppl = TASKS.people;
   if (holaPick) { holaKey = ''; return holaTeams(`${person(holaPick).n}, ¿de qué equipo eres?`, 'Para saber qué enseñarte.'); }
+  if (holaAdm) {
+    if (holaKey === 'adm:' + holaAdm.k) return;
+    holaKey = 'adm:' + holaAdm.k;
+    document.getElementById('holaT').textContent = `Hola, ${holaAdm.n.split(/\s+/)[0]}`;
+    document.getElementById('holaSub').textContent = 'Eres de la organización. Pon tu contraseña para editar el horario, los avisos y las tareas.';
+    holaBody.innerHTML = `<form class="holapw" id="holaPw" autocomplete="on">
+      <input type="text" name="username" autocomplete="username" value="${esc('Midnight · ' + holaAdm.n)}" class="kc-user" tabindex="-1" aria-hidden="true" readonly>
+      <input type="password" id="holaPwIn" name="password" autocomplete="current-password" placeholder="Contraseña de ${esc(holaAdm.n)}" aria-label="Contraseña de ${esc(holaAdm.n)}" required>
+      <button type="submit" class="btn primary">Entrar</button>
+      <p class="hint" id="holaPwMsg" hidden></p></form>
+      <div class="holagrid holamini">${holaAdm.pk ? holaBtn('v', 'Entrar sin contraseña (solo ver)') : ''}${holaBtn('b', '‹ Volver')}</div>`;
+    return;
+  }
   // Només repinta si ha canviat alguna cosa (no perdre el focus de VoiceOver)
-  const k = [PROF, YO, holaForce, holaDept, TASKS.updated, ppl.length, navigator.onLine].join('|');
+  const k = [PROF, YO, holaForce, holaDept, TASKS.updated, ppl.length, navigator.onLine, ADM_NAMES.map(a => a.k).join(), admOk() && ADM_WHO ? ADM_WHO.k : ''].join('|');
   if (k === holaKey) return;
   holaKey = k;
+  const admT = admCan() && ADM_NAMES.length ? `<div class="holagrid holamini holaorg">${ADM_NAMES.map(a => holaBtn('a:' + a.k, `${lockI}${html(a.n)}`)).join('')}</div>` : '';
   if (!ppl.length) {
-    if (!taskOn()) return holaTeams('¿De qué equipo eres?', 'Elígelo y, cuando la organización publique las tareas, aquí podrás elegir tu nombre.');
+    if (!taskOn()) { holaTeams('¿De qué equipo eres?', 'Elígelo y, cuando la organización publique las tareas, aquí podrás elegir tu nombre.'); if (admT) holaBody.insertAdjacentHTML('beforeend', `<p class="note holaorgh">¿Eres de la organización?</p>${admT}`); return; }
     document.getElementById('holaT').textContent = 'Aún no hay tareas';
     document.getElementById('holaSub').textContent = navigator.onLine ? 'Cuando la organización las publique, saldrán aquí.' : 'Sin conexión: se cargarán al volver la red.';
-    holaBody.innerHTML = '';
+    holaBody.innerHTML = admT ? `<p class="note holaorgh">¿Eres de la organización?</p>${admT}` : '';
     return;
   }
   document.getElementById('holaT').textContent = '¿Quién eres?';
@@ -6791,23 +6857,71 @@ function holaPaint() {
   if (!depts.some(d => d[0] === holaDept)) holaDept = PROF && depts.some(d => d[0] === PROF) ? PROF : (depts.find(d => d[2].length) || depts[0])[0];
   const [dv, dt, dp] = depts.find(d => d[0] === holaDept);
   const tabs = `<div class="holadept" role="group" aria-label="Departamento">${depts.map(([e, t, g]) => `<button type="button" data-hola="d:${e}" aria-pressed="${e === holaDept}">${t}${g.length ? `<small>${g.length}</small>` : ''}</button>`).join('')}</div>`;
-  const faces = dp.length ? `<div class="holafaces">${dp.map(p => `<button type="button" class="face${p.k === YO ? ' on' : ''}" data-hola="p:${p.k}" aria-pressed="${p.k === YO}"><b style="--h:${faceHue(p.k)}">${faceIn(p)}</b><span>${html(p.n.split(/\s+/)[0])}</span></button>`).join('')}</div>`
+  const faces = dp.length ? `<div class="holafaces">${dp.map(p => `<button type="button" class="face${p.k === YO ? ' on' : ''}" data-hola="p:${p.k}" aria-pressed="${p.k === YO}"><b style="--h:${faceHue(p.k)}">${faceIn(p)}${admCan() && admOf(p) ? lockI : ''}</b><span>${html(p.n.split(/\s+/)[0])}</span></button>`).join('')}</div>`
     : `<p class="note holaempty">Aún no hay nadie de ${html(dt)} en la lista. Lo añade la organización en «Equipo».</p><div class="holagrid holamini">${holaBtn('o:' + dv, `Entrar como ${html(dt)} (solo horarios)`)}</div>`;
+  const orgOnly = ADM_NAMES.filter(a => !admTeam(a));  // els que no són a l'equip (Producción, Organización); els altres surten amb la seva cara
   holaBody.innerHTML = tabs + faces
-    + `<div class="holagrid holamini">${holaForce && person(YO) ? holaBtn('x', `Seguir como ${html(person(YO).n)}`) : ''}${holaBtn('o:', 'Solo horarios, sin tareas')}</div>`;
+    + `<div class="holagrid holamini">${holaForce && person(YO) ? holaBtn('x', `Seguir como ${html(person(YO).n)}`) : ''}${holaBtn('o:', 'Solo horarios, sin tareas')}</div>`
+    + (admCan() && orgOnly.length ? `<p class="note holaorgh">¿Eres de la organización?</p><div class="holagrid holamini holaorg">${orgOnly.map(a => holaBtn('a:' + a.k, `${lockI}${html(a.n)}`)).join('')}</div>` : '');
 }
 const holaApply = () => { holaForce = false; paintWho(); paintYo(); renderPlan(true); renderTg(true); syncPush(); holaPick = ''; holaPaint(); scrollTo({ top: 0 }); };
+// Triar un altre perfil tanca la sessió d'admin d'aquest aparell (el perfil és qui ets); false = s'ha fet enrere
+function holaLeaveAdm(a) {
+  if (!(admOk() && ADM_WHO) || (a && a.k === ADM_WHO.k)) return true;
+  if (!confirm(`Saldrás de la sesión de ${ADM_WHO.n} (organización) en este aparato. ¿Seguir?`)) return false;
+  admLogout();
+  return true;
+}
+// Perfil d'un admin que ha entrat: la seva persona de l'equip; si no en té (Producción, Organización), l'equip amb el mateix nom o el que ja tenia
+function holaAdmProfile(a) {
+  const pe = person(a.pk) || admTeam(a);
+  if (pe) { if (pe.e && pe.e !== PROF) setProf(pe.e); setYo(pe.k); return; }
+  const t = TEAMS.find(([, l]) => nk(l) === nk(a.n));
+  setProf(t ? t[0] : PROF || 'prod'); setYo('');
+}
+holaBody.addEventListener('submit', async e => {
+  if (e.target.id !== 'holaPw' || !holaAdm) return;
+  e.preventDefault();
+  const a = holaAdm, inp = document.getElementById('holaPwIn'), msg = document.getElementById('holaPwMsg'), go = e.target.querySelector('button');
+  msg.hidden = false; msg.className = 'hint'; msg.textContent = 'Comprobando…'; go.disabled = true;
+  try {
+    token = await unlock(inp.value, a.k);
+    inp.value = '';
+    holaAdm = null; holaAdmProfile(a); holaApply();
+    toast(`<b>Has entrado como ${html(ADM_WHO ? ADM_WHO.n : a.n)}</b><br>La sesión se queda guardada en este aparato.`, 'info', null, 6000);
+  } catch (err) {
+    msg.className = 'hint bad';
+    msg.textContent = err.code === 'pw' ? `Esta no es la contraseña de ${a.n}.` : err.status === 429 ? 'Demasiados intentos. Espera 15 minutos y vuelve a probar.' : err.name === 'AbortError' || err instanceof TypeError ? 'Sin conexión con el servidor. Vuelve a probar en un momento.' : 'No se ha podido entrar (' + err.message + ').';
+    go.disabled = false;
+  }
+});
 holaBody.addEventListener('click', e => {
   const v = e.target.closest('[data-hola]')?.dataset.hola;
   if (!v) return;
   if (v === 'x') { holaForce = false; return holaPaint(); }
+  if (v === 'b') { holaAdm = null; holaKey = ''; return holaPaint(); }
+  if (v === 'v') { const pk = holaAdm && holaAdm.pk; holaAdm = null; holaKey = ''; if (!holaLeaveAdm(null)) return holaPaint(); const pe = person(pk); if (pe) { if (pe.e && pe.e !== PROF) setProf(pe.e); setYo(pk); } return holaApply(); }
+  if (v.startsWith('a:')) {
+    const a = ADM_NAMES.find(x => x.k === v.slice(2));
+    if (!a) return;
+    if (admOk() && ADM_WHO && ADM_WHO.k === a.k) { holaAdmProfile({ ...a, pk: '' }); return holaApply(); }  // ja hi ets
+    holaAdm = { k: a.k, n: a.n, pk: (admTeam(a) || {}).k || '' }; holaKey = ''; holaPaint();
+    return setTimeout(() => document.getElementById('holaPwIn')?.focus(), 50);
+  }
   if (v.startsWith('d:')) { holaDept = v.slice(2); return holaPaint(); }
-  if (v.startsWith('o:')) { setProf(v.slice(2)); setYo(''); holaApply(); return showTab('ahora'); }
-  if (v.startsWith('t:')) { setProf(v.slice(2)); if (holaPick) setYo(holaPick); return holaApply(); }
-  const k = v.slice(2), pe = person(k);
+  if (v.startsWith('o:')) { if (!holaLeaveAdm(null)) return; setProf(v.slice(2)); setYo(''); holaApply(); return showTab('ahora'); }
+  if (v.startsWith('t:')) { if (!holaLeaveAdm(null)) return; setProf(v.slice(2)); if (holaPick) setYo(holaPick); return holaApply(); }
+  const k = v.slice(2), pe = person(k), a = admCan() && admOf(pe);
+  // Nom d'un admin (p. ex. Pau): demana la contrasenya, si encara no ha entrat en aquest aparell
+  if (a && !(admOk() && ADM_WHO && ADM_WHO.k === a.k)) {
+    holaAdm = { k: a.k, n: a.n, pk: k }; holaKey = ''; holaPaint();
+    return setTimeout(() => document.getElementById('holaPwIn')?.focus(), 50);
+  }
+  if (!holaLeaveAdm(a)) return;
   if (pe && pe.e) { if (pe.e !== PROF) setProf(pe.e); setYo(k); return holaApply(); }
   holaPick = k; holaPaint();
 });
+document.addEventListener('midnight-adm', () => { paintWho.k = ''; paintWho(); if (!holaAdm) { holaKey = ''; holaPaint(); } });
 // Rodones amb la inicial (les fotos de perfil del 05-11 es van treure el mateix dia: no aportaven res, decisió d'en Pau)
 function faceIn(p) { return html(p.n.slice(0, 1).toUpperCase()); }
 const avSm = p => `<b class="avs" aria-hidden="true">${faceIn(p)}</b>`;
@@ -6818,22 +6932,26 @@ function avBy(name) { const k = nk(name || ''), p = k && (person(k) || TASKS.peo
 var whoReady = false;  // tick() hi passa abans que existeixin faceHue i companyia
 function paintWho() {
   if (!whoReady) return;
-  const pe = YO && YO !== '-' ? person(YO) : null;
-  const key = [PROF, YO, pe && pe.n].join('|');
+  const pe = YO && YO !== '-' ? person(YO) : null, ad = admOk() && ADM_WHO ? ADM_WHO : null, ao = ad && !pe ? ad : null;
+  const key = [PROF, YO, pe && pe.n, ad && ad.k].join('|');
   if (paintWho.k === key) return;
   paintWho.k = key;
   for (const el of document.querySelectorAll('.mwho')) {
     el.classList.toggle('none', !PROF);
     const av = el.querySelector('.mav');
+    el.classList.toggle('adm', !!ad);
     av.style.setProperty('--h', pe ? faceHue(pe.k) : 20);
-    if (pe) av.innerHTML = faceIn(pe); else if (PROF) av.textContent = '?'; else av.innerHTML = ICO.user;
-    el.querySelector('.mwn').textContent = pe ? pe.n.split(/\s+/)[0] : PROF ? (el.classList.contains('card') ? 'Elige tu nombre' : '¿Quién?') : el.classList.contains('card') ? 'Sin perfil' : 'Perfil';
-    el.querySelector('.mwd').textContent = PROF ? (el.classList.contains('big') ? WHO_L[PROF] : WHO_S[PROF]) : el.classList.contains('card') ? 'Solo horarios' : '';
-    el.setAttribute('aria-label', pe ? `Perfil: ${pe.n}, ${WHO_L[PROF] || ''}. Cambiar` : 'Elegir perfil');
+    if (pe) av.innerHTML = faceIn(pe); else if (ao) av.innerHTML = faceIn(ao); else if (PROF) av.textContent = '?'; else av.innerHTML = ICO.user;
+    el.querySelector('.mwn').textContent = pe ? pe.n.split(/\s+/)[0] : ao ? ao.n : PROF ? (el.classList.contains('card') ? 'Elige tu nombre' : '¿Quién?') : el.classList.contains('card') ? 'Sin perfil' : 'Perfil';
+    // Admin: «Vídeo · Admin» (o només «Admin» a la píndola petita)
+    const team = PROF ? (el.classList.contains('big') ? WHO_L[PROF] : WHO_S[PROF]) : el.classList.contains('card') ? 'Solo horarios' : '';
+    el.querySelector('.mwd').textContent = ad ? (el.classList.contains('big') && !ao && team ? team + ' · Admin' : 'Admin') : team;
+    el.setAttribute('aria-label', pe || ao ? `Perfil: ${(pe || ao).n}${ad ? ', admin' : ''}, ${WHO_L[PROF] || ''}. Cambiar` : 'Elegir perfil');
   }
 }
 for (const el of document.querySelectorAll('.mwho')) el.addEventListener('click', () => {
-  holaForce = true; holaPick = ''; showTab('equipo'); holaPaint(); scrollTo({ top: 0 });
+  holaForce = true; holaPick = ''; holaAdm = null; holaKey = ''; showTab('equipo'); holaPaint(); scrollTo({ top: 0 });
+  admNames();
 });
 // Fila de cares (com les apps de rodatge): la gent del meu equip; un toc i ets aquella persona
 const faceHue = k => parseInt(hash(k), 36) % 360;
