@@ -6469,7 +6469,7 @@ document.getElementById('tkSave').addEventListener('click', async () => {
     applyTasks(data);
     edMsg('Tareas publicadas. Cada uno las verá en «Tareas» en 1 o 2 minutos.');
   } catch (err) {
-    edMsg(err.message === 'combinado' ? 'Otra persona ha publicado tareas mientras editabas. Las hemos juntado con las tuyas (no se borra nada de nadie). Revísalo y pulsa «Guardar y publicar» otra vez.' : err.message === 'cancelado' ? 'No se ha publicado nada.' : err.code === 'session' ? 'La sesión ha caducado: sal y vuelve a entrar.' : /^GitHub 40[13]/.test(err.message) ? 'GitHub no deja publicar: hay que revisar el token del servidor.' : err.status === 429 ? 'Demasiadas peticiones: espera unos minutos.' : 'No se ha podido publicar. Mira la conexión y vuelve a probar.', true);
+    edMsg(err.message === 'combinado' ? 'Otra persona ha publicado tareas mientras editabas. Las hemos juntado con las tuyas (no se borra nada de nadie). Revísalo y vuelve a publicar.' : err.message === 'cancelado' ? 'No se ha publicado nada.' : err.code === 'session' ? 'La sesión ha caducado: sal y vuelve a entrar.' : /^GitHub 40[13]/.test(err.message) ? 'GitHub no deja publicar: hay que revisar el token del servidor.' : err.status === 429 ? 'Demasiadas peticiones: espera unos minutos.' : 'No se ha podido publicar. Mira la conexión y vuelve a probar.', true);
   }
   btn.disabled = false;
 });

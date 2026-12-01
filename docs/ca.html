@@ -2008,7 +2008,7 @@ body[data-tab="apps"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 
     <button class="orgback" type="button" data-back="ajustes">‹ Ajustos</button>
     <h2>Organització</h2>
     <form id="pwForm" class="pwform">
-      <label for="pw">Entra con tu contraseña de organización</label>
+      <label for="pw">Entra amb la teva contrasenya d’organització</label>
       <div class="pwrow">
         <!-- Usuari fix i invisible (09-11): així el Llavero / iCloud reconeix el formulari i ofereix desar la contrasenya -->
         <input type="text" name="username" autocomplete="username" value="Midnight · Organización" class="kc-user" tabindex="-1" aria-hidden="true" readonly>
@@ -2025,9 +2025,9 @@ body[data-tab="apps"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 
         <button type="button" class="btn" data-panel="pEquipo" aria-expanded="false">Equip</button>
         <button type="button" class="btn" data-panel="pTareas" aria-expanded="false">Tasques</button>
         <button type="button" class="btn" data-panel="pGlobal" aria-expanded="false">Vista global</button>
-        <button type="button" class="btn" data-panel="pUsers" aria-expanded="false" id="usBtn" hidden>Usuarios</button>
-        <button type="button" class="btn" data-panel="pMyPw" aria-expanded="false">Mi contraseña</button>
-        <button type="button" class="btn" id="edClose">Cerrar sesión</button>
+        <button type="button" class="btn" data-panel="pUsers" aria-expanded="false" id="usBtn" hidden>Usuaris</button>
+        <button type="button" class="btn" data-panel="pMyPw" aria-expanded="false">La meva contrasenya</button>
+        <button type="button" class="btn" id="edClose">Tancar la sessió</button>
       </div>
 
       <div class="panel" id="pHorario" hidden>
@@ -2086,16 +2086,16 @@ body[data-tab="apps"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 
       </div>
 
       <div class="panel" id="pUsers" hidden>
-        <p class="note edhelp">Quién puede entrar en Organización y cambiar horario, avisos y tareas. Cada uno entra con su contraseña y su nombre sale en lo que publica. Solo tú creas usuarios y pones contraseñas. Si cambias una, esa persona tendrá que volver a entrar en todos sus aparatos.</p>
+        <p class="note edhelp">Qui pot entrar a Organització i canviar horari, avisos i tasques. Cadascú entra amb la seva contrasenya i el seu nom surt en el que publica. Només tu crees usuaris i poses contrasenyes. Si en canvies una, aquella persona haurà de tornar a entrar a tots els seus aparells.</p>
         <div id="usRows" class="usrows"></div>
-        <h3 class="ush">Nuevo usuario</h3>
-        <div class="usnew"><input id="usN" type="text" placeholder="Nombre (ej.: Producción)" aria-label="Nombre del usuario nuevo" maxlength="30" autocapitalize="words" autocomplete="off"><input id="usP" type="text" placeholder="Contraseña (mínimo 8)" aria-label="Contraseña del usuario nuevo" maxlength="100" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="btn primary" id="usAdd">Crear</button></div>
-        <p class="note">Los perfiles normales (los que solo ven sus tareas) no necesitan usuario: se crean en «Equipo».</p>
+        <h3 class="ush">Usuari nou</h3>
+        <div class="usnew"><input id="usN" type="text" placeholder="Nom (p. ex.: Producció)" aria-label="Nom de l’usuari nou" maxlength="30" autocapitalize="words" autocomplete="off"><input id="usP" type="text" placeholder="Contrasenya (mínim 8)" aria-label="Contrasenya de l’usuari nou" maxlength="100" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="btn primary" id="usAdd">Crear</button></div>
+        <p class="note">Els perfils normals (els que només veuen les seves tasques) no necessiten usuari: es creen a «Equip».</p>
       </div>
 
       <div class="panel" id="pMyPw" hidden>
-        <p class="note edhelp">Tu contraseña para entrar en Organización (mínimo 8 letras o números). Al cambiarla, se cierra tu sesión en los otros aparatos.</p>
-        <form id="myPwForm" class="usnew one" autocomplete="on"><input type="text" name="username" autocomplete="username" value="Midnight · Organización" class="kc-user" tabindex="-1" aria-hidden="true" readonly><input id="myPw" type="password" name="password" autocomplete="new-password" placeholder="Contraseña nueva" aria-label="Contraseña nueva" maxlength="100" required><button type="submit" class="btn primary">Guardar</button></form>
+        <p class="note edhelp">La teva contrasenya per entrar a Organització (mínim 8 lletres o números). En canviar-la, es tanca la teva sessió als altres aparells.</p>
+        <form id="myPwForm" class="usnew one" autocomplete="on"><input type="text" name="username" autocomplete="username" value="Midnight · Organización" class="kc-user" tabindex="-1" aria-hidden="true" readonly><input id="myPw" type="password" name="password" autocomplete="new-password" placeholder="Contrasenya nova" aria-label="Contrasenya nova" maxlength="100" required><button type="submit" class="btn primary">Desar</button></form>
       </div>
 
       <div class="edmsg" id="edMsg" role="status"></div>
@@ -3958,7 +3958,7 @@ prefInc.addEventListener('change', () => { prefs.inc = prefInc.checked; savePref
 document.addEventListener('change', e => { if (e.target.name === 'prof') setTimeout(() => { prefInc.checked = incOn(); syncPush(); }, 0); });
 
 // Actualitzar l'app a mà (des de la pantalla d'inici, l'iPhone la refresca poc)
-const BUILD = '01/12 09:21';
+const BUILD = '01/12 09:25';
 document.getElementById('appVer').textContent = BUILD ? `Versió del ${BUILD}.` : '';
 // Errors de l’app (XARXA DE SEGURETAT, 06-11-2026): els últims 30 d'aquest mòbil, amb data, hora i on
 function errPaint() {
@@ -5039,17 +5039,17 @@ function schedDiff(prev, cur) {
   const O = Object.fromEntries(prev.map(x => [x.id, x])), L = [], st = x => STAGES.length > 1 ? ` (${x.s.name})` : '';
   for (const x of cur) {
     const o = O[x.id];
-    if (!o) { L.push(`Nuevo: ${x.n} a las ${lbl(x.a)}${st(x)}`); continue; }
-    if (o.a !== x.a && o.b !== x.b && x.b - x.a !== o.b - o.a) L.push(`${x.n}: ahora de ${lbl(x.a)} a ${lbl(x.b)} (antes ${lbl(o.a)}–${lbl(o.b)})${st(x)}`);
-    else if (o.a !== x.a) L.push(`${x.n} empieza a las ${lbl(x.a)} (antes ${lbl(o.a)})${st(x)}`);
-    else if (o.b !== x.b) L.push(`${x.n} acaba a las ${lbl(x.b)} (antes ${lbl(o.b)})${st(x)}`);
-    if (o.n !== x.n) L.push(`A las ${lbl(x.a)}: ${x.n} en lugar de ${o.n}${st(x)}`);
+    if (!o) { L.push(`Nou: ${x.n} a les ${lbl(x.a)}${st(x)}`); continue; }
+    if (o.a !== x.a && o.b !== x.b && x.b - x.a !== o.b - o.a) L.push(`${x.n}: ara de ${lbl(x.a)} a ${lbl(x.b)} (abans ${lbl(o.a)}–${lbl(o.b)})${st(x)}`);
+    else if (o.a !== x.a) L.push(`${x.n} comença a les ${lbl(x.a)} (abans ${lbl(o.a)})${st(x)}`);
+    else if (o.b !== x.b) L.push(`${x.n} acaba a les ${lbl(x.b)} (abans ${lbl(o.b)})${st(x)}`);
+    if (o.n !== x.n) L.push(`A les ${lbl(x.a)}: ${x.n} en lloc de ${o.n}${st(x)}`);
     if (o.note !== x.note && x.note) L.push(`Nota de ${x.n}: ${x.note}`);
   }
-  for (const o of prev) if (!cur.some(x => x.id === o.id)) L.push(`Cancelado: ${o.n} (${lbl(o.a)})${st(o)}`);
+  for (const o of prev) if (!cur.some(x => x.id === o.id)) L.push(`Cancel·lat: ${o.n} (${lbl(o.a)})${st(o)}`);
   return L;
 }
-const schedShort = L => L.length > 4 ? [...L.slice(0, 3), `y ${L.length - 3} cambios más`] : L;
+const schedShort = L => L.length > 4 ? [...L.slice(0, 3), `i ${L.length - 3} canvis més`] : L;
 function applyChanges(d, quiet) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) return;
   if (!sameFest(d)) d = { updated: 'cartel', notice: '', sets: null };  // són d'un altre festival: horari del cartell
@@ -5096,20 +5096,20 @@ function applyChanges(d, quiet) {
   if (wasLoaded && !quiet) {
     // Queda apuntat a «Últimos avisos» (encara que no es vulguin avisos emergents)
     if (noticeMine() && noticeMine() !== oldNotice) feedAdd(`<b>${noticeHead()}:</b> ${html(notice)}`);
-    if (schedChanged) feedAdd(!hasSets ? `<b>${html(org)}</b> ha tornat a l’horari del cartell.` : what.length ? `<b>${html(org)}</b> ha cambiado el horario:<br>${what.map(html).join('<br>')}` : `<b>${html(org)}</b> ha canviat l’horari. Els canvis surten en lila.`);
+    if (schedChanged) feedAdd(!hasSets ? `<b>${html(org)}</b> ha tornat a l’horari del cartell.` : what.length ? `<b>${html(org)}</b> ha canviat l’horari:<br>${what.map(html).join('<br>')}` : `<b>${html(org)}</b> ha canviat l’horari. Els canvis surten en lila.`);
   }
   paintFeed();
   if (!wasLoaded || quiet || !prefs.changes) return;
   if (noticeMine() && noticeMine() !== oldNotice) {
     toast(`<b>Avís de ${html(noticeBy || 'l’organització')}${noticeTeam ? ' per a ' + html(WHO_L[noticeTeam]) : ''}</b><br>${html(notice)}`, 'org', null, 30000);
-    sysNotify(noticeTeam ? `📢 Aviso para ${WHO_L[noticeTeam]}` : '📢 Aviso importante', (noticeBy ? noticeBy + ': ' : '') + notice, 'aviso-' + st);
+    sysNotify(noticeTeam ? `📢 Avís per a ${WHO_L[noticeTeam]}` : '📢 Avís important', (noticeBy ? noticeBy + ': ' : '') + notice, 'aviso-' + st);
   } else if (!noticeMine() && oldNotice && !schedChanged) {
     toast('L’organització ha tret l’avís.', 'info', null, 6000);
   }
   if (schedChanged) {
     const msg = !hasSets ? `${org} ha tornat a l’horari del cartell.` : `${org} ha canviat l’horari. Els canvis surten en lila.`;
-    toast(what.length && hasSets ? `<b>${html(org)} ha cambiado el horario:</b><br>${schedShort(what).map(html).join('<br>')}` : `<b>${msg}</b>`, 'org', null, 20000);
-    sysNotify('🕐 Cambio de horario', what.length && hasSets ? schedShort(what).join('\n') : msg, 'horario-' + st);
+    toast(what.length && hasSets ? `<b>${html(org)} ha canviat l’horari:</b><br>${schedShort(what).map(html).join('<br>')}` : `<b>${msg}</b>`, 'org', null, 20000);
+    sysNotify('🕐 Canvi d’horari', what.length && hasSets ? schedShort(what).join('\n') : msg, 'horario-' + st);
     // Els meus artistes: cancel·lats o amb una altra hora (si el tenien al calendari, l'han de tornar a afegir)
     const gone = oldFavSets.filter(o => !BYID[o.id]);
     const moved = oldFavSets.filter(o => BYID[o.id] && (BYID[o.id].a !== o.a || BYID[o.id].b !== o.b));
@@ -5419,14 +5419,14 @@ async function admResume() {
   if (admResuming || token || !admOk() || !ADM_WHO || !document.getElementById('editor').hidden || document.getElementById('admin').hidden) return;
   admResuming = true;
   const msg = document.getElementById('pwMsg');
-  msg.hidden = false; msg.textContent = `Entrando como ${ADM_WHO.n}…`;
+  msg.hidden = false; msg.textContent = `Entrant com a ${ADM_WHO.n}…`;
   try {
     const d = await adm('me', { s: ADM_S });
     ADM_WHO = { ...ADM_WHO, ...d.who }; admKeep({ session: ADM_S, who: ADM_WHO });
     token = ADM_S;
     await openEditor();
   } catch (err) {
-    if (err.code === 'session') { admForget(); msg.textContent = 'La sesión se ha cerrado (contraseña cambiada o usuario quitado). Vuelve a entrar.'; }
+    if (err.code === 'session') { admForget(); msg.textContent = 'La sessió s’ha tancat (contrasenya canviada o usuari tret). Torna a entrar.'; }
     else msg.textContent = 'Sense connexió amb el servidor. Torna-ho a provar d’aquí a un moment.';
   }
   admResuming = false;
@@ -5623,7 +5623,7 @@ document.getElementById('edReset').addEventListener('click', () => {
 });
 document.getElementById('edClose').addEventListener('click', () => {
   if (dirty && !confirm('Tens canvis sense publicar. Sortir i perdre’ls?')) return;
-  if (!dirty && !confirm('¿Cerrar la sesión en este aparato? Para volver a entrar necesitarás la contraseña.')) return;
+  if (!dirty && !confirm('Vols tancar la sessió en aquest aparell? Per tornar a entrar necessitaràs la contrasenya.')) return;
   clearDraft();
   token = null; draft = null; admForget(); admWhoPaint();
   document.getElementById('editor').hidden = true;
@@ -5634,24 +5634,24 @@ document.getElementById('edClose').addEventListener('click', () => {
 function admWhoPaint() {
   const el = document.getElementById('admWho'), on = !!(token && ADM_WHO);
   el.hidden = !on;
-  if (on) el.innerHTML = `Has entrado como <b>${html(ADM_WHO.n)}</b>${ADM_WHO.owner ? ' · acceso total' : ''}. La sesión se queda guardada en este aparato.`;
+  if (on) el.innerHTML = `Has entrat com a <b>${html(ADM_WHO.n)}</b>${ADM_WHO.owner ? ' · accés total' : ''}. La sessió es queda desada en aquest aparell.`;
   document.getElementById('usBtn').hidden = !(on && ADM_WHO.owner);
 }
-const usErr = e => e.code === 'short' ? 'La contraseña tiene que tener 8 letras o números como mínimo.' : e.code === 'taken' ? 'Esa contraseña ya la usa otra persona. Pon otra.' : e.code === 'owner' ? 'Solo Pau puede cambiar usuarios.' : e.code === 'full' ? 'Ya hay demasiados usuarios.' : e.code === 'session' ? 'La sesión ha caducado: vuelve a entrar.' : `No se ha podido guardar (${e.message}).`;
+const usErr = e => e.code === 'short' ? 'La contrasenya ha de tenir 8 lletres o números com a mínim.' : e.code === 'taken' ? 'Aquesta contrasenya ja la fa servir una altra persona. Posa’n una altra.' : e.code === 'owner' ? 'Només en Pau pot canviar usuaris.' : e.code === 'full' ? 'Ja hi ha massa usuaris.' : e.code === 'session' ? 'La sessió ha caducat: torna a entrar.' : `No s’ha pogut desar (${e.message}).`;
 let USERS = [];
 function usRender() {
   document.getElementById('usRows').innerHTML = USERS.map(u => `<div class="usrow" data-k="${esc(u.k)}">
-    <span class="usn">${html(u.n)}${u.owner ? ' 👑' : ''}<span class="uss${u.pw ? '' : ' no'}">${u.owner ? 'Acceso total · crea usuarios' : u.pw ? 'Admin · con contraseña' : 'Sin contraseña: aún no puede entrar'}</span></span>
-    <span class="usact">${u.owner ? '' : `<button type="button" class="btn usp">${u.pw ? 'Cambiar contraseña' : 'Poner contraseña'}</button><button type="button" class="btn quiet usx" aria-label="Quitar a ${esc(u.n)}">✕</button>`}</span>
-    <div class="uspw" hidden><input type="text" class="usnp" placeholder="Contraseña nueva (mínimo 8)" aria-label="Contraseña nueva para ${esc(u.n)}" maxlength="100" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="btn primary usok">Guardar</button></div>
+    <span class="usn">${html(u.n)}${u.owner ? ' 👑' : ''}<span class="uss${u.pw ? '' : ' no'}">${u.owner ? 'Accés total · crea usuaris' : u.pw ? 'Admin · amb contrasenya' : 'Sense contrasenya: encara no pot entrar'}</span></span>
+    <span class="usact">${u.owner ? '' : `<button type="button" class="btn usp">${u.pw ? 'Canviar la contrasenya' : 'Posar contrasenya'}</button><button type="button" class="btn quiet usx" aria-label="Treure ${esc(u.n)}">✕</button>`}</span>
+    <div class="uspw" hidden><input type="text" class="usnp" placeholder="Contrasenya nova (mínim 8)" aria-label="Contrasenya nova per a ${esc(u.n)}" maxlength="100" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="btn primary usok">Desar</button></div>
   </div>`).join('');
 }
 async function usLoad() {
-  edMsg('Cargando usuarios…');
+  edMsg('Carregant els usuaris…');
   try { USERS = (await adm('users', { s: token })).users || []; usRender(); edMsg(''); } catch (e) { edMsg(usErr(e), true); }
 }
 async function usSave(body, ok) {
-  edMsg('Guardando…');
+  edMsg('Desant…');
   try { USERS = (await adm('user', { s: token, ...body })).users || []; usRender(); edMsg(ok); return true; } catch (e) { edMsg(usErr(e), true); return false; }
 }
 document.querySelector('.orgmenu').addEventListener('click', e => {
@@ -5666,32 +5666,32 @@ document.getElementById('usRows').addEventListener('click', async e => {
   if (e.target.closest('.usp')) { const f = row.querySelector('.uspw'); f.hidden = !f.hidden; if (!f.hidden) f.querySelector('input').focus(); return; }
   if (e.target.closest('.usok')) {
     const pw = row.querySelector('.usnp').value;
-    if (pw.length < 8) return edMsg('La contraseña tiene que tener 8 letras o números como mínimo.', true);
-    await usSave({ k: u.k, n: u.n, pw }, `Contraseña de ${u.n} guardada. Dásela en persona: con ella entra en Organización.`);
+    if (pw.length < 8) return edMsg('La contrasenya ha de tenir 8 lletres o números com a mínim.', true);
+    await usSave({ k: u.k, n: u.n, pw }, `Contrasenya de ${u.n} desada. Dona-li en persona: amb ella entra a Organització.`);
     return;
   }
   if (e.target.closest('.usx')) {
-    if (!confirm(`¿Quitar a ${u.n}? Ya no podrá entrar en Organización (se le cierra la sesión en todos sus aparatos).`)) return;
-    await usSave({ k: u.k, del: 1 }, `${u.n} ya no puede entrar en Organización.`);
+    if (!confirm(`Vols treure ${u.n}? Ja no podrà entrar a Organització (se li tanca la sessió a tots els seus aparells).`)) return;
+    await usSave({ k: u.k, del: 1 }, `${u.n} ja no pot entrar a Organització.`);
   }
 });
 document.getElementById('usAdd').addEventListener('click', async () => {
   const n = document.getElementById('usN').value.trim(), pw = document.getElementById('usP').value;
-  if (!n) return edMsg('Escribe el nombre del usuario.', true);
-  if (USERS.some(u => nk(u.n) === nk(n))) return edMsg(`Ya hay un usuario «${n}». Para cambiarle la contraseña, toca «Cambiar contraseña».`, true);
-  if (pw.length < 8) return edMsg('La contraseña tiene que tener 8 letras o números como mínimo.', true);
-  if (await usSave({ n, pw }, `Usuario ${n} creado. Dale la contraseña en persona.`)) { document.getElementById('usN').value = ''; document.getElementById('usP').value = ''; }
+  if (!n) return edMsg('Escriu el nom de l’usuari.', true);
+  if (USERS.some(u => nk(u.n) === nk(n))) return edMsg(`Ja hi ha un usuari «${n}». Per canviar-li la contrasenya, toca «Canviar la contrasenya».`, true);
+  if (pw.length < 8) return edMsg('La contrasenya ha de tenir 8 lletres o números com a mínim.', true);
+  if (await usSave({ n, pw }, `Usuari ${n} creat. Dona-li la contrasenya en persona.`)) { document.getElementById('usN').value = ''; document.getElementById('usP').value = ''; }
 });
 document.getElementById('myPwForm').addEventListener('submit', async e => {
   e.preventDefault();
   const pw = document.getElementById('myPw').value;
-  if (pw.length < 8) return edMsg('La contraseña tiene que tener 8 letras o números como mínimo.', true);
-  edMsg('Guardando…');
+  if (pw.length < 8) return edMsg('La contrasenya ha de tenir 8 lletres o números com a mínim.', true);
+  edMsg('Desant…');
   try {
     const d = await adm('pw', { s: token, pw });
     admKeep(d); token = ADM_S;
     document.getElementById('myPw').value = '';
-    edMsg('Contraseña cambiada. En tus otros aparatos tendrás que entrar con la nueva.');
+    edMsg('Contrasenya canviada. Als altres aparells hauràs d’entrar amb la nova.');
   } catch (err) { edMsg(usErr(err), true); }
 });
 
@@ -6507,7 +6507,7 @@ document.getElementById('tkSave').addEventListener('click', async () => {
     applyTasks(data);
     edMsg('Tasques publicades. Cadascú les veurà a «Tasques» en 1 o 2 minuts.');
   } catch (err) {
-    edMsg(err.message === 'combinado' ? 'Otra persona ha publicado tareas mientras editabas. Las hemos juntado con las tuyas (no se borra nada de nadie). Revísalo y pulsa «Desar i publicar» otra vez.' : err.message === 'cancelado' ? 'No s’ha publicat res.' : err.code === 'session' ? 'La sessió ha caducat: surt i torna a entrar.' : /^GitHub 40[13]/.test(err.message) ? 'GitHub no deixa publicar: cal revisar el token del servidor.' : err.status === 429 ? 'Demasiadas peticiones: espera unos minutos.' : 'No s’ha pogut publicar. Mira la connexió i torna-ho a provar.', true);
+    edMsg(err.message === 'combinado' ? 'Una altra persona ha publicat tasques mentre editaves. Les hem ajuntat amb les teves (no s’esborra res de ningú). Revisa-ho i torna a publicar.' : err.message === 'cancelado' ? 'No s’ha publicat res.' : err.code === 'session' ? 'La sessió ha caducat: surt i torna a entrar.' : /^GitHub 40[13]/.test(err.message) ? 'GitHub no deixa publicar: cal revisar el token del servidor.' : err.status === 429 ? 'Demasiadas peticiones: espera unos minutos.' : 'No s’ha pogut publicar. Mira la connexió i torna-ho a provar.', true);
   }
   btn.disabled = false;
 });
