@@ -157,13 +157,7 @@ EXITS = [('A5', (1215,85),(1255,100), (1238,72), 'middle'), ('A4', (1385,320),(1
          ('A10', (530,848),(545,888), (518,878), 'end'), ('B2', (518,1096),(545,1084), (552,1114), 'start'),
          ('B1', (385,1050),(400,1070), (376,1066), 'end'), ('B1', (384,1190),(408,1208), (374,1206), 'end'),
          ('', (690,1268),(775,1318), None, ''), ('', (1245,1270),(1220,1310), None, '')]
-for code, a, b, lp, an in EXITS:
-    add(f'<line x1="{a[0]}" y1="{a[1]}" x2="{b[0]}" y2="{b[1]}" stroke="{RED}" stroke-width="10" stroke-linecap="round"/>')
-    if code: T(lp[0], lp[1], code, 'xcode', an)
-# accessos d'emergència (vehicles i equips)
-for a, b in (((1458,452),(1474,482)), ((1428,1052),(1447,1040))):
-    add(f'<line x1="{a[0]}" y1="{a[1]}" x2="{b[0]}" y2="{b[1]}" stroke="{RED}" stroke-width="10" stroke-dasharray="6 5"/>')
-T(1462, 1066, 'ACCESO EQUIPOS', 'xcode'); T(1462, 1086, 'EMERGENCIA', 'xcode')
+# (01-12, en Pau) Sortides i accessos d'emergència fora: EXITS queda com a dada per si es tornen a posar
 # portes principals
 for a, b in (((1430,400),(1452,433)), ((1515,968),(1560,940)), ((1572,926),(1610,905))):
     add(f'<line x1="{a[0]}" y1="{a[1]}" x2="{b[0]}" y2="{b[1]}" stroke="{INK}" stroke-width="12" stroke-linecap="round"/>')
@@ -204,7 +198,6 @@ lab(1792, 894, 'ACREDITACIONES', '', 'start', 'lbl3')
 mk(950, 172, 'food'); lab(950, 258, 'FOODTRUCKS', '', 'middle')
 mk(445, 1170, 'cam'); lab(372, 1312, 'BOX MEDIA', '', 'start')
 mk(1577, 540, 'cross', red=True); lab(1622, 532, 'EMERGENCIAS', 'AMBULANCIAS', 'start', 'lbl2 red', 26)
-T(1444, 462, 'ACCESO', 'xcode', 'end'); T(1444, 482, 'VEHÍCULOS', 'xcode', 'end')
 
 # =====================================================================  CARTELA, LLEGENDA, NORD, ESCALA
 def cross(x, y, s=14, c=INK, w=2): add(f'<path d="M{x-s},{y} H{x+s} M{x},{y-s} V{y+s}" stroke="{c}" stroke-width="{w}"/>')
@@ -230,12 +223,12 @@ T(tx, ty + 236, '5–6 DIC 2026 · 11–23 H', 'mono dimt')
 cross(tx - 20, ty, 12); cross(tx - 20, ty + 280, 12)
 
 # Llegenda (SE)
-lx, ly, lw, lh = 1786, 1237, X1 - 1786 - 40, 263
+lx, ly, lw, lh = 1786, 1274, X1 - 1786 - 40, 226
 add(f'<rect x="{lx}" y="{ly}" width="{lw}" height="{lh}" fill="{BG}" stroke="{RULE}" stroke-width="2"/>')
 for cx in (lx, lx + lw):
     for cy in (ly, ly + lh): cross(cx, cy, 10)
 T(lx + 24, ly + 40, 'LEYENDA', 'kick')
-rows = [('line', RED, 'Salida emergencia'), ('gate', INK, 'Puerta principal'), ('walk', MUTED, 'Recorrido'),
+rows = [('gate', INK, 'Puerta principal'), ('walk', MUTED, 'Recorrido'),
         ('truss', '', 'Estructura'), ('fence', INK, 'Valla del recinto')]
 for i, (k, c, s) in enumerate(rows):
     y = ly + 84 + i * 37; x = lx + 24
