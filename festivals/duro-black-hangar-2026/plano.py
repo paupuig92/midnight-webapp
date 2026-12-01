@@ -84,9 +84,35 @@ add('<g transform="translate(1986 1048) rotate(-53)">'
     f'<rect x="-104" y="-20" width="12" height="40" fill="{DETAIL}"/><rect x="92" y="-20" width="12" height="40" fill="{DETAIL}"/></g>')
 
 # =====================================================================  RECINTE
-FENCE = [(660,330),(740,110),(1000,90),(1215,85),(1255,110),(1340,290),(1385,320),(1445,425),(1475,480),(1545,615),
-         (1575,690),(1650,700),(1720,830),(1610,905),(1520,965),(1460,1020),(1405,1075),(1250,1290),(1125,1500),
-         (700,1270),(540,1158),(486,1250),(376,1204),(385,1050),(440,900),(500,840),(525,720),(615,540)]
+# (01-12, v9) Tanca redibuixada amb trams rectes (CAD + satèl·lit). Eix del lloc: AX = -5,8° (el mur de Can Guitet,
+# la tanca nord, els foodtrucks i la caseta del box media hi van alineats). Tram oest paral·lel a la carpa.
+AX = -5.8
+EA = (math.cos(math.radians(AX)), math.sin(math.radians(AX)))       # «est» del lloc
+NA = (EA[1], -EA[0])                                                   # «nord» del lloc
+def along(P, d, t): return (P[0] + d[0]*t, P[1] + d[1]*t)
+_C1, _C2, _R = (790, 500), (670, 812), 148
+_L = math.dist(_C1, _C2); _u = ((_C2[0]-_C1[0])/_L, (_C2[1]-_C1[1])/_L); _p = (-_u[1], _u[0])
+W_TOP = (_C1[0] + _p[0]*(_R+40) - _u[0]*110, _C1[1] + _p[1]*(_R+40) - _u[1]*110)   # tram oest = carpa + 40 px
+W_BOT = (_C2[0] + _p[0]*(_R+40) - _u[0]*67, _C2[1] + _p[1]*(_R+40) - _u[1]*67)
+NW = (740, 110); NE = along(NW, EA, 465)
+SW_C = (407, 1262); SE_C = along(SW_C, EA, 155)
+_diag = lambda x: 1500 - (1125 - x) * 0.5574                           # tanca sud (diagonal del CAD)
+_t = next(t for t in range(0, 200) if along(SE_C, NA, t)[1] <= _diag(along(SE_C, NA, t)[0]))
+SE_N = along(SE_C, NA, _t)
+FENCE = [NW, NE, (1255,98), (1340,285), (1385,322), (1575,690), (1722,832), (1612,898), (1405,1075), (1250,1290),
+         (1125,1500), SE_N, SE_C, SW_C, along(SW_C, NA, 213), W_BOT, W_TOP]
+# Obertures (portes): (índex del tram, des de, fins a) en px al llarg del tram
+GAPS = {4: (40, 124), 7: (8, 130)}                                     # sortida A3 · entrada A1–A2
+def fence_path():
+    d, n = '', len(FENCE)
+    for i in range(n):
+        a, b = FENCE[i], FENCE[(i + 1) % n]
+        if i in GAPS:
+            L_ = math.dist(a, b); g0, g1 = GAPS[i]
+            q0 = (a[0] + (b[0]-a[0])*g0/L_, a[1] + (b[1]-a[1])*g0/L_); q1 = (a[0] + (b[0]-a[0])*g1/L_, a[1] + (b[1]-a[1])*g1/L_)
+            d += f' L{f(q0[0])},{f(q0[1])} M{f(q1[0])},{f(q1[1])}'
+        d += f' L{f(b[0])},{f(b[1])}'
+    return f'M{f(FENCE[0][0])},{f(FENCE[0][1])}' + d
 defs.append(f'<clipPath id="rc"><polygon points="{pts(FENCE)}"/></clipPath>')
 add(f'<polygon points="{pts(FENCE)}" fill="{FIELD}"/>')
 add(f'<polygon points="{pts(FENCE)}" fill="url(#ground)"/>')
@@ -99,8 +125,8 @@ for clip in (' clip-path="url(#rc)"', ' clip-path="url(#stub)"'):
         f'<path d="{smooth(GRAV)}" fill="none" stroke="url(#grit)" stroke-width="36"/></g>')
 defs.append('<clipPath id="stub"><polygon points="1447,400 1470,470 1640,380 1560,280"/></clipPath>')
 # Bosc dins la tanca (sud): vora de copes
-FOREST_IN = [(500,1120),(560,1060),(640,990),(720,958),(800,925),(900,893),(1000,868),(1100,862),(1140,905),(1230,985),
-             (1300,1030),(1350,1062),(1420,1080),(1330,1300),(1150,1560),(640,1300),(470,1200)]
+FOREST_IN = [(395,1130),(470,1100),(560,1060),(640,990),(720,958),(800,925),(900,893),(1000,868),(1100,862),(1140,905),(1230,985),
+             (1300,1030),(1350,1062),(1420,1080),(1330,1300),(1150,1560),(640,1300),(585,1250),(570,1160),(480,1150),(395,1160)]
 fd = scallop(FOREST_IN, 32, 9)
 add(f'<g clip-path="url(#rc)"><path d="{fd}" fill="{FOREST}"/><path d="{fd}" fill="url(#canopy)"/>'
     f'<path d="{fd}" fill="none" stroke="#33363c" stroke-width="2.2"/></g>')
@@ -111,12 +137,12 @@ TP('grav', 'CAMINO DE GRAVA', 'grav', '50%', 5)
 # (01-12, en Pau) Sense recorregut a peu
 
 # Tanca: la línia més forta del plànol
-add(f'<polygon points="{pts(FENCE)}" fill="none" stroke="{INK}" stroke-width="4" stroke-linejoin="round"/>')
+add(f'<path d="{fence_path()}" fill="none" stroke="{INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="square"/>')
 
 # =====================================================================  PÒRTIC DE CAN GUITET (fita)
 # (01-12, en Pau: «la casa és com una línia»). Del satèl·lit: un mur llarg i prim gairebé est-oest i un tros curt
 # cap al nord a l'extrem est (una L). L'arbre gran és al SO. Res més.
-W0, W1, WN = (960, 552), (1095, 540), (1093, 517)   # mur (O → E) i retorn nord
+W0 = (960, 552); W1 = along(W0, EA, 135); WN = along(W1, NA, 23)   # mur (O → E) i retorn nord, sobre l'eix
 for (cx, cy, r, sd) in ((986, 694, 46, 4),):
     P = [(cx + r*math.cos(t), cy + r*math.sin(t)) for t in [k*math.pi/4 for k in range(8)]]
     td = scallop(P, 18, sd)
@@ -161,22 +187,28 @@ def truss(x, y, w, h, rot):
     d = ''.join(f'M{-w/2},{f(-h/2+i*s)} L{w/2},{f(-h/2+(i+1)*s)} M{w/2},{f(-h/2+i*s)} L{-w/2},{f(-h/2+(i+1)*s)} ' for i in range(n))
     add(f'<g transform="translate({x} {y}) rotate({rot})"><rect x="{-w/2}" y="{-h/2}" width="{w}" height="{h}" fill="{FIELD}" stroke="{DETAIL}" stroke-width="2.5"/>'
         f'<path d="{d}" stroke="{DETAIL}" stroke-width="1.5" fill="none"/></g>')
-truss(732, 222, 36, 236, 21); truss(1260, 822, 42, 216, 44)
+# estructures paral·leles al tram de tanca que acompanyen (NO: tanca oest-nord; centre: tram de l'entrada)
+_dn = (FENCE[0][0]-FENCE[-1][0], FENCE[0][1]-FENCE[-1][1]); _ln = math.hypot(*_dn); _dn = (_dn[0]/_ln, _dn[1]/_ln)
+_mid = ((FENCE[0][0]+FENCE[-1][0])/2, (FENCE[0][1]+FENCE[-1][1])/2)
+_tc = (_mid[0] - _dn[1]*34, _mid[1] + _dn[0]*34)
+truss(f(_tc[0]), f(_tc[1]), 36, 200, f(math.degrees(math.atan2(_dn[0], -_dn[1]))))
+_de = (FENCE[8][0]-FENCE[7][0], FENCE[8][1]-FENCE[7][1])
+truss(1260, 822, 42, 216, f(math.degrees(math.atan2(_de[0], -_de[1]))))
 def cabin(x, y, w, h, rot, sw=2.5):
     add(f'<rect x="{f(x-w/2)}" y="{f(y-h/2)}" width="{w}" height="{h}" fill="{CABIN}" stroke="{INK}" stroke-width="{sw}" transform="rotate({rot} {x} {y})"/>')
 # foodtrucks: vista de dalt (caixa + cabina + finestreta de servei cap al recinte)
-for x in (885, 960, 1035, 1100):
-    y = 126 - (x - 885) * .06
-    add(f'<g transform="translate({x} {f(y)}) rotate(-4)"><rect x="-30" y="-13" width="40" height="26" fill="{CABIN}" stroke="{INK}" stroke-width="2.5"/>'
+for k in range(4):   # en fila sobre l'eix, a 40 px de la tanca nord
+    x, y = along(along(NW, EA, 150 + k*76), NA, -40)
+    add(f'<g transform="translate({f(x)} {f(y)}) rotate({AX})"><rect x="-30" y="-13" width="40" height="26" fill="{CABIN}" stroke="{INK}" stroke-width="2.5"/>'
         f'<path d="M13,-11 H23 L29,-6 V6 L23,11 H13 Z" fill="{CABIN}" stroke="{INK}" stroke-width="2.5" stroke-linejoin="round"/>'
         f'<path d="M23,-8 V8" stroke="{INK}" stroke-width="2"/><path d="M-24,13 H2" stroke="{INK}" stroke-width="5"/></g>')
 # (01-12, en Pau) Sense les casetes del costat de les ambulàncies
 # zona d'ambulàncies (fora de la tanca): calaix vermell net amb ratllat
-add(f'<g transform="translate(1574 530) rotate(-22)"><rect x="-26" y="-50" width="52" height="100" fill="url(#rhatch)" stroke="{RED}" stroke-width="3"/></g>')
+add(f'<g transform="translate(1556 528) rotate(71)"><rect x="-50" y="-26" width="100" height="52" fill="url(#rhatch)" stroke="{RED}" stroke-width="3"/></g>')  # paral·lela al Camí
 # acreditacions
-cabin(1752, 882, 28, 72, -28)
+cabin(1752, 882, 72, 28, 55)   # entre la tanca i el Camí, paral·lela al Camí
 # box media: una caseta, alineada amb la tanca
-cabin(445, 1196, 92, 44, 33, 3)
+cabin(455, 1208, 80, 40, AX, 3)   # dins la cantonada SO, sobre l'eix (conté el punt GPS 445,1200)
 # (01-12, en Pau) Sense barres de porta a l'entrada i la sortida: només la icona
 
 # =====================================================================  PICTOGRAMES I ETIQUETES
@@ -204,12 +236,12 @@ def leader(P):
     add(f'<polyline points="{pts(P)}" fill="none" stroke="{INK}" stroke-width="2.5"/><circle cx="{P[-1][0]}" cy="{P[-1][1]}" r="6" fill="{INK}" stroke="{BG}" stroke-width="3"/>')
 
 mk(842, 206, 'food'); lab(842, 206, 'FOODTRUCKS', 'COMIDA')
-mk(1385, 392, 'out'); lab(1385, 392, 'SALIDA', 'PRINCIPAL · A3', 'l')
+mk(1366, 400, 'out'); lab(1366, 400, 'SALIDA', 'PRINCIPAL · A3', 'l')
 mk(1598, 996, 'in'); lab(1598, 996, 'ENTRADA', 'PRINCIPAL · A1–A2')
-mk(1808, 876, 'id', small=True); lab(1808, 876, 'ACREDITACIONES', 'CASETA', small=True)
+mk(1816, 870, 'id', small=True); lab(1816, 870, 'ACREDITACIONES', 'CASETA', small=True)
 mk(1650, 512, 'cross', red=True); lab(1650, 512, 'EMERGENCIAS', 'AMBULANCIAS', red=True)
-leader([(430,1300),(441,1224)])
-mk(430, 1334, 'cam'); lab(430, 1334, 'BOX MEDIA', 'CASETA')
+leader([(455,1300),(455,1230)])
+mk(455, 1340, 'cam'); lab(455, 1340, 'BOX MEDIA', 'CASETA')
 T(2098, 940, 'PASARELA', 'tag', 'middle'); T(2098, 962, 'PORTA 6', 'tag', 'middle')
 
 # =====================================================================  MARC, CARTELA, LLEGENDA, NORD, ESCALA
