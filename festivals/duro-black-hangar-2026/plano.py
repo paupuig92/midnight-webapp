@@ -1,219 +1,340 @@
 #!/usr/bin/env python3
-"""Plànol del Duro / Black Hangar dibuixat a mà (01-12-2026) a partir del PDF tècnic (CFA 1.0, 1/600).
-Coordenades = píxels del PDF retallat i escalat a 2000 px d'ample (x cap a l'est, y cap al sud; ~7,8 px per metre).
-Genera un SVG amb les fonts del festival incrustades (només les lletres que surten): nítid amb qualsevol zoom.
-Ús: python3 plano.py <carpeta img del festival> <sortida.svg>"""
+"""Plano del Duro / Black Hangar (v2, 01-12-2026). Redisseny tipus «carta aeronàutica» amb la marca Black Hangar.
+Coordenades = píxels del PDF tècnic (CFA 1.0) retallat i escalat a 2000 px d'ample (x est, y sud, ~7,8 px/m, nord amunt).
+La geometria NO es mou: l'app georeferencia amb punts fixos (escenari, entrada, acreditacions, sortida A3, box media).
+Ús: python3 plano2.py <carpeta img del festival> <sortida.svg>"""
 import base64, io, math, sys, pathlib
 from fontTools import subset
 from fontTools.ttLib import TTFont
 
 IMG = pathlib.Path(sys.argv[1]); OUT = pathlib.Path(sys.argv[2])
-VB = (60, 0, 1890, 1560)  # x, y, amplada, alçada
+VB = (300, 15, 1830, 1525)  # x, y, amplada, alçada (1,2 : 1)
+X0, Y0, W, H = VB; X1, Y1 = X0 + W, Y0 + H
 
-BG, PANEL, INK, MUTED, RULE, LINE = '#050608', '#0f1013', '#f5f5f5', '#9a9ca2', '#2a2c31', '#3d4046'
-RED, AMBER = '#ff2d3f', '#f2b200'
+BG, INK, MUTED, RULE = '#050608', '#f5f5f5', '#9a9ca2', '#2a2c31'
+FIELD, TENT, OUT_, RED = '#121317', '#0b0c0e', '#08090b', '#ff2d3f'
+CANOPY = '#1b1d21'
 
 out = []
 def add(s): out.append(s)
 def pts(P): return ' '.join(f'{x:.0f},{y:.0f}' for x, y in P)
-texts = []  # per saber quines lletres cal incrustar
+def f(v): return f'{v:.1f}'.rstrip('0').rstrip('.')
+texts = []
 def T(x, y, s, cls, anchor='start', rot=None, extra=''):
     texts.append((cls, s))
-    tr = f' transform="rotate({rot} {x:.0f} {y:.0f})"' if rot is not None else ''
-    add(f'<text x="{x:.0f}" y="{y:.0f}" class="{cls}" text-anchor="{anchor}"{tr}{extra}>{s}</text>')
+    tr = f' transform="rotate({f(rot)} {f(x)} {f(y)})"' if rot is not None else ''
+    a = '' if anchor == 'start' else f' text-anchor="{anchor}"'
+    add(f'<text x="{f(x)}" y="{f(y)}" class="{cls}"{a}{tr}{extra}>{s}</text>')
+def smooth(P, closed=False):
+    """Catmull-Rom → Bézier: camins i vores orgàniques."""
+    P = list(P); n = len(P)
+    if closed: Q = [P[-1]] + P + P[:2]
+    else: Q = [P[0]] + P + [P[-1]]
+    d = f'M{f(P[0][0])},{f(P[0][1])}'
+    for i in range(1, len(Q) - 2):
+        p0, p1, p2, p3 = Q[i-1], Q[i], Q[i+1], Q[i+2]
+        c1 = (p1[0] + (p2[0]-p0[0])/6, p1[1] + (p2[1]-p0[1])/6)
+        c2 = (p2[0] - (p3[0]-p1[0])/6, p2[1] - (p3[1]-p1[1])/6)
+        d += f' C{f(c1[0])},{f(c1[1])} {f(c2[0])},{f(c2[1])} {f(p2[0])},{f(p2[1])}'
+    return d + (' Z' if closed else '')
 
-# ---------- Fons
-add(f'<rect x="{VB[0]}" y="{VB[1]}" width="{VB[2]}" height="{VB[3]}" fill="{BG}"/>')
-add(f'<rect x="{VB[0]}" y="{VB[1]}" width="{VB[2]}" height="{VB[3]}" fill="url(#dots)"/>')
+# =====================================================================  FONS
+add(f'<rect x="{X0}" y="{Y0}" width="{W}" height="{H}" fill="{BG}"/>')
+add(f'<rect x="{X0}" y="{Y0}" width="{W}" height="{H}" fill="url(#dots)"/>')
 
-# Entorn: el camp de l'oest, la carretera de l'est i els talussos (en gris molt fosc, només per situar-se)
-add(f'<path d="M60,1110 C200,1060 380,960 470,760 C510,600 545,380 580,0 L60,0 Z" fill="#0b0c0f" stroke="{RULE}" stroke-width="2"/>')
-add(f'<path d="M1470,0 C1490,300 1560,620 1600,900 C1620,1060 1625,1300 1640,1560 L1720,1560 C1700,1290 1690,1040 1670,880 C1630,600 1560,280 1545,0 Z" fill="#0b0c0f" stroke="{RULE}" stroke-width="2"/>')
-add(f'<path d="M1585,0 C1640,280 1720,560 1850,820 L1950,960 L1950,600 C1840,420 1760,200 1700,0 Z" fill="#0a0b0d" stroke="{RULE}" stroke-width="2"/>')
-add(f'<path d="M1745,0 C1800,200 1880,380 1950,470 L1950,0 Z" fill="#0a0b0d" stroke="{RULE}" stroke-width="2"/>')
-# camí d'accés (cap a la rotonda)
-add(f'<path d="M1470,1000 C1530,1060 1580,1100 1600,1200" fill="none" stroke="{LINE}" stroke-width="16" stroke-linecap="round" opacity=".55"/>')
+# ---- Entorn (referència: satèl·lit). Tot molt apagat: el recinte és l'única zona «encesa».
+# Franja d'arbres a l'oest i al nord (fora de la tanca)
+WEST_TREES = [(560,20),(640,20),(700,90),(650,300),(600,470),(540,640),(500,760),(470,860),(420,930),(360,1010),(330,1060),(330,700),(420,420),(500,200)]
+add(f'<path d="{smooth(WEST_TREES, True)}" fill="url(#canopy)" opacity=".9"/>')
+NORTH_TREES = [(700,60),(900,40),(1100,35),(1230,45),(1260,80),(1100,70),(900,78),(740,95)]
+add(f'<path d="{smooth(NORTH_TREES, True)}" fill="url(#canopy)" opacity=".7"/>')
+# Bosc del sud que continua fora de la tanca
+add(f'<path d="{smooth([(700,1290),(900,1420),(1100,1520),(1300,1520),(1420,1300),(1350,1250),(1250,1330),(1130,1470),(900,1360)], True)}" fill="url(#canopy)" opacity=".7"/>')
 
-# ---------- Recinte (la tanca del PDF)
+# Camí Mas Moreneta (carretera de l'est) i el camí d'accés
+ROAD = [(1500,20),(1545,220),(1600,430),(1665,620),(1745,780),(1830,900),(1940,1010),(2060,1100),(2160,1160)]
+add(f'<path d="{smooth(ROAD)}" fill="none" stroke="#17181c" stroke-width="64" stroke-linecap="butt"/>')
+add(f'<path d="{smooth(ROAD)}" fill="none" stroke="{RULE}" stroke-width="1.6" stroke-dasharray="18 16"/>')
+add(f'<path d="M1815,1040 C1770,1110 1745,1250 1760,1540" fill="none" stroke="#141519" stroke-width="40"/>')  # Carrer Can Tabola
+T(1578, 300, 'CAMÍ MAS MORENETA', 'road', 'middle', rot=73)
+# Pasarel·la Circuit Porta 6 (sobre la carretera)
+add('<g transform="translate(1905 952) rotate(-45)"><rect x="-85" y="-14" width="170" height="30" fill="#0d0e11" stroke="#4a4d54" stroke-width="2"/>'
+    '<path d="M-85,0 H85" stroke="#2f3237" stroke-width="2" stroke-dasharray="6 8"/></g>')
+T(2025, 1030, 'PASARELA', 'tech', 'middle'); T(2025, 1052, 'CIRCUIT · PORTA 6', 'tech', 'middle')
+
+# =====================================================================  RECINTE
 FENCE = [(660,330),(740,110),(1000,90),(1215,85),(1255,110),(1340,290),(1385,320),(1445,425),(1475,480),(1545,615),
          (1575,690),(1650,700),(1720,830),(1610,905),(1520,965),(1460,1020),(1405,1075),(1250,1290),(1125,1500),
          (700,1270),(510,1130),(385,1050),(440,900),(500,840),(525,720),(615,540)]
+add(f'<polygon points="{pts(FENCE)}" fill="{FIELD}"/>')
 add(f'<clipPath id="rc"><polygon points="{pts(FENCE)}"/></clipPath>')
-add(f'<polygon points="{pts(FENCE)}" fill="{PANEL}"/>')
-# bosc (sud i oest): puntets dins del recinte
-add(f'<g clip-path="url(#rc)"><path d="M500,1060 C700,980 900,1000 1080,1060 C1200,1100 1300,1120 1400,1080 L1300,1560 L400,1560 Z" fill="url(#wood)"/></g>')
-T(880, 1250, 'BOSQUE', 'dim', 'middle')
-add(f'<polygon points="{pts(FENCE)}" fill="none" stroke="{INK}" stroke-width="2.5" stroke-dasharray="14 8" opacity=".55"/>')
+# Bosc dins la tanca (sud): massa d'arbres
+FOREST = [(530,1100),(610,1020),(665,962),(760,935),(840,905),(900,890),(1000,866),(1100,862),(1130,900),(1250,1000),
+          (1300,1032),(1345,1060),(1405,1075),(1250,1290),(1125,1500),(700,1270),(510,1130)]
+add(f'<polygon points="{pts(FOREST)}" fill="{OUT_}"/>')
+add(f'<polygon points="{pts(FOREST)}" fill="url(#canopy)"/>')
+T(930, 1180, 'BOSQUE', 'zone', 'middle')
+# Camí de grava (diagonal SO → porta est), referència del satèl·lit
+GRAVEL = [(505,1112),(610,1040),(720,968),(845,888),(960,800),(1110,690),(1290,555),(1440,425),(1500,380)]
+add(f'<g clip-path="url(#rc)"><path d="{smooth(GRAVEL)}" fill="none" stroke="#1b1c21" stroke-width="44" stroke-linecap="round"/></g>')
+# Recorregut a peu des de l'entrada fins a la carpa
+WALK = [(1545,945),(1440,905),(1300,880),(1180,858),(1040,840),(920,800)]
+add(f'<path d="{smooth(WALK)}" fill="none" stroke="{MUTED}" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round" opacity=".9"/>')
+add(f'<path d="M934,786 L912,803 L938,812" fill="none" stroke="{MUTED}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>')
+# Tanca: línia neta + vores
+add(f'<polygon points="{pts(FENCE)}" fill="none" stroke="{INK}" stroke-width="3" stroke-linejoin="round" opacity=".85"/>')
+add(f'<polyline points="{pts(FOREST[:13])}" fill="none" stroke="{MUTED}" stroke-width="2" stroke-dasharray="8 8" opacity=".55"/>')
 
-# camins interiors (els principals del PDF)
-add(f'<path d="M800,860 C900,840 1000,850 1100,860 C1250,880 1400,930 1520,960" fill="none" stroke="{LINE}" stroke-width="22" stroke-linecap="round" opacity=".5"/>')
-add(f'<path d="M800,860 C1000,760 1250,620 1460,440" fill="none" stroke="{LINE}" stroke-width="18" stroke-linecap="round" opacity=".35"/>')
+# Ruïna de Can Guitet (fita): murs en doble línia
+add(f'<path d="M950,548 V482 H1104 V560 M966,548 V497 H1088 V560" fill="none" stroke="#3a3d44" stroke-width="5"/>')
+T(1027, 590, 'CAN GUITET · RUINA', 'tech', 'middle')
 
-# ---------- La carpa (Black Hangar): dues mitges llunes i el rectangle
+# =====================================================================  CARPA (heroi)
 C1, C2, R = (790, 500), (670, 812), 148
 ax = (C2[0]-C1[0], C2[1]-C1[1]); L = math.hypot(*ax); u = (ax[0]/L, ax[1]/L); p = (-u[1], u[0])
 def at(c, a, b): return (c[0] + u[0]*a + p[0]*b, c[1] + u[1]*a + p[1]*b)
 ang = math.degrees(math.atan2(u[1], u[0]))
 A1, A2, B1, B2 = at(C1, 0, R), at(C2, 0, R), at(C2, 0, -R), at(C1, 0, -R)
-tent = f'M{A1[0]:.0f},{A1[1]:.0f} L{A2[0]:.0f},{A2[1]:.0f} A{R},{R} 0 0 0 {B1[0]:.0f},{B1[1]:.0f} L{B2[0]:.0f},{B2[1]:.0f} A{R},{R} 0 0 0 {A1[0]:.0f},{A1[1]:.0f} Z'
-add(f'<path d="{tent}" fill="#16171b"/>')
-add(f'<clipPath id="tc"><path d="{tent}"/></clipPath><g clip-path="url(#tc)" stroke="{INK}" stroke-width="1.3" opacity=".22">')
-for k in range(-6, 15):  # travessers (com el logo)
-    a = k * L / 8
-    P1, P2 = at(C1, a, -R), at(C1, a, R); add(f'<line x1="{P1[0]:.0f}" y1="{P1[1]:.0f}" x2="{P2[0]:.0f}" y2="{P2[1]:.0f}"/>')
-for b in (-R*.5, 0, R*.5):  # llargs
-    P1, P2 = at(C1, -R, b), at(C2, R, b); add(f'<line x1="{P1[0]:.0f}" y1="{P1[1]:.0f}" x2="{P2[0]:.0f}" y2="{P2[1]:.0f}"/>')
-for k in range(9):  # radis de la cúpula
-    t = math.radians(ang + 90 + 180 * k / 8)
-    add(f'<line x1="{C1[0]}" y1="{C1[1]}" x2="{C1[0]+R*math.cos(t)+0:.0f}" y2="{C1[1]+R*math.sin(t)*-1*-1:.0f}"/>')
+tent = f'M{f(A1[0])},{f(A1[1])} L{f(A2[0])},{f(A2[1])} A{R},{R} 0 0 0 {f(B1[0])},{f(B1[1])} L{f(B2[0])},{f(B2[1])} A{R},{R} 0 0 0 {f(A1[0])},{f(A1[1])} Z'
+add(f'<path d="{tent}" fill="{TENT}"/>')
+# estructura en filferro (com el logo): costelles, llargueres, cúpula geodèsica
+add(f'<clipPath id="tc"><path d="{tent}"/></clipPath><g clip-path="url(#tc)" stroke="{INK}" fill="none" stroke-width="1.6" opacity=".34">')
+for k in range(0, 9):
+    a = k * L / 8; P1, P2 = at(C1, a, -R), at(C1, a, R)
+    add(f'<line x1="{f(P1[0])}" y1="{f(P1[1])}" x2="{f(P2[0])}" y2="{f(P2[1])}"/>')
+for b in (-R*.66, -R*.33, 0, R*.33, R*.66):
+    P1, P2 = at(C1, 0, b), at(C2, 0, b); add(f'<line x1="{f(P1[0])}" y1="{f(P1[1])}" x2="{f(P2[0])}" y2="{f(P2[1])}"/>')
+for k in range(1, 8):  # radis de la cúpula (mitja lluna nord)
+    t = math.radians(ang + 180 + 90 - 180 * k / 8)
+    add(f'<line x1="{C1[0]}" y1="{C1[1]}" x2="{f(C1[0]+R*math.cos(t))}" y2="{f(C1[1]+R*math.sin(t))}"/>')
+for rr in (R*.38, R*.7):
+    a1, b1 = at(C1, 0, rr), at(C1, 0, -rr)
+    add(f'<path d="M{f(a1[0])},{f(a1[1])} A{f(rr)},{f(rr)} 0 0 0 {f(b1[0])},{f(b1[1])}"/>')
+for k in range(1, 8):
+    t = math.radians(ang + 90 - 180 * k / 8)
+    add(f'<line x1="{C2[0]}" y1="{C2[1]}" x2="{f(C2[0]+R*math.cos(t))}" y2="{f(C2[1]+R*math.sin(t))}"/>')
 add('</g>')
-add(f'<path d="{tent}" fill="none" stroke="{INK}" stroke-width="4"/>')
-# Escenari: a la punta de C2, de cara a la cúpula
+add(f'<path d="{tent}" fill="none" stroke="{INK}" stroke-width="6"/>')
+# Escenari
 S = [at(C2, -38, -132), at(C2, -38, 132), at(C2, 62, 118), at(C2, 62, -118)]
 add(f'<polygon points="{pts(S)}" fill="{INK}"/>')
-sc = at(C2, 18, 0)
-T(sc[0], sc[1] + 9, 'ESCENARIO', 'stg', 'middle', rot=ang - 90)
-# FOH (limitador de so) al centre de la cúpula
-add(f'<rect x="{C1[0]-20}" y="{C1[1]-20}" width="40" height="40" fill="{BG}" stroke="{INK}" stroke-width="3" transform="rotate({ang-90} {C1[0]} {C1[1]})"/>')
-T(C1[0], C1[1] + 6, 'FOH', 'mono b', 'middle')
-# nom de la carpa al llarg de l'eix
-mid = at(C1, L * .42, -R - 34)
-T(mid[0], mid[1] + 9, 'BLACK HANGAR', 'hangar', 'middle', rot=ang - 180)
+sc = at(C2, 12, 0)
+T(sc[0] + 4, sc[1] + 12, 'ESCENARIO', 'stg', 'middle', rot=ang - 90)
+# FOH
+add(f'<rect x="{C1[0]-22}" y="{C1[1]-22}" width="44" height="44" fill="{BG}" stroke="{INK}" stroke-width="3" transform="rotate({f(ang-90)} {C1[0]} {C1[1]})"/>')
+T(C1[0], C1[1] + 7, 'FOH', 'foh', 'middle')
+T(C1[0], C1[1] + 48, 'LIMITADOR', 'tech', 'middle')
+# Nom de la carpa al flanc est
+for txt, a, cls in (('BLACK', 140, 'hangar'), ('HANGAR', 192, 'hangar'), ('CARPA 40 × 85 M', 226, 'tech')):
+    q = at(C1, a, 0); T(q[0], q[1], txt, cls, 'middle', rot=ang - 90)
 
-# ---------- Sortides d'emergència (segments vermells del PDF)
-EXITS = [((1215,85),(1255,100)), ((1385,320),(1400,345)), ((1515,968),(1560,940)), ((1575,925),(1610,905)),
-         ((1430,1040),(1460,1020)), ((1245,1270),(1220,1310)), ((710,1265),(780,1300)), ((385,1050),(400,1070)),
-         ((505,1135),(525,1120)), ((380,1155),(420,1185)), ((812,915),(840,880)), ((925,905),(955,880)),
-         ((1280,1030),(1305,1035)), ((520,1095),(545,1085))]
-for (a, b) in EXITS:
-    add(f'<line x1="{a[0]}" y1="{a[1]}" x2="{b[0]}" y2="{b[1]}" stroke="{RED}" stroke-width="9" stroke-linecap="round"/>')
-
-# ---------- Estructures i serveis
-def box(x, y, w, h, rot=0, fill='none', sw=2.5, op=1):
-    add(f'<rect x="{x-w/2:.0f}" y="{y-h/2:.0f}" width="{w}" height="{h}" fill="{fill}" stroke="{INK}" stroke-width="{sw}" opacity="{op}" transform="rotate({rot} {x} {y})"/>')
-# foodtrucks
-for x in (885, 960, 1035, 1092): box(x, 108 - (x-885)*.06, 50, 26, -4, '#1d1f24')
-# containers i contenidors (zona de producció)
-add(f'<polyline points="950,545 950,480 1105,475 1105,560" fill="none" stroke="{INK}" stroke-width="2" opacity=".5"/>')
-box(990, 498, 70, 30, -1, '#1d1f24'); box(1040, 530, 30, 60, 0, '#1d1f24'); box(1055, 462, 96, 18, -2, '#1d1f24')
-# estructures (truss) sense etiqueta al PDF
-for (x, y, w, h, r) in ((728, 222, 34, 230, 22), (1228, 532, 34, 74, 0), (1255, 822, 40, 200, 52)):
-    box(x, y, w, h, r, '#141519', 2, .8)
-# casetes del box media / backstage (SO)
-for (x, y, w, h, r) in ((420, 1135, 38, 100, 38), (462, 1150, 38, 100, 38), (447, 1205, 38, 100, 38), (478, 1225, 34, 70, 38)):
-    box(x, y, w, h, r, '#1d1f24')
-# organització / camerinos (fora de la tanca, a l'oest)
-box(122, 925, 40, 120, 20, '#1d1f24'); box(150, 895, 40, 120, 20, '#1d1f24')
-# acreditacions, casetes de confinament, recàrrega
-box(1752, 882, 26, 70, -28, '#1d1f24'); box(1500, 514, 22, 58, -22, '#1d1f24'); box(1488, 570, 22, 58, -22, '#1d1f24'); box(1168, 96, 42, 20, 18, '#1d1f24')
-# WC (cabines)
-for (x, y, r) in ((1290, 175, -25), (1305, 225, -25), (1660, 730, 60), (1690, 790, 60)):
-    box(x, y, 70, 22, r, '#1d1f24', 1.5)
+# =====================================================================  ESTRUCTURES I SERVEIS
+def rbox(x, y, w, h, rot=0, fill=FIELD, stroke=INK, sw=2.5, op=1, extra=''):
+    add(f'<rect x="{f(x-w/2)}" y="{f(y-h/2)}" width="{w}" height="{h}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" opacity="{op}" transform="rotate({rot} {x} {y})"{extra}/>')
+def truss(x, y, w, h, rot):
+    n = max(2, round(h / w)); s = h / n
+    d = ''.join(f'M{-w/2},{-h/2+i*s:.1f} L{w/2},{-h/2+(i+1)*s:.1f} M{w/2},{-h/2+i*s:.1f} L{-w/2},{-h/2+(i+1)*s:.1f} ' for i in range(n))
+    add(f'<g transform="translate({x} {y}) rotate({rot})" stroke="#5c5f66" fill="none" stroke-width="2">'
+        f'<rect x="{-w/2}" y="{-h/2}" width="{w}" height="{h}" fill="{FIELD}"/><path d="{d}" stroke-width="1.4"/></g>')
+# estructures (truss) sense etiqueta
+truss(732, 222, 36, 236, 21); truss(1230, 530, 40, 80, 0); truss(1260, 822, 44, 216, 44)
+# foodtrucks (camionetes)
+for x in (885, 960, 1035, 1100):
+    y = 112 - (x - 885) * .06
+    add(f'<g transform="translate({x} {f(y)}) rotate(-4)"><rect x="-26" y="-13" width="38" height="26" fill="#1d1f24" stroke="{INK}" stroke-width="2.5"/>'
+        f'<path d="M12,-9 H22 L28,-1 V13 H12 Z" fill="#1d1f24" stroke="{INK}" stroke-width="2.5" stroke-linejoin="round"/></g>')
+# producció: containers
+rbox(1032, 459, 96, 20, -1, '#1d1f24'); rbox(1150, 515, 30, 50, 0, '#1d1f24')
+# box media (casetes) dins el seu recinte
+add(f'<polygon points="375,1062 470,1078 512,1150 470,1262 382,1250" fill="{FIELD}" stroke="{INK}" stroke-width="2.5" stroke-linejoin="round" opacity=".9"/>')
+for (x, y, w, h, r) in ((418, 1128, 34, 92, 38), (458, 1142, 34, 92, 38), (440, 1208, 34, 80, 38), (478, 1222, 30, 60, 38)):
+    rbox(x, y, w, h, r, '#1d1f24', sw=2)
+# acreditacions, casetes (cashless 2), caseta recàrrega nord
+rbox(1752, 882, 28, 74, -28, '#1d1f24'); rbox(1497, 512, 24, 60, -22, '#1d1f24'); rbox(1486, 570, 24, 60, -22, '#1d1f24')
+rbox(1168, 96, 46, 22, 18, '#1d1f24')
+# WC: blocs de cabines
+def cabins(x, y, n, rot, cw=13):
+    g = f'<g transform="translate({x} {y}) rotate({rot})">'
+    g += f'<rect x="{-n*cw/2}" y="-9" width="{n*cw}" height="18" fill="#1d1f24" stroke="{INK}" stroke-width="2"/>'
+    g += ''.join(f'<path d="M{-n*cw/2+i*cw},-9 V9" stroke="{INK}" stroke-width="1" opacity=".6"/>' for i in range(1, n))
+    add(g + '</g>')
+cabins(1262, 188, 8, -25); cabins(1288, 236, 8, -25); cabins(1240, 150, 5, -25)
+cabins(1655, 742, 7, 58); cabins(1690, 800, 7, 58); cabins(1612, 715, 4, 10)
 # lockers
-for i in range(6):
-    for j in range(2): box(1262 + i*24 + j*14, 945 + i*20 - j*22 + 40, 15, 15, 45, 'none', 1.8)
-# ambulàncies (fora de la tanca)
-add(f'<rect x="1545" y="500" width="70" height="70" fill="none" stroke="{RED}" stroke-width="2.5" stroke-dasharray="6 5" transform="rotate(-22 1580 535)"/>')
+for i in range(8):
+    for j in range(2):
+        if i > 5 and j: continue
+        x, y = 1190 + i*27 + j*16, 936 + i*19 - j*24
+        rbox(x, y, 15, 15, 45, 'none', MUTED, 2)
+# ambulàncies: zona fora de la tanca
+add(f'<rect x="1540" y="498" width="74" height="84" fill="none" stroke="{RED}" stroke-width="2.5" stroke-dasharray="7 6" transform="rotate(-22 1577 540)"/>')
 
-# Generadors: petits quadrats grocs amb la potència (per a tècnics)
-GEN = [((1382, 104), 'G1·G2', '160+60 kVA', 'start'), ((462, 955), 'G3–G6', '1.040 kVA', 'end'),
-       ((1117, 600), 'G9', '40 kVA', 'start'), ((1475, 1140), 'G7·G8', '140 kVA', 'start')]
-for (x, y), n, k, an in GEN:
-    add(f'<rect x="{x-9}" y="{y-9}" width="18" height="18" fill="{AMBER}"/>')
-    dx = -16 if an == 'end' else 16
-    T(x + dx, y - 1, n, 'gen', an); T(x + dx, y + 15, k, 'gen2', an)
+# Sortides d'emergència (vermell) i portes principals (blanc)
+EXITS = [('A5', (1215,85),(1255,100), (1238,72), 'middle'), ('A4', (1385,320),(1400,345), (1414,326), 'start'),
+         ('B3', (812,915),(840,880), (812,936), 'middle'), ('A7', (925,905),(955,880), (968,878), 'start'),
+         ('A8', (1280,1030),(1305,1035), (1292,1060), 'middle'), ('A9', (650,926),(700,946), (676,975), 'middle'),
+         ('A10', (530,848),(545,888), (518,878), 'end'), ('B2', (518,1096),(545,1084), (552,1114), 'start'),
+         ('B1', (385,1050),(400,1070), (376,1066), 'end'), ('B1', (384,1190),(408,1208), (374,1206), 'end'),
+         ('', (690,1268),(775,1318), None, ''), ('', (1245,1270),(1220,1310), None, '')]
+for code, a, b, lp, an in EXITS:
+    add(f'<line x1="{a[0]}" y1="{a[1]}" x2="{b[0]}" y2="{b[1]}" stroke="{RED}" stroke-width="10" stroke-linecap="round"/>')
+    if code: T(lp[0], lp[1], code, 'xcode', an)
+# accessos d'emergència (vehicles i equips)
+for a, b in (((1458,452),(1474,482)), ((1428,1052),(1447,1040))):
+    add(f'<line x1="{a[0]}" y1="{a[1]}" x2="{b[0]}" y2="{b[1]}" stroke="{RED}" stroke-width="10" stroke-dasharray="6 5"/>')
+T(1462, 1066, 'ACCESO EQUIPOS', 'xcode'); T(1462, 1086, 'EMERGENCIA', 'xcode')
+# portes principals
+for a, b in (((1430,400),(1452,433)), ((1515,968),(1560,940)), ((1572,926),(1610,905))):
+    add(f'<line x1="{a[0]}" y1="{a[1]}" x2="{b[0]}" y2="{b[1]}" stroke="{INK}" stroke-width="12" stroke-linecap="round"/>')
 
-# ---------- Punts amb icona i etiqueta
+# Generadors (capa tècnica: es llegeix fent zoom)
+def gen(x, y): add(f'<rect x="{x-8}" y="{y-8}" width="16" height="16" fill="{BG}" stroke="{MUTED}" stroke-width="2.5"/><path d="M{x+2},{y-6} L{x-3},{y+1} H{x+2} L{x-2},{y+6}" stroke="{INK}" stroke-width="1.6" fill="none"/>')
+for (x, y) in ((1380,104),(1386,128),(461,940),(481,946),(448,968),(437,1000),(1467,1128),(1490,1148),(1117,600)):
+    gen(x, y)
+T(1404, 104, 'G2 · 60 kVA', 'tech'); T(1404, 132, 'G1 · 160 kVA', 'tech')
+T(422, 900, 'kVA', 'tech', 'end'); T(422, 924, 'G3 200', 'tech', 'end'); T(422, 946, 'G5 250', 'tech', 'end')
+T(422, 968, 'G4 500', 'tech', 'end'); T(418, 1006, 'G6 40', 'tech', 'end')
+T(1510, 1124, 'G7 · 100 kVA', 'tech'); T(1510, 1170, 'G8 · 40 kVA', 'tech')
+T(1137, 606, 'G9 · 40 kVA', 'tech')
+
+# =====================================================================  PICTOGRAMES
 ICON = {
-    'in':   '<path d="M-9,0 H8 M2,-6 L8,0 L2,6" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
-    'out':  '<path d="M-8,0 H9 M3,-6 L9,0 L3,6" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
-    'wc':   '<text y="5" class="ico" text-anchor="middle">WC</text>',
-    'eur':  '<text y="6" class="ico2" text-anchor="middle">€</text>',
-    'lock': '<rect x="-7" y="-2" width="14" height="10" rx="1.5"/><path d="M-4.5,-2 V-5 a4.5,4.5 0 0 1 9,0 V-2" fill="none" stroke-width="2.4"/>',
-    'drop': '<path d="M0,-10 C5,-3 8,1 8,4 a8,8 0 0 1 -16,0 C-8,1 -5,-3 0,-10 Z"/>',
-    'cam':  '<rect x="-10" y="-6" width="14" height="12" rx="2"/><path d="M5,-2 L11,-6 V6 L5,2 Z"/>',
-    'id':   '<rect x="-9" y="-7" width="18" height="14" rx="2" fill="none" stroke-width="2.4"/><circle cx="-3" cy="-1" r="2.6"/><path d="M2,-2 H6 M2,2 H6 M-7,5 C-6,2 0,2 1,5" fill="none" stroke-width="1.8"/>',
-    'food': '<path d="M-5,-9 V9 M-8,-9 V-3 a3,3 0 0 0 6,0 V-9 M5,9 V-9 C9,-6 9,0 5,1" fill="none" stroke-width="2.2" stroke-linecap="round"/>',
-    'cross':'<path d="M-3,-9 H3 V-3 H9 V3 H3 V9 H-3 V3 H-9 V-3 H-3 Z"/>',
-    'box':  '<rect x="-8" y="-8" width="16" height="16" fill="none" stroke-width="2.6"/><path d="M-8,-2 H8" stroke-width="2.6"/>',
-    'star': '<path d="M0,-10 L3,-3 L10,-3 L4.5,1.5 L6.5,9 L0,4.5 L-6.5,9 L-4.5,1.5 L-10,-3 L-3,-3 Z"/>',
+    'in':   '<path d="M-12,0 H11 M3,-8 L11,0 L3,8" fill="none" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    'out':  '<path d="M-6,-12 H-12 V12 H-6 M-3,0 H13 M6,-7 L13,0 L6,7" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+    'wc':   '<text y="7" class="ico" text-anchor="middle">WC</text>',
+    'eur':  '<text y="9" class="icoe" text-anchor="middle">€</text>',
+    'lock': '<rect x="-10" y="-3" width="20" height="15" rx="2"/><path d="M-6,-3 V-7 a6,6 0 0 1 12,0 V-3" fill="none" stroke-width="3.5"/>',
+    'drop': '<path d="M0,-15 C7,-5 11,0 11,5 a11,11 0 0 1 -22,0 C-11,0 -7,-5 0,-15 Z"/>',
+    'cam':  '<rect x="-14" y="-9" width="20" height="18" rx="2.5"/><path d="M8,-3 L15,-8 V8 L8,3 Z"/>',
+    'id':   '<rect x="-13" y="-10" width="26" height="20" rx="2.5" fill="none" stroke-width="3.2"/><circle cx="-4.5" cy="-2" r="3.6"/><path d="M3,-3 H8 M3,3 H8 M-10,7 C-8,2 -1,2 1,7" fill="none" stroke-width="2.4"/>',
+    'food': '<path d="M-7,-13 V13 M-11,-13 V-5 a4,4 0 0 0 8,0 V-13 M7,13 V-13 C13,-9 13,-1 7,1" fill="none" stroke-width="3.2" stroke-linecap="round"/>',
+    'cross':'<path d="M-4.5,-13 H4.5 V-4.5 H13 V4.5 H4.5 V13 H-4.5 V4.5 H-13 V-4.5 H-4.5 Z"/>',
+    'box':  '<rect x="-12" y="-11" width="24" height="22" fill="none" stroke-width="3.4"/><path d="M-12,-3 H12 M-4,-11 V-3 M4,-11 V-3" stroke-width="3"/>',
 }
-def poi(x, y, ic, label, sub='', lx=None, ly=None, an='start', red=False, big=False):
+R_M = 30
+def mk(x, y, ic, red=False, r=R_M):
     c = RED if red else INK
-    lx = x + 30 if lx is None else lx; ly = y + 6 if ly is None else ly
-    add(f'<g transform="translate({x} {y})"><circle r="{22 if big else 19}" fill="{c}"/><g fill="{BG}" stroke="{BG}" stroke-width="0">{ICON[ic]}</g></g>')
-    T(lx, ly, label, 'lbl', an)
-    if sub: T(lx, ly + 20, sub, 'sub', an)
+    add(f'<g transform="translate({x} {y})"><circle r="{r+5}" fill="{BG}"/><circle r="{r}" fill="{c}"/><g fill="{BG}" stroke="{BG}" stroke-width="0">{ICON[ic]}</g></g>')
+def lab(x, y, label, sub='', an='start', cls='lbl', subdy=30):
+    T(x, y, label, cls, an)
+    if sub: T(x, y + subdy, sub, 'sub', an)
 
-poi(1560, 990, 'in', 'ENTRADA', 'PRINCIPAL', lx=1585, ly=1010, big=True)
-poi(1440, 370, 'out', 'SALIDA', 'PRINCIPAL', lx=1470, ly=362, big=True)
-poi(1752, 882, 'id', 'ACREDITACIONES', '', lx=1752, ly=940, an='middle')
-poi(1012, 160, 'food', 'FOODTRUCKS', '', lx=1012, ly=210, an='middle')
-poi(1168, 140, 'eur', 'CASHLESS', 'RECARGA', lx=1196, ly=146)
-poi(1440, 560, 'eur', 'CASHLESS', 'RECARGA', lx=1414, ly=596, an='end')
-poi(1272, 270, 'wc', 'WC', '', lx=1245, ly=276, an='end')
-poi(1640, 790, 'wc', 'WC', '', lx=1612, ly=796, an='end')
-poi(1238, 1000, 'lock', 'LOCKERS', '', lx=1208, ly=1040, an='end')
-poi(1170, 900, 'drop', 'AGUA', 'GRATIS', lx=1142, ly=905, an='end')
-poi(1035, 600, 'box', 'CONTAINERS', 'PRODUCCIÓN', lx=1035, ly=650, an='middle')
-poi(455, 1185, 'cam', 'BOX MEDIA', 'CASETAS', lx=420, ly=1302, an='middle')
-poi(136, 910, 'star', 'ORGANIZACIÓN', 'CAMERINOS', lx=160, ly=1060, an='middle')
-poi(1600, 520, 'cross', 'AMBULANCIAS', 'EMERGENCIAS', lx=1630, ly=500, red=True)
+# Entrada / sortida (amb fletxa de flux)
+mk(1600, 990, 'in', r=36)
+lab(1648, 1010, 'ENTRADA', 'PRINCIPAL · A1–A2')
+mk(1498, 382, 'out', r=36)
+lab(1546, 395, 'SALIDA', 'PRINCIPAL · A3')
+mk(1752, 882, 'id')
+lab(1792, 894, 'ACREDITACIONES', '', 'start', 'lbl3')
+mk(950, 172, 'food'); lab(950, 258, 'FOODTRUCKS', '', 'middle')
+mk(1188, 156, 'eur'); T(1144, 163, 'CASHLESS', 'sub', 'end')
+mk(1436, 560, 'eur'); T(1436, 616, 'CASHLESS', 'sub', 'middle')
+mk(1292, 226, 'wc'); mk(1658, 772, 'wc')
+mk(1160, 888, 'drop'); lab(1116, 932, 'AGUA', 'GRATIS', 'end')
+mk(1232, 1008, 'lock'); lab(1188, 1046, 'LOCKERS', '', 'end', 'lbl2')
+mk(1028, 520, 'box'); lab(1062, 392, 'CONTAINERS', 'PRODUCCIÓN', 'middle', 'lbl2', 26)
+mk(445, 1170, 'cam'); lab(372, 1312, 'BOX MEDIA', 'CASETAS', 'start')
+mk(1577, 540, 'cross', red=True); lab(1622, 532, 'EMERGENCIAS', 'AMBULANCIAS', 'start', 'lbl2 red', 26)
+T(1444, 462, 'ACCESO', 'xcode', 'end'); T(1444, 482, 'VEHÍCULOS', 'xcode', 'end')
 
-# ---------- Títol, nord, escala i llegenda
-T(90, 92, 'EL PLANO', 'title')
-T(92, 130, 'BLACK HANGAR × DURO', 'mono')
-T(92, 154, 'CAN GUITET · MONTMELÓ', 'mono dimt')
-# nord
-add(f'<g transform="translate(580 240)"><circle r="30" fill="none" stroke="{LINE}" stroke-width="2"/><path d="M0,-24 L9,8 L0,2 L-9,8 Z" fill="{INK}"/></g>')
-T(580, 298, 'N', 'mono b', 'middle')
-# escala: ~7,8 px per metre (de l'ajust amb els punts GPS d'en Pau)
-PXM = 7.8
-add(f'<g transform="translate(92 230)"><path d="M0,0 V10 H{50*PXM:.0f} V0" fill="none" stroke="{INK}" stroke-width="2.5"/></g>')
-T(92, 270, '0', 'gen2'); T(92 + 50*PXM, 270, '50 m', 'gen2', 'end')
-# llegenda (cantonada SE)
-lx, ly = 1700, 1150
-add(f'<rect x="{lx-20}" y="{ly-46}" width="268" height="240" rx="10" fill="{PANEL}" stroke="{RULE}" stroke-width="2"/>')
-T(lx, ly - 14, 'LEYENDA', 'mono b')
-add(f'<line x1="{lx}" y1="{ly+18}" x2="{lx+34}" y2="{ly+18}" stroke="{RED}" stroke-width="9" stroke-linecap="round"/>'); T(lx + 50, ly + 24, 'Salida de emergencia', 'leg')
-add(f'<line x1="{lx}" y1="{ly+62}" x2="{lx+34}" y2="{ly+62}" stroke="{INK}" stroke-width="2.5" stroke-dasharray="10 6" opacity=".6"/>'); T(lx + 50, ly + 68, 'Valla del recinto', 'leg')
-add(f'<rect x="{lx+8}" y="{ly+97}" width="18" height="18" fill="{AMBER}"/>'); T(lx + 50, ly + 112, 'Generador', 'leg')
-add(f'<rect x="{lx}" y="{ly+138}" width="34" height="22" fill="#16171b" stroke="{INK}" stroke-width="2.5"/>'); T(lx + 50, ly + 156, 'Carpa / caseta', 'leg')
+# =====================================================================  CARTELA, LLEGENDA, NORD, ESCALA
+def cross(x, y, s=14, c=INK, w=2): add(f'<path d="M{x-s},{y} H{x+s} M{x},{y-s} V{y+s}" stroke="{c}" stroke-width="{w}"/>')
+# marc tipus carta
+add(f'<rect x="{X0+18}" y="{Y0+18}" width="{W-36}" height="{H-36}" fill="none" stroke="{RULE}" stroke-width="2"/>')
+for cx in (X0+18, X1-18):
+    for cy in (Y0+18, Y1-18): cross(cx, cy, 16, INK, 2.5)
+for gx in range(400, X1-20, 100):
+    add(f'<path d="M{gx},{Y0+18} v10 M{gx},{Y1-18} v-10" stroke="{RULE}" stroke-width="2"/>')
+for gy in range(100, Y1-20, 100):
+    add(f'<path d="M{X0+18},{gy} h10 M{X1-18},{gy} h-10" stroke="{RULE}" stroke-width="2"/>')
 
-# ---------- Fonts: només les lletres que es fan servir
-def font(file, chars, name, axes=None):
-    f = TTFont(IMG / file)
+# Títol (NE, sobre l'entorn apagat)
+tx, ty = 1680, 58
+add(f'<rect x="{tx-20}" y="{ty}" width="{X1-tx-18}" height="280" fill="{BG}"/>')
+add(f'<path d="M{tx-20},{ty} V{ty+280}" stroke="{RULE}" stroke-width="2"/>')
+T(tx, ty + 34, 'PLANO DEL RECINTO', 'kick')
+T(tx - 3, ty + 104, 'EL PLANO', 'title')
+add(f'<path d="M{tx},{ty+136} H{X1-56}" stroke="{INK}" stroke-width="3"/>')
+T(tx, ty + 176, 'BLACK HANGAR × DURO', 'mono')
+T(tx, ty + 206, 'CAN GUITET · MONTMELÓ', 'mono dimt')
+T(tx, ty + 236, '5–6 DIC 2026 · 11–23 H', 'mono dimt')
+cross(tx - 20, ty, 12); cross(tx - 20, ty + 280, 12)
+
+# Llegenda (SE)
+lx, ly, lw, lh = 1786, 1200, X1 - 1786 - 40, 300
+add(f'<rect x="{lx}" y="{ly}" width="{lw}" height="{lh}" fill="{BG}" stroke="{RULE}" stroke-width="2"/>')
+for cx in (lx, lx + lw):
+    for cy in (ly, ly + lh): cross(cx, cy, 10)
+T(lx + 24, ly + 40, 'LEYENDA', 'kick')
+rows = [('line', RED, 'Salida emergencia'), ('gate', INK, 'Puerta principal'), ('walk', MUTED, 'Recorrido'),
+        ('gen', '', 'Generador'), ('truss', '', 'Estructura'), ('fence', INK, 'Valla del recinto')]
+for i, (k, c, s) in enumerate(rows):
+    y = ly + 84 + i * 37; x = lx + 24
+    if k == 'line': add(f'<line x1="{x}" y1="{y}" x2="{x+40}" y2="{y}" stroke="{RED}" stroke-width="10" stroke-linecap="round"/>')
+    if k == 'gate': add(f'<line x1="{x}" y1="{y}" x2="{x+40}" y2="{y}" stroke="{INK}" stroke-width="12" stroke-linecap="round"/>')
+    if k == 'walk': add(f'<line x1="{x}" y1="{y}" x2="{x+40}" y2="{y}" stroke="{MUTED}" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/>')
+    if k == 'gen': gen(x + 20, y)
+    if k == 'truss':
+        add(f'<g transform="translate({x+20} {y})"><rect x="-20" y="-9" width="40" height="18" fill="none" stroke="#5c5f66" stroke-width="2"/><path d="M-20,-9 L0,9 L20,-9 M-20,9 L0,-9 L20,9" stroke="#5c5f66" stroke-width="1.4" fill="none"/></g>')
+    if k == 'fence': add(f'<line x1="{x}" y1="{y}" x2="{x+40}" y2="{y}" stroke="{INK}" stroke-width="3"/>')
+    T(x + 58, y + 8, s, 'leg')
+
+# Nord + escala (SO, fora del recinte)
+nx, ny = 400, 1440
+add(f'<g transform="translate({nx} {ny})"><circle r="34" fill="none" stroke="{RULE}" stroke-width="2"/>'
+    f'<path d="M0,-28 L11,10 L0,3 Z" fill="{INK}"/><path d="M0,-28 L-11,10 L0,3 Z" fill="{MUTED}"/></g>')
+T(nx, ny - 46, 'N', 'kick', 'middle')
+PXM = 7.8; sx, sy = 470, 1462
+add(f'<path d="M{sx},{sy-10} V{sy} H{f(sx+50*PXM)} V{sy-10} M{f(sx+25*PXM)},{sy} V{sy-6}" fill="none" stroke="{INK}" stroke-width="2.5"/>')
+add(f'<rect x="{sx}" y="{sy-4}" width="{f(25*PXM)}" height="4" fill="{INK}"/>')
+T(sx, sy + 28, '0', 'tech'); T(sx + 25*PXM, sy + 28, '25', 'tech', 'middle'); T(sx + 50*PXM, sy + 28, '50 M', 'tech', 'middle')
+
+# =====================================================================  FONTS
+def font(file, chars, name):
+    ft = TTFont(IMG / file)
     o = subset.Options(); o.flavor = 'woff2'; o.layout_features = ['kern']; o.drop_tables += ['DSIG']
-    s = subset.Subsetter(o); s.populate(text=''.join(chars) + ' ')
-    s.subset(f)
-    b = io.BytesIO(); f.flavor = 'woff2'; f.save(b)
+    s = subset.Subsetter(o); s.populate(text=''.join(chars) + ' '); s.subset(ft)
+    b = io.BytesIO(); ft.flavor = 'woff2'; ft.save(b)
     return f"@font-face{{font-family:'{name}';src:url(data:font/woff2;base64,{base64.b64encode(b.getvalue()).decode()}) format('woff2');font-weight:100 900;font-stretch:50% 150%}}"
 by = {}
 for cls, s in texts:
     for c in cls.split(): by.setdefault(c, set()).update(s)
-mono = set().union(*(by.get(k, set()) for k in ('mono', 'gen', 'gen2', 'sub', 'dim', 'ico')))
-nimb = set().union(*(by.get(k, set()) for k in ('lbl', 'leg', 'stg', 'ico2')))
-anyb = set().union(*(by.get(k, set()) for k in ('title', 'hangar')))
+pick = lambda ks: set().union(*(by.get(k, set()) for k in ks))
+mono = pick(('mono', 'sub', 'tech', 'xcode', 'kick', 'zone', 'road', 'ico', 'foh'))
+nimb = pick(('lbl', 'lbl2', 'lbl3', 'leg', 'stg', 'icoe'))
+anyb = pick(('title', 'hangar'))
 css = (font('MartianMono.woff2', mono, 'M') + font('NimbusSanL-Bold.woff2', nimb, 'N') + font('Anybody.woff2', anyb, 'A') +
        f"""text{{fill:{INK}}}
-.title{{font:800 84px 'A';font-stretch:120%;letter-spacing:1px}}
-.hangar{{font:800 30px 'A';font-stretch:125%;letter-spacing:5px;fill:{INK};opacity:.9}}
-.stg{{font:700 26px 'N';fill:{BG};letter-spacing:2px}}
-.lbl{{font:700 23px 'N';letter-spacing:.6px}}
-.leg{{font:700 19px 'N'}}
-.sub,.gen2{{font:400 13px 'M';fill:{MUTED};letter-spacing:1px}}
-.gen{{font:700 14px 'M';fill:{AMBER}}}
-.mono{{font:500 17px 'M';letter-spacing:2px}}
-.mono.b{{font-weight:800}}
-.dimt{{fill:{MUTED}}}
-.dim{{font:500 22px 'M';fill:#4a4d54;letter-spacing:8px}}
-.ico{{font:800 13px 'M';fill:{BG}}}
-.ico2{{font:700 20px 'N';fill:{BG}}}""")
+.title{{font:900 66px 'A';font-stretch:118%;letter-spacing:0}}
+.hangar{{font:900 46px 'A';font-stretch:112%;letter-spacing:3px}}
+.stg{{font:700 35px 'N';fill:{BG};letter-spacing:1.5px}}
+.lbl{{font:700 46px 'N';letter-spacing:.5px}}
+.lbl2{{font:700 38px 'N';letter-spacing:.5px}}
+.lbl3{{font:700 32px 'N';letter-spacing:.3px}}
+.red{{fill:{RED}}}
+.leg{{font:700 24px 'N'}}
+.sub{{font:500 17px 'M';fill:{MUTED};letter-spacing:2px}}
+.tech{{font:400 15px 'M';fill:{MUTED};letter-spacing:1px}}
+.xcode{{font:700 14px 'M';fill:{RED};letter-spacing:1px}}
+.kick{{font:700 17px 'M';letter-spacing:4px;fill:{INK}}}
+.mono{{font:600 21px 'M';letter-spacing:3px}}
+.dimt{{fill:{MUTED};font-weight:400}}
+.zone{{font:500 26px 'M';fill:#3a3d44;letter-spacing:14px}}
+.road{{font:500 15px 'M';fill:#4a4d54;letter-spacing:5px}}
+.foh{{font:800 15px 'M';letter-spacing:1px}}
+.ico{{font:800 17px 'M';fill:{BG}}}
+.icoe{{font:700 30px 'N';fill:{BG}}}""")
 
-svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{VB[0]} {VB[1]} {VB[2]} {VB[3]}" width="{VB[2]}" height="{VB[3]}">'
+svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{X0} {Y0} {W} {H}" width="{W}" height="{H}">'
        f'<defs><style>{css}</style>'
-       f'<pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.2" fill="#ffffff" opacity=".09"/></pattern>'
-       f'<pattern id="wood" width="34" height="30" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="6" fill="none" stroke="#2c3a30" stroke-width="2"/><circle cx="25" cy="22" r="5" fill="none" stroke="#2c3a30" stroke-width="2"/></pattern>'
+       f'<pattern id="dots" width="25" height="25" patternUnits="userSpaceOnUse"><circle cx="12.5" cy="12.5" r="1.3" fill="#ffffff" opacity=".08"/></pattern>'
+       f'<pattern id="canopy" width="60" height="52" patternUnits="userSpaceOnUse">'
+       f'<circle cx="14" cy="14" r="11" fill="none" stroke="{CANOPY}" stroke-width="2.2"/><circle cx="44" cy="10" r="8" fill="none" stroke="{CANOPY}" stroke-width="2.2"/>'
+       f'<circle cx="32" cy="36" r="12" fill="none" stroke="{CANOPY}" stroke-width="2.2"/><circle cx="56" cy="40" r="7" fill="none" stroke="{CANOPY}" stroke-width="2.2"/>'
+       f'<circle cx="4" cy="44" r="6" fill="none" stroke="{CANOPY}" stroke-width="2.2"/></pattern>'
        f'</defs>' + ''.join(out) + '</svg>')
 OUT.write_text(svg, encoding='utf-8')
 print(OUT, len(svg) // 1024, 'KB')
+print(f'viewBox {X0} {Y0} {W} {H}')
+for n, (x, y) in {'escenario': (660, 822), 'entrada': (1560, 935), 'acreditaciones': (1752, 882), 'salida A3': (1430, 400), 'box media': (445, 1200)}.items():
+    print(f'  {n:15s} fx={(x-X0)/W:.4f} fy={(y-Y0)/H:.4f}')
