@@ -115,6 +115,13 @@ Decisió d'en Pau (18-11): fer-ho abans del Duro, per fases, cadascuna amb el se
 - **Vídeos** (01-12): GIF/mp4/mov → `mood.py` en fa `<nom>.mp4` (H.264 sense so, ~0,5–0,9 MB) + pòster; a `FEST.mood` porten `{ v: 1, url }`. Al visor van en bucle i sense so; el mp4 no es guarda offline (el service worker deixa passar els .mp4), sense xarxa es veu el pòster. `url` = botó «Ver el original ↗». Duro: 5 aftermovies de la p. 15 del doc de Media.
 - Compte: el repositori és públic, les referències també ho seran.
 
+## Fondo de pantalla (02-12-2026, fil «Crear fons de pantalla iPhone amb horaris») — NO PUBLICAT
+- App nova a Apps (fitxa ampla, `order: 4`, pestanya `fondo`, compartiment propi `fondo` a `PARTS`): fa AL MÒBIL (canvas, cap petició nova) una imatge per a la pantalla de bloqueig amb l'horari d'un dia (xips de dia; amb diversos escenaris, xips d'escenari i «Todos» només si el dia té ≤ 14 sets). Fa servir `ALL` (amb els canvis de l'organització) i els meus artistes en groc. Peu amb «ACT. dd/mm hh:mm» (quan s'ha fet) per saber si és vell.
+- Disseny consultat amb un dissenyador gràfic i un expert en fons d'iOS (02-12): mida = la de la pantalla (`screen × devicePixelRatio`; si no té sentit, 1179×2556); zones en fracció d'alçada sobre 1179×2556: 0–690 res (rellotge de vidre d'iOS 26), targeta del dia 690–870 (logo `FEST.deco.days[d]`), llista 910–2070 (per sota hi ha notificacions i llanterna/càmera), peu a 2300/2340 entre els dos botons. Artista gran (`--title` 800, si no hi cap `--cond`, mínim 46 px), hora en `--mono`; > 16 sets d'un escenari = dues columnes. Sempre fosc (colors de `FEST.theme`, no del mode clar).
+- Opcional per festival: `FEST.wall = ({ cards: [[c1, c2] per dia], top: imatge dins la targeta, floor: imatge a baix })` (bloc del festival, després de FEST i entre parèntesis, com `FEST.mood`). Sense, surt amb els colors del tema.
+- Desar: `navigator.share({ files })` NOMÉS amb el fitxer (amb títol/text iOS amaga «Guardar imagen»); el PNG es prepara abans del toc. Si no es pot: imatge a pantalla completa «Mantén pulsada → Guardar en Fotos» (+ «Descargar» fora d'iOS). `<a download>` no: va a Arxius, no a Fotos.
+- Toca build_web.py (PARTS): cal fusionar la branca sencera i `publica-web.sh`.
+
 ## Regles
 - **Abans de publicar (`publica-web.sh` o `push/instala.sh`) SEMPRE preguntar a en Pau** (28-10-2026).
 - **Secrets mai es llegeixen, mostren ni copien**: `~/.config/midnight-webapp/*` (github-token, admin-password, admin-salt, cloudflare-token, vapid.json, send-key, push.json). Els scripts els fan servir; jo no.

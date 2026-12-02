@@ -9307,20 +9307,23 @@ async function wpDraw(d) {
   // Llista: l'artista és el més gran; l'hora d'inici a l'esquerra, en mono
   const L = wpSets(d), n = L.length, y0 = 910 * fy, y1 = 2070 * fy, av = y1 - y0;
   const multi = STAGES.length > 1 && !wpStage;
-  const pitch = n ? Math.max(Math.min(av / n, 190), Math.min(92, av / n)) : 0, two = pitch >= 130;
-  const aS = two ? Math.min(80, pitch * .42) : Math.max(Math.min(64, pitch * .56), Math.min(46, pitch * .6)), tS = two ? Math.round(aS * .58) : Math.min(38, pitch * .4);
-  const ax = 332, aw = 1089 - ax, tx = 114;  // a l'esquerra, la barra de color (6 px a x 90)
+  // Molts sets (més de ~16 en un escenari): dues columnes, més petites (és l'únic cas per sota de la mida mínima del dissenyador)
+  const ncol = n > 16 ? 2 : 1, rows = Math.ceil(n / ncol), colW = ncol === 2 ? 489 : 999;
+  const pitch = rows ? Math.max(Math.min(av / rows, 190), Math.min(92, av / rows)) : 0, two = ncol === 1 && pitch >= 130;
+  const aS = ncol === 2 ? Math.max(26, Math.min(44, pitch * .5)) : two ? Math.min(80, pitch * .42) : Math.max(Math.min(64, pitch * .56), Math.min(46, pitch * .6));
+  const tS = ncol === 2 ? Math.min(28, pitch * .4) : two ? Math.round(aS * .58) : Math.min(38, pitch * .4);
   const fams = [{ w: 800, f: fTitle }, { w: 700, f: fCond }];
   const stCol = s => /^#/.test(s.color || '') ? s.color : muted;
   c.textAlign = 'left';
   L.forEach((x, i) => {
-    const ry = y0 + i * pitch, fav = favs.has(x.id), col = fav ? WPF.fav : ink;
-    if (i) { c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(90, ry, 999, 2); }
+    const cn = Math.floor(i / rows), ri = i % rows, x0 = 90 + cn * (colW + 21), ry = y0 + ri * pitch, fav = favs.has(x.id), col = fav ? WPF.fav : ink;
+    const tx = x0 + 24, ax = ncol === 2 ? tx + Math.round(tS * 3.9) : 332, aw = x0 + colW - ax;  // a l'esquerra, la barra de color (6 px)
+    if (ri) { c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(x0, ry, colW, 2); }
     // Barra de l'esquerra: groc si és dels meus; si no, l'escenari (diversos escenaris) o la importància
     const bar = fav ? WPF.fav : multi ? stCol(x.s) : IMPC && x.t ? wpVar('--t' + x.t, '') : '';
-    if (bar) { c.fillStyle = bar; c.fillRect(90, ry + pitch * .16, 6, pitch * .68); }
+    if (bar) { c.fillStyle = bar; c.fillRect(x0, ry + pitch * .16, 6, pitch * .68); }
     const nm = String(x.n).toUpperCase(), sub = (x.sub || '').toUpperCase();
-    const r = wpFit(c, nm, aw, Math.round(aS), Math.min(46, Math.round(aS)), fams, two ? 2 : 1);
+    const r = wpFit(c, nm, aw, Math.round(aS), Math.min(ncol === 2 ? 26 : 46, Math.round(aS)), fams, two ? 2 : 1);
     const lh = r.s * 1.02, extra = two && sub ? 40 : 0, blockH = r.l.length * lh + extra;
     let by = ry + (pitch - blockH) / 2 + r.s * .8;
     c.fillStyle = col; c.font = `${r.f.w} ${r.s}px ${r.f.f}`;
@@ -9340,7 +9343,7 @@ async function wpDraw(d) {
   if (!n) { c.font = `500 30px ${fMono}`; c.fillStyle = muted; c.fillText('—', 90, y0 + 60); }
   // Creus a les quatre puntes de la llista, com al cartell
   c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 4;
-  const ye = y0 + Math.max(1, n) * pitch;
+  const ye = y0 + Math.max(1, rows) * pitch;
   for (const [px, py] of [[90, y0 - 16], [1089, y0 - 16], [90, ye + 16], [1089, ye + 16]]) { c.beginPath(); c.moveTo(px - 16, py); c.lineTo(px + 16, py); c.moveTo(px, py - 16); c.lineTo(px, py + 16); c.stroke(); }
   // Peu, entre la llanterna i la càmera: festival i quan s'ha fet
   c.textAlign = 'center'; c.font = `500 24px ${fMono}`; c.fillStyle = 'rgba(255,255,255,.55)';
@@ -9355,7 +9358,10 @@ async function wpPaint() {
   const days = DAYS.map(x => x.d);
   if (wpDay < 0 || wpDay >= NDAYS) wpDay = autoDay(now());
   document.getElementById('wpDays').innerHTML = NDAYS > 1 ? days.map(d => `<button type="button" role="tab" data-d="${d}" aria-selected="${d === wpDay}">${esc(wpDayName(d))}</button>`).join('') : '';
-  document.getElementById('wpStages').innerHTML = STAGES.length > 1 ? [['', 'Todos'], ...STAGES.map(s => [s.id, s.name])].map(([id, nm]) => `<button type="button" role="tab" data-st="${esc(id)}" aria-selected="${id === wpStage}">${esc(nm)}</button>`).join('') : '';
+  // Diversos escenaris: «Todos» només si hi caben (14 sets o menys); si no, un fons per escenari
+  const many = STAGES.length > 1 && ALL.filter(x => dayAt(x.a) === wpDay).length > 14;
+  if (many && !wpStage) wpStage = STAGES[0].id;
+  document.getElementById('wpStages').innerHTML = STAGES.length > 1 ? [...(many ? [] : [['', 'Todos']]), ...STAGES.map(s => [s.id, s.name])].map(([id, nm]) => `<button type="button" role="tab" data-st="${esc(id)}" aria-selected="${id === wpStage}">${esc(nm)}</button>`).join('') : '';
   document.getElementById('wpMockD').textContent = new Intl.DateTimeFormat(LOC, { timeZone: 'Europe/Madrid', weekday: 'short', day: 'numeric', month: 'short' }).format(DAYS[wpDay].t0);
   document.getElementById('wpFav').hidden = !wpSets(wpDay).some(x => favs.has(x.id));
   const sig = JSON.stringify([wpDay, wpStage, wpSize(), wpSets(wpDay).map(x => [x.a, x.b, x.n, x.sub, x.t, favs.has(x.id)]), Math.floor(Date.now() / 60000)]);
