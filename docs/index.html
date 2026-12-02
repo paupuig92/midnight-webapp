@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tilecache.rainviewer.com https://tile.openstreetmap.org https://push.midnightgroup.app; media-src 'self' data: blob:; connect-src 'self' https://api.open-meteo.com https://analisi.transparenciacatalunya.cat https://api.rainviewer.com https://push.midnightgroup.app; frame-src https://embed.windy.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tilecache.rainviewer.com https://tile.openstreetmap.org ; media-src 'self' data: blob:; connect-src 'self' https://api.open-meteo.com https://analisi.transparenciacatalunya.cat https://api.rainviewer.com ; frame-src https://embed.windy.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#050608">
@@ -1054,6 +1054,12 @@ body[data-tab="multi"] #multi { display: block !important; }
 #multi .mcpin { position: absolute; transform: translate(-50%, -50%); width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid var(--bg); background: var(--sc); color: #0b0b0b; font: 800 12px/1 var(--body); display: grid; place-items: center; cursor: pointer; }
 #multi .mcpin[data-st=""] { opacity: .5; }
 #multi .mcpin.nopos { display: none; }
+/* (02-12) Amb 3D, la imatge és una foto fixa del 3D (mateix enquadrament): mateixa mida que el llenç, sense fos, i sense números fins que hi ha el 3D */
+#multi li.mcplan[data-scene] .mc3dbox { aspect-ratio: 1.35; }
+#multi li.mcplan[data-scene] img { height: 100%; object-fit: cover; border-radius: 0; -webkit-mask-image: none; mask-image: none; }
+#multi li.mcplan[data-scene]:not(.on3d) .mcpin { display: none; }
+#multi .on3d .mc3dbox canvas.mcfade { animation: mcfade .4s ease-out; }
+@keyframes mcfade { from { opacity: 0; } }
 #multi .on3d .mcpin.nopos { display: grid; }
 #multi .on3d .mcpin { width: 24px; height: 24px; transform: translate(-50%, calc(-100% - 7px)); transition: box-shadow .2s; opacity: 1; box-shadow: 0 1px 4px rgba(0,0,0,.45); overflow: visible; }
 #multi .on3d .mcpin::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 9px; margin-left: -1px; background: var(--sc); }
@@ -2774,14 +2780,15 @@ html[data-theme="light"] .wrap::after { background: linear-gradient(to bottom, t
 // Colors: morado, rojo, amarillo, naranja, verde, azul, negro. Amb diversos dies, l'estat (grabando, SSD…) va per dia.
 // Compte: build_web.py busca el final de FEST amb la clau i el punt i coma, no els escriguis junts aquí.
 // plan (opcional) = imatge de l'escenari (img/duro-black-hangar-2026/…, p. ex. la il·lustració isomètrica) i a cada càmera at: [x %, y %] = on va a la imatge.
-// carpa-3d.webp: il·lustració feta amb Nano Banana 2.1 (Higgsfield) a partir de la vista isomètrica del stage plot (04-11).
+// plan per dia (02-12): foto fixa del 3D definitiu (vista inicial, sense càmeres), feta amb prova/foto3d.js. Abans era carpa-3d.webp (il·lustració de Nano Banana del disseny vell).
+//   Si canvia el .mvr (mvr3d.py), torna a fer les fotos: node prova/foto3d.js
 // days (opcional) = només aquests dies (1 = dissabte, 2 = diumenge). Sense days, tots els dies.
 // Dissabte (Universo Makina, 05-11, en Pau): triple cabina al mig de la pista (la plataforma de x = 0) → cenital, 2 generals i 1 general tancada.
 //   Posicions i càmeres PROVISIONALS: l'equip les mou i les completa des de l'app («Editar cámaras»).
 // Diumenge: les 4 del primer Duro (PROVISIONALS, en Pau encara no sap les d'aquest).
 // (30-11) at3d mogudes al disseny definitiu (carpa de 85 m): dissabte, la cabina del mig és a x ≈ 2.5; diumenge, la cabina a x ≈ -22 (2.5 m d'alt) i el FOH a x ≈ 37.
 FEST.multicam = [
-  { stage: 'Black Hangar', plan: 'img/duro-black-hangar-2026/carpa-3d.webp',
+  { stage: 'Black Hangar', plan: { 1: 'img/duro-black-hangar-2026/3d-universo-makina.webp', 2: 'img/duro-black-hangar-2026/3d-240kmh.webp' },
     cams: [
       { uid: 'makina-cenital', days: [1], c: 'azul', pos: 'Cenital cabina', cam: 'Black Micro G2', opt: '6mm', acc: ['Brazo grande'], at3d: [2.5, 0, 8], aim: [0, -90] },
       { uid: 'makina-general-1', days: [1], c: 'naranja', pos: 'General 1', cam: '', opt: '', at3d: [-1, -2.5, 3], aim: [35, -18] },
@@ -3605,7 +3612,7 @@ try {
 const yoPush = () => !!PROF && YO && YO !== '-' ? YO : '';
 function savePrefs() { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch (e) {} }
 // Amb el servidor de notificacions actiu, els avisos els envia ell (així no surten repetits)
-const PUSH = {"url": "https://push.midnightgroup.app", "public": "BCFdLY7tYu_Ok-tS6wa2SMcfLgMAqNiA_rodGIhm8AOJSiIU7AJ5Q02TWbs-Sc6ZTD5ITQ3nHhNFUvbyMxKuGTU"};
+const PUSH = null;
 let pushActive = false;
 async function sysNotify(title, body, tag) {
   if (sim !== null || !canNotify() || pushActive) return;
@@ -4130,7 +4137,7 @@ prefInc.addEventListener('change', () => { prefs.inc = prefInc.checked; savePref
 document.addEventListener('change', e => { if (e.target.name === 'prof') setTimeout(() => { prefInc.checked = incOn(); syncPush(); }, 0); });
 
 // Actualitzar l'app a mà (des de la pantalla d'inici, l'iPhone la refresca poc)
-const BUILD = '02/12 12:37';
+const BUILD = '02/12 12:34';
 document.getElementById('appVer').textContent = BUILD ? `Versión del ${BUILD}.` : '';
 // Errores de la app (XARXA DE SEGURETAT, 06-11-2026): els últims 30 d'aquest mòbil, amb data, hora i on
 function errPaint() {
@@ -5455,7 +5462,7 @@ async function pullChanges() {
 // Des del 03-11-2026 el token de GitHub NO va dins la web: viu al servidor d'avisos. La contrasenya s'envia a POST /admin/login
 // (màxim 10 intents cada 15 min) i el servidor torna una sessió de 12 h; amb la sessió, el servidor llegeix i publica
 // NOMÉS changes.json i tasks.json. ADMIN = true si l'editor està disponible (el posa build_web.py; a l'artifact és null).
-const ADMIN = true;
+const ADMIN = null;
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function adm(path, body) {
   if (!PUSH || !PUSH.url) throw new Error('sin servidor');
@@ -7514,6 +7521,8 @@ function mc3dSc(sc, mdl) {
   const t = mdl.tent || sc.tent, scr = mdl.screen || [-t.len / 2 + 4, 0, 6], front = mdl.front != null ? mdl.front : scr[0] + 6, foh = mdl.foh || [t.len / 2 - 4, 0];
   return { ...sc, tent: { ...sc.tent, ...t }, stage: { ...sc.stage, h: 0 }, screen: { ...sc.screen, x: scr[0], z0: 0, h: scr[2] * 2 }, barrier: { ...sc.barrier, x: front + 1.5 }, foh: { ...sc.foh, x0: foh[0] - 2, x1: foh[0] + 2 } };
 }
+// (02-12) plan pot ser una imatge per dia ({ 1: …, 2: … }), com scene3d.model: amb 3D és la foto fixa del mateix disseny (es veu mentre carrega o si no hi ha WebGL)
+const mcPlan = s => !s.plan ? '' : typeof s.plan === 'string' ? s.plan : s.plan[mcDay + 1] || '';
 const mc3dModelUrl = sc => !sc.model ? '' : typeof sc.model === 'string' ? sc.model : sc.model[mcDay + 1] || '';
 const mc3dModels = {};
 function mc3dFetch(url) {
@@ -7677,7 +7686,10 @@ async function mc3dAttach() {
   const lb = wrap.querySelector('[data-mc3d="look"]'); if (lb) lb.textContent = look === 'plano' ? 'Vista noche' : 'Vista plano';
   mc3dCams(); mc3dEdPaint(); mc3dFoldPaint();
   if (mc3d.newPlace) { mc3d.newPlace = false; Object.assign(mc3d, mc3dHome()); }
-  if (!mc3dShown && !RM.matches) mc3dReveal(); else mc3dDraw();
+  const snap = box3.querySelector('img');  // si ja es veia la foto fixa del disseny, el 3D hi entra sense l'animació de traçar (no fa pampallugues)
+  const snapOn = !!(snap && snap.complete && snap.naturalWidth && !wrap.dataset.shown);
+  wrap.dataset.shown = 1; if (snapOn && !RM.matches) { mc3d.ren.domElement.classList.remove('mcfade'); void mc3d.ren.domElement.offsetWidth; mc3d.ren.domElement.classList.add('mcfade'); }
+  if (!mc3dShown && !RM.matches && !snapOn) mc3dReveal(); else mc3dDraw();
   mc3dShown = true;
 }
 // El primer cop que s'obre: la carpa es dibuixa d'un extrem a l'altre (un pla de tall que avança), com qui traça el plànol
@@ -7982,7 +7994,7 @@ function mcRender() {
     for (const r of s.rider || []) { let z = zones.find(x => x[0] === r.z); if (!z) zones.push(z = [r.z, []]); z[1].push(r); }
     return `<ul class="upnext mccams">
       <li class="grp"><b>${html(s.stage)}</b><span class="mcsum" data-mcsum="${html(s.stage)}"></span></li>
-      ${s.plan ? `<li class="mcplan"${s.scene3d ? ` data-scene="${html(s.stage)}"` : ''}><div class="mc3dbox"><img src="${html(s.plan)}" alt="${html(s.stage)}: dónde va cada cámara">${(s.cams || []).map((c, i) => c.at || s.scene3d ? `<button type="button" class="mcpin${c.at ? '' : ' nopos'}" data-mcid="${mcKey(c)}" style="${c.at ? `left:${+c.at[0]}%;top:${+c.at[1]}%;` : ''}--sc:${c.c ? mcCol(c.c) : 'var(--muted)'}" aria-label="${html(c.pos || c.cam)}">${i + 1}</button>` : '').join('')}</div>${s.scene3d ? `<p class="note mchint">Toca una cámara para ir a ella (otra vez: su ficha) · un dedo gira · dos dedos acercan y mueven · doble toque para volver.</p>
+      ${s.plan ? `<li class="mcplan"${s.scene3d ? ` data-scene="${html(s.stage)}"` : ''}><div class="mc3dbox">${mcPlan(s) ? `<img src="${html(mcPlan(s))}" alt="${html(s.stage)}: dónde va cada cámara">` : ''}${(s.cams || []).map((c, i) => c.at || s.scene3d ? `<button type="button" class="mcpin${c.at ? '' : ' nopos'}" data-mcid="${mcKey(c)}" style="${c.at ? `left:${+c.at[0]}%;top:${+c.at[1]}%;` : ''}--sc:${c.c ? mcCol(c.c) : 'var(--muted)'}" aria-label="${html(c.pos || c.cam)}">${i + 1}</button>` : '').join('')}</div>${s.scene3d ? `<p class="note mchint">Toca una cámara para ir a ella (otra vez: su ficha) · un dedo gira · dos dedos acercan y mueven · doble toque para volver.</p>
         <div class="mctools"><button type="button" class="btn" data-mc3d="fold">Ocultar 3D</button><button type="button" class="btn" data-mc3d="edit">Editar cámaras</button><button type="button" class="btn" data-mc3d="look">Vista plano</button><button type="button" class="btn" data-mc3d="home">Centrar</button></div>
         <div class="mced" hidden>
           <div class="edtabs mcsel" role="tablist" aria-label="Cámara">${(s.cams || []).map((c, i) => `<button type="button" role="tab" data-mcsel="${mcKey(c)}" style="--sc:${c.c ? mcCol(c.c) : 'var(--muted)'}"><i class="mcn">${i + 1}</i>${html(c.pos || c.cam)}</button>`).join('')}</div>

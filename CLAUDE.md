@@ -108,6 +108,12 @@ Decisió d'en Pau (18-11): fer-ho abans del Duro, per fases, cadascuna amb el se
 - **Momentos fora del hub** (en Pau, 01-12): la fitxa porta `hidden` a l'HTML. El codi, les marques del mòbil (localStorage) i les del servidor (`/mk`) es queden; sense marcar res no fa cap petició. Tornar-la: treure `hidden` de `data-app="mk"`.
 - Toca build_web.py i porta imatge nova: cal fusionar la branca sencera i `publica-web.sh` (sense instala.sh).
 
+## Foto fixa del 3D de Multicams (02-12-2026, fil «Arreglar render 3D antic a Multicam») — NO PUBLICAT
+- Abans, mentre el 3D carregava (three.js ~700 KB), sense WebGL o quan l'iPhone treu la targeta gràfica, sortia `carpa-3d.webp` (il·lustració de Nano Banana del disseny VELL). Esborrada.
+- Ara `plan` pot ser per dia (`{ 1: …, 2: … }`, com `scene3d.model`): Duro = `img/3d-universo-makina.webp` i `img/3d-240kmh.webp`, fotos del 3D definitiu amb la vista inicial i sense càmeres (mateix enquadrament i mida 1.35 que el llenç; el 3D hi entra amb un fos, sense l'animació de traçar). Amb `scene3d`, els números (`at`) no surten sobre la foto.
+- Les fa `node prova/foto3d.js` (després de `python3 -I build_web.py`; tornar a fer build després). **Si canvia el .mvr (mvr3d.py), refer les fotos.**
+- Mòbils amb caché vella: noms de fitxer nous + sw.js nou → s'actualitzen sols.
+
 ## Moodboard (01-12-2026, fil «Afegir moodboard a Apps»)
 - App nova al hub d'Apps (fitxa ampla al final, `order: 5`): cada secció és una pestanya (Duro: **Vídeo** i **Foto**, en Pau 01-12; buida = «Aún no hay referencias»), graella i visor a pantalla completa (lliscar = passar, avall = tancar). Els vídeos es veuen sols a la graella com un GIF (amplada sencera, en bucle i sense so; `IntersectionObserver`: només el que és a la pantalla es baixa i es reprodueix, es paren en sortir) i porten botó «YouTube ↗». Paleta de colors opcional (el Duro no en porta). Compartiment propi `mood` (marques `// ==== MOODBOARD ====`, a `PARTS`).
 - Dades a `FEST.mood` (bloc del festival, **després** de l'objecte FEST i entre parèntesis `FEST.mood = ({ … });` perquè build_web.py llegeix FEST fins a l'últim «};»): `note`, `colors: [[hex, nom]]`, `sections: [{ name, note, imgs: [[nom, peu]] }]`. Sense `mood`, la fitxa no surt. Les dades no es tradueixen a ca.html (com l'horari).

@@ -210,14 +210,15 @@ html[data-theme="light"] .wrap::after { background: linear-gradient(to bottom, t
 // Colors: morado, rojo, amarillo, naranja, verde, azul, negro. Amb diversos dies, l'estat (grabando, SSD…) va per dia.
 // Compte: build_web.py busca el final de FEST amb la clau i el punt i coma, no els escriguis junts aquí.
 // plan (opcional) = imatge de l'escenari (img/…, p. ex. la il·lustració isomètrica) i a cada càmera at: [x %, y %] = on va a la imatge.
-// carpa-3d.webp: il·lustració feta amb Nano Banana 2.1 (Higgsfield) a partir de la vista isomètrica del stage plot (04-11).
+// plan per dia (02-12): foto fixa del 3D definitiu (vista inicial, sense càmeres), feta amb prova/foto3d.js. Abans era carpa-3d.webp (il·lustració de Nano Banana del disseny vell).
+//   Si canvia el .mvr (mvr3d.py), torna a fer les fotos: node prova/foto3d.js
 // days (opcional) = només aquests dies (1 = dissabte, 2 = diumenge). Sense days, tots els dies.
 // Dissabte (Universo Makina, 05-11, en Pau): triple cabina al mig de la pista (la plataforma de x = 0) → cenital, 2 generals i 1 general tancada.
 //   Posicions i càmeres PROVISIONALS: l'equip les mou i les completa des de l'app («Editar cámaras»).
 // Diumenge: les 4 del primer Duro (PROVISIONALS, en Pau encara no sap les d'aquest).
 // (30-11) at3d mogudes al disseny definitiu (carpa de 85 m): dissabte, la cabina del mig és a x ≈ 2.5; diumenge, la cabina a x ≈ -22 (2.5 m d'alt) i el FOH a x ≈ 37.
 FEST.multicam = [
-  { stage: 'Black Hangar', plan: 'img/carpa-3d.webp',
+  { stage: 'Black Hangar', plan: { 1: 'img/3d-universo-makina.webp', 2: 'img/3d-240kmh.webp' },
     cams: [
       { uid: 'makina-cenital', days: [1], c: 'azul', pos: 'Cenital cabina', cam: 'Black Micro G2', opt: '6mm', acc: ['Brazo grande'], at3d: [2.5, 0, 8], aim: [0, -90] },
       { uid: 'makina-general-1', days: [1], c: 'naranja', pos: 'General 1', cam: '', opt: '', at3d: [-1, -2.5, 3], aim: [35, -18] },
