@@ -108,7 +108,7 @@ Decisió d'en Pau (18-11): fer-ho abans del Duro, per fases, cadascuna amb el se
 - **Momentos fora del hub** (en Pau, 01-12): la fitxa porta `hidden` a l'HTML. El codi, les marques del mòbil (localStorage) i les del servidor (`/mk`) es queden; sense marcar res no fa cap petició. Tornar-la: treure `hidden` de `data-app="mk"`.
 - Toca build_web.py i porta imatge nova: cal fusionar la branca sencera i `publica-web.sh` (sense instala.sh).
 
-## Foto fixa del 3D de Multicams (02-12-2026, fil «Arreglar render 3D antic a Multicam») — NO PUBLICAT
+## Foto fixa del 3D de Multicams (02-12-2026, fil «Arreglar render 3D antic a Multicam») — PUBLICAT 02-12 (main 78e2da9)
 - Abans, mentre el 3D carregava (three.js ~700 KB), sense WebGL o quan l'iPhone treu la targeta gràfica, sortia `carpa-3d.webp` (il·lustració de Nano Banana del disseny VELL). Esborrada.
 - Ara `plan` pot ser per dia (`{ 1: …, 2: … }`, com `scene3d.model`): Duro = `img/3d-universo-makina.webp` i `img/3d-240kmh.webp`, fotos del 3D definitiu amb la vista inicial i sense càmeres (mateix enquadrament i mida 1.35 que el llenç; el 3D hi entra amb un fos, sense l'animació de traçar). Amb `scene3d`, els números (`at`) no surten sobre la foto.
 - Les fa `node prova/foto3d.js` (després de `python3 -I build_web.py`; tornar a fer build després). **Si canvia el .mvr (mvr3d.py), refer les fotos.**
