@@ -16,7 +16,7 @@ const FEST = {
   // Mapa (02-12, en Pau): el mapa OFICIAL del dissenyador (PSD «black-hangar-2026-mapa», capes bg + mapa, retallat) + llegenda
   // a sota (files del PSD) + capa d'equip amb el seu estil (box media i acreditacions). Es fa amb capa-equip.html (carpeta del
   // projecte: festivals/<id>/disseny/) → img/mapa.webp (2400×2427). El plànol propi (plano.py → plano.svg) queda fora de l'app.
-  // Punts GPS d'en Pau (Google Maps) → [lat, lon, x, y]
+  // Punts GPS d'en Pau (Google Maps) → [lat, lon, x, y]. Com més punts (escampats, també a les vores), més encerta «Dónde estoy»
   maps: [
     { img: 'img/mapa.webp', title: 'Mapa del recinto',
       alt: 'Mapa del recinto Black Hangar: carpa, barras, foodtrucks, cashless, merchandising, lockers, WC, entrada y salida, ambulancia, box media y acreditaciones',
@@ -24,7 +24,8 @@ const FEST = {
             [41.56386507868563, 2.251451155145388, 0.8497, 0.6917],  // Entrada principal (portes)
             [41.563889078191266, 2.2517009787751037, 0.9517, 0.6467],  // Acreditacions (caseta)
             [41.56447789808254, 2.251225079967539, 0.7469, 0.2683],  // Sortida principal (A3)
-            [41.563690135612035, 2.2496714705029337, 0.0500, 0.6400]] },  // Box media
+            [41.563690135612035, 2.2496714705029337, 0.0500, 0.6400]],  // Box media
+      area: [-0.03, -0.03, 1.03, 0.81] },  // on pot anar el punt (fraccions x0, y0, x1, y1): el dibuix, sense la llegenda de sota
   ],
   // Diversos dies (opcional): un nom per dia, seguits a partir de «date». Cada dia de «start» a «end». A l'horari, «2/11:00» = 2n dia
   days: ['Sábado 5', 'Domingo 6'],
