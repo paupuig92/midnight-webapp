@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tilecache.rainviewer.com https://tile.openstreetmap.org ; media-src 'self' data: blob:; connect-src 'self' https://api.open-meteo.com https://analisi.transparenciacatalunya.cat https://api.rainviewer.com ; frame-src https://embed.windy.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://tilecache.rainviewer.com https://tile.openstreetmap.org https://push.midnightgroup.app; media-src 'self' data: blob:; connect-src 'self' https://api.open-meteo.com https://analisi.transparenciacatalunya.cat https://api.rainviewer.com https://push.midnightgroup.app; frame-src https://embed.windy.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#050608">
@@ -807,6 +807,16 @@ html:not([data-theme="light"]) .mapbox.inv img { filter: invert(1) hue-rotate(18
 .gpsbtn { display: inline-flex; align-items: center; gap: 8px; }
 .gpsbtn svg { width: 18px; height: 18px; }
 .gpsmsg { margin: 0; }
+/* (02-12) Calibrar el GPS (organització) */
+.calpin { position: absolute; width: 10px; height: 10px; transform: translate(-50%, -50%); border-radius: 50%; background: #e5383b; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.5); pointer-events: none; z-index: 4; }
+.mapit.caling .mapbox { outline: 2px dashed #e5383b; outline-offset: 2px; }
+.mapit.caling .mapbox img { cursor: crosshair; }
+.calbox { margin-top: 12px; padding: 12px; border: 1px solid var(--rule); border-radius: 12px; }
+.calbox .note { margin: 0 0 8px; }
+.calname { width: 100%; box-sizing: border-box; margin: 4px 0 0; }
+.callist { margin: 10px 0 6px; padding-left: 22px; }
+.callist li { margin: 4px 0; }
+.calchk { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
 .tvx { min-height: 40px; padding: 0 16px; font-size: max(13px, .7em); color: var(--muted); }
 @media (orientation: portrait) {
   .tv.alert { grid-template: "top" auto "alert" auto "now" auto "next" minmax(0, 1fr) / minmax(0, 1fr); }
@@ -2583,16 +2593,19 @@ const FEST = {
   // Sense «open»: 7 dies abans → l'endemà de l'últim dia
   open: ['2026-11-30', '2026-12-08'],
   geo: [41.5536, 2.2492],       // on és el recinte (Sol i Tiempo, si no hi ha mapa): Espai Can Guitet, Montmeló
-  // Mapa (01-12): plànol propi amb l'estètica del Black Hangar (img/duro-black-hangar-2026/plano.svg, el genera plano.py a partir del PDF tècnic
-  // «2026 11 24 Plànols DURO CFA_1.0», 1/600). SVG: nítid amb qualsevol zoom i ~71 KB (redissenyat amb un expert en mapes, 01-12). Punts GPS d'en Pau (Google Maps, 01-12) → [lat, lon, x, y]
+  // Mapa (02-12, en Pau): el mapa OFICIAL del dissenyador (PSD «black-hangar-2026-mapa», capes bg + mapa, retallat) + llegenda
+  // a sota (files del PSD) + capa d'equip amb el seu estil (box media i acreditacions). Es fa amb capa-equip.html (carpeta del
+  // projecte: festivals/<id>/disseny/) → img/mapa.webp (2400×2427). El plànol propi (plano.py → plano.svg) queda fora de l'app.
+  // Punts GPS d'en Pau (Google Maps) → [lat, lon, x, y]. Com més punts (escampats, també a les vores), més encerta «Dónde estoy»
   maps: [
-    { img: 'img/duro-black-hangar-2026/plano.svg', title: 'El plano',
-      alt: 'Plano del recinto: carpa Black Hangar, entrada y salida, acreditaciones, foodtrucks, box media, ambulancias y la masía Can Guitet',
-      geo: [[41.56411949615225, 2.2499934146431886, 0.1915, 0.5273],  // Escenari (centre)
-            [41.56386507868563, 2.251451155145388, 0.6702, 0.6006],  // Entrada principal
-            [41.563889078191266, 2.2517009787751037, 0.7723, 0.5662],  // Acreditacions
-            [41.56447789808254, 2.251225079967539, 0.6011, 0.2532],  // Sortida principal (A3)
-            [41.563690135612035, 2.2496714705029337, 0.1053, 0.6429]] },  // Caseta / box media
+    { img: 'img/duro-black-hangar-2026/mapa.webp', title: 'Mapa del recinto',
+      alt: 'Mapa del recinto Black Hangar: carpa, barras, foodtrucks, cashless, merchandising, lockers, WC, entrada y salida, ambulancia, box media y acreditaciones',
+      geo: [[41.56411949615225, 2.2499934146431886, 0.1475, 0.5853],  // Escenari (punta sud de la carpa)
+            [41.56386507868563, 2.251451155145388, 0.8497, 0.6917],  // Entrada principal (portes)
+            [41.563889078191266, 2.2517009787751037, 0.9517, 0.6467],  // Acreditacions (caseta)
+            [41.56447789808254, 2.251225079967539, 0.7469, 0.2683],  // Sortida principal (A3)
+            [41.563690135612035, 2.2496714705029337, 0.0500, 0.6400]],  // Box media
+      area: [-0.03, -0.03, 1.03, 0.81] },  // on pot anar el punt (fraccions x0, y0, x1, y1): el dibuix, sense la llegenda de sota
   ],
   // Diversos dies (opcional): un nom per dia, seguits a partir de «date». Cada dia de «start» a «end». A l'horari, «2/11:00» = 2n dia
   days: ['Sábado 5', 'Domingo 6'],
@@ -3612,7 +3625,7 @@ try {
 const yoPush = () => !!PROF && YO && YO !== '-' ? YO : '';
 function savePrefs() { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch (e) {} }
 // Amb el servidor de notificacions actiu, els avisos els envia ell (així no surten repetits)
-const PUSH = null;
+const PUSH = {"url": "https://push.midnightgroup.app", "public": "BCFdLY7tYu_Ok-tS6wa2SMcfLgMAqNiA_rodGIhm8AOJSiIU7AJ5Q02TWbs-Sc6ZTD5ITQ3nHhNFUvbyMxKuGTU"};
 let pushActive = false;
 async function sysNotify(title, body, tag) {
   if (sim !== null || !canNotify() || pushActive) return;
@@ -4137,7 +4150,7 @@ prefInc.addEventListener('change', () => { prefs.inc = prefInc.checked; savePref
 document.addEventListener('change', e => { if (e.target.name === 'prof') setTimeout(() => { prefInc.checked = incOn(); syncPush(); }, 0); });
 
 // Actualitzar l'app a mà (des de la pantalla d'inici, l'iPhone la refresca poc)
-const BUILD = '02/12 12:34';
+const BUILD = '02/12 18:30';
 document.getElementById('appVer').textContent = BUILD ? `Versión del ${BUILD}.` : '';
 // Errores de la app (XARXA DE SEGURETAT, 06-11-2026): els últims 30 d'aquest mòbil, amb data, hora i on
 function errPaint() {
@@ -4319,12 +4332,15 @@ document.getElementById('tabMapa').classList.toggle('w', !(Array.isArray(FEST.mu
 if (MAPS.length && !MAPS.some(m => m.geo)) { document.getElementById('ap-mapa-big').textContent = 'Plano'; document.getElementById('ap-mapa').textContent = 'El recinto, con zoom y sin conexión'; }
 if (MAPS.length) {
   document.getElementById('mapList').innerHTML = MAPS.map(m => `<div class="mapit"><h2>${html(m.title)}</h2>
-    <div class="mapbox${m.dark === 'invert' ? ' inv' : ''}"><div class="mapin"><img src="${m.img}" alt="${html(m.alt || m.title)}" decoding="async" loading="lazy">${m.geo ? '<i class="gpsacc" hidden></i><i class="gpscone" hidden></i><i class="gpsdot" hidden></i>' : ''}</div></div>
-    ${m.geo ? `<div class="gpsbar"><button type="button" class="btn gpsbtn">${ICO.loc}<span>Dónde estoy</span></button><span class="note gpsmsg" role="status"></span></div>` : ''}
+    <div class="mapbox${m.dark === 'invert' ? ' inv' : ''}"><div class="mapin"><img src="${m.img}" alt="${html(m.alt || m.title)}" decoding="async" loading="lazy">${m.geo ? '<i class="gpsacc" hidden></i><i class="gpscone" hidden></i><i class="gpsdot" hidden></i><i class="calpin" hidden></i>' : ''}</div></div>
+    ${m.geo ? `<div class="gpsbar"><button type="button" class="btn gpsbtn">${ICO.loc}<span>Dónde estoy</span></button><span class="note gpsmsg" role="status"></span><button type="button" class="linkbtn gpscal" hidden>Calibrar GPS</button></div><div class="calbox" hidden></div>` : ''}
     ${m.text || m.links ? `<div class="mapaddr">${m.text ? `<p>${html(m.text)}</p>` : ''}${(m.links || []).map((l, i) => i ? `<a class="linkbtn" href="${l}" target="_blank" rel="noopener">¿No sale bien? Prueba esta otra ubicación</a>` : `<a class="btn primary" href="${l}" target="_blank" rel="noopener">${ICO.loc}Abrir en Google Maps</a>`).join('')}</div>` : ''}</div>`).join('');
   document.getElementById('mapa').hidden = false;
   document.getElementById('mapList').addEventListener('click', e => {
     if (e.target.closest('.gpsbtn')) return gpsToggle(e.target.closest('.mapit'));
+    if (e.target.closest('.gpscal')) return calOpen(e.target.closest('.mapit'));
+    const cb = e.target.closest('button[data-cal]'); if (cb) return calAct(cb);
+    if (CAL.on === 'tap' && e.target.closest('.mapbox img') && e.target.closest('.mapit') === CAL.it) return calTap(CAL.it, e);
     const mi = e.target.closest('.mapbox img');
     if (!mi) return;
     const box = mi.closest('.mapbox');
@@ -4335,6 +4351,7 @@ if (MAPS.length) {
     // el punt tocat, al mig del requadre
     box.scrollLeft += e.clientX - r.left - box.clientWidth / 2; box.scrollTop += e.clientY - r.top - box.clientHeight / 2;
   });
+  document.getElementById('mapList').addEventListener('change', e => { if (e.target.matches('[data-cal="use"]')) { const d = calLoad(); d.use = e.target.checked; calSave(d); gpsStop(); calMsg(d.use ? 'Este móvil ya usa tus puntos. Toca «Dónde estoy» para probarlo.' : 'Este móvil vuelve a usar solo los puntos del festival.'); } });
   // (01-12) Pessic amb dos dits dins del mapa (1×–6×): el punt que hi ha entre els dits es queda entre els dits (també en moure'ls)
   const pz = { box: null };
   const two = e => { const [a, b] = e.touches; return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 }; };
@@ -4371,81 +4388,224 @@ function mapZoom(box, z, cx, cy) {
   box.scrollLeft = px * z - (cx - r.left); box.scrollTop = py * z - (cy - r.top);
   return z;
 }
-// «Dónde estoy»: el punt del GPS sobre el plànol. Amb 3 punts coneguts (lat/lon → x/y) es fa una transformació afí,
-// que també absorbeix que el plànol està girat i no del tot a escala. Només es demana la ubicació en tocar el botó
+// «Dónde estoy»: el punt del GPS sobre el plànol. Només es demana la ubicació en tocar el botó.
+// (02-12) Ajust: «thin-plate spline» amb els punts coneguts (lat/lon → x/y): passa exacta per cada punt, és la deformació
+// més suau que ho aconsegueix (no plega el plànol) i, lluny dels punts, tendeix a l'afí (plànol girat i no del tot a escala).
+// Abans: afí + correcció 1/d², que entre l'escenari i el box media plegava el plànol (caminant, el punt anava enrere).
+// Calen 3 punts com a mínim i que no estiguin en línia; amb 3 és l'afí exacta.
 let gpsWatch = null, gpsEl = null, gpsHead = null;
 // Brúixola: cap on mira el mòbil (iPhone: webkitCompassHeading; Android: deviceorientationabsolute)
 function gpsOrient(e) {
   let h = typeof e.webkitCompassHeading === 'number' ? e.webkitCompassHeading : e.absolute && e.alpha !== null ? 360 - e.alpha : null;
   if (h === null || !gpsEl) return;
   h += (screen.orientation && screen.orientation.angle) || 0;
-  const c = gpsEl.querySelector('.gpscone'), img = gpsEl.querySelector('.mapbox img');
-  c.style.transform = `translate(-50%, -100%) rotate(${h + gpsEl._fit.north(img.naturalWidth || 2573, img.naturalHeight || 1819)}deg)`;
+  const c = gpsEl.querySelector('.gpscone'), img = gpsEl.querySelector('.mapbox img'), kf = gpsEl._kf;
+  c.style.transform = `translate(-50%, -100%) rotate(${h + gpsEl._fit.north(kf && kf.e, kf && kf.n, img.naturalWidth || 2573, img.naturalHeight || 1819)}deg)`;
   c.hidden = gpsEl.querySelector('.gpsdot').hidden;
   gpsHead = h;
 }
 function gpsFit(geo) {
   const [lat0, lon0] = geo[0], kx = 111320 * Math.cos(lat0 * Math.PI / 180), ky = 110574;
-  const m = g => [(g[1] - lon0) * kx, (g[0] - lat0) * ky];  // metres est i nord des del primer punt
-  const P = geo.map(m);
-  // Transformació afí per mínims quadrats (amb 3 punts és exacta; amb més, la que s'hi ajusta millor)
-  const A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
-  for (const [e, n] of P) { const r = [e, n, 1]; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) A[i][j] += r[i] * r[j]; }
-  const det3 = M => M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0]) + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0]);
-  const D = det3(A);
-  const solve = v => { const b = [0, 0, 0]; P.forEach(([e, n], k) => { b[0] += e * v[k]; b[1] += n * v[k]; b[2] += v[k]; });
-    return [0, 1, 2].map(c => det3(A.map((row, i) => row.map((x, j) => j === c ? b[i] : x))) / D); };
-  const X = solve(geo.map(g => g[2])), Y = solve(geo.map(g => g[3]));
-  const aff = (e, n) => [X[0] * e + X[1] * n + X[2], Y[0] * e + Y[1] * n + Y[2]];
-  // Plànols dibuixats a mà (no a escala): el que l'afí no encerta a cada punt es corregeix a prop seu (pes 1/d²)
-  const res = P.map(([e, n], k) => { const [x, y] = aff(e, n); return [geo[k][2] - x, geo[k][3] - y]; });
-  return { at: (lat, lon) => { const [e, n] = m([lat, lon]); let [x, y] = aff(e, n), sw = 1 / 150 ** 2, dx = 0, dy = 0;  // a 150 m d'un punt, la correcció ja pesa la meitat
-      P.forEach(([pe, pn], k) => { const w = 1 / Math.max(1, (e - pe) ** 2 + (n - pn) ** 2); sw += w; dx += w * res[k][0]; dy += w * res[k][1]; });
-      return [x + dx / sw, y + dy / sw]; },
-    perM: Math.sqrt(Math.abs(X[0] * Y[1] - X[1] * Y[0])),  // fracció de la imatge per metre (aprox.)
-    north: (W, H) => Math.atan2(X[1] * W, -Y[1] * H) * 180 / Math.PI };  // cap on queda el nord al plànol (graus, 0 = amunt)
+  const m = (lat, lon) => [(lon - lon0) * kx, (lat - lat0) * ky];  // metres est i nord des del primer punt
+  const P = geo.map(g => m(g[0], g[1])), n = P.length, N = n + 3;
+  const U = (e, k) => { const r2 = (e[0] - P[k][0]) ** 2 + (e[1] - P[k][1]) ** 2; return r2 > 1e-9 ? r2 * Math.log(r2) / 2 : 0; };  // r² ln r
+  // Sistema [K P; Pᵀ 0]: pesos de cada punt + part afí (Gauss amb pivot; és petit)
+  const A = [...Array(N)].map((_, i) => [...Array(N)].map((_, j) => i < n && j < n ? U(P[i], j)
+    : i < n ? [1, P[i][0], P[i][1]][j - n] : j < n ? [1, P[j][0], P[j][1]][i - n] : 0));
+  const solve = b => {
+    const M = A.map((r, i) => [...r, b[i]]);
+    for (let c = 0; c < N; c++) {
+      let p = c; for (let r = c + 1; r < N; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      [M[c], M[p]] = [M[p], M[c]];
+      for (let r = 0; r < N; r++) if (r !== c) { const f = M[r][c] / M[c][c]; for (let k = c; k <= N; k++) M[r][k] -= f * M[c][k]; }
+    }
+    return M.map((r, i) => r[N] / r[i]);
+  };
+  const cx = solve([...geo.map(g => g[2]), 0, 0, 0]), cy = solve([...geo.map(g => g[3]), 0, 0, 0]);
+  const f = (e, nn) => { let x = cx[n] + cx[n + 1] * e + cx[n + 2] * nn, y = cy[n] + cy[n + 1] * e + cy[n + 2] * nn;
+    for (let k = 0; k < n; k++) { const u = U([e, nn], k); x += cx[k] * u; y += cy[k] * u; } return [x, y]; };
+  const c0 = P.reduce((s, p) => [s[0] + p[0] / n, s[1] + p[1] / n], [0, 0]);
+  // Escala local (fracció de la imatge per metre) a (e, n) en metres; sense punt, al mig: [[dx/de, dx/dn], [dy/de, dy/dn]]
+  const jac = (e, nn) => { if (e === undefined || e === null) [e, nn] = c0;
+    const a = f(e + .5, nn), b = f(e - .5, nn), c = f(e, nn + .5), d = f(e, nn - .5);
+    return [[a[0] - b[0], c[0] - d[0]], [a[1] - b[1], c[1] - d[1]]]; };
+  return { m, atM: f, at: (lat, lon) => f(...m(lat, lon)), jac,
+    dist: (e, nn) => Math.min(...P.map(p => Math.hypot(e - p[0], nn - p[1]))),  // metres al punt conegut més proper
+    north: (e, nn, W, H) => { const J = jac(e, nn); return Math.atan2(J[0][1] * W, -J[1][1] * H) * 180 / Math.PI; } };  // cap on queda el nord al plànol (graus, 0 = amunt)
 }
-function gpsStop() {
+// Filtre del punt (Kalman de posició): cada lectura pesa segons la seva precisió. Quiet, el punt deixa de ballar; caminant
+// (es deixa marge per a 3 m/s) el segueix amb 1–2 m de retard. Torna a començar si fa més d'1 min de l'última lectura
+// o si la nova és massa lluny per ser soroll (més de 3 marges d'error): així mai es queda enganxat
+function gpsFilter(kf, e, n, acc, t) {
+  const R = acc * acc;
+  if (!kf || !(Math.abs(t - kf.t) < 60000)) return { e, n, v: R, t };
+  const v = kf.v + Math.max(0, t - kf.t) / 1000 * 9, k = v / (v + R);
+  if ((e - kf.e) ** 2 + (n - kf.n) ** 2 > 9 * (v + R)) return { e, n, v: R, t };
+  return { e: kf.e + k * (e - kf.e), n: kf.n + k * (n - kf.n), v: (1 - k) * v, t };
+}
+// Atura el GPS i la brúixola sense treure el punt (pantalla apagada o app en segon pla: bateria). gpsRun el torna a engegar
+function gpsPause() {
   if (gpsWatch !== null) navigator.geolocation.clearWatch(gpsWatch);
-  gpsWatch = null; gpsHead = null;
+  gpsWatch = null;
   removeEventListener('deviceorientation', gpsOrient); removeEventListener('deviceorientationabsolute', gpsOrient);
+}
+function gpsCompass() { addEventListener('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation', gpsOrient); }
+function gpsStop() {
+  gpsPause(); gpsHead = null;
   if (!gpsEl) return;
   gpsEl.querySelectorAll('.gpsdot, .gpsacc, .gpscone').forEach(d => d.hidden = true);
   gpsEl.querySelector('.gpsbtn span').textContent = 'Dónde estoy';
   gpsEl.querySelector('.gpsmsg').textContent = '';
+  gpsEl._kf = null;
   gpsEl = null;
 }
+document.addEventListener('visibilitychange', () => { if (gpsEl) { if (document.hidden) gpsPause(); else if (gpsWatch === null) gpsRun(gpsEl); } });
 function gpsToggle(it) {
-  if (gpsWatch !== null) return gpsStop();
+  if (gpsEl) return gpsStop();
   const m = MAPS[[...it.parentElement.children].indexOf(it)], msg = it.querySelector('.gpsmsg');
   if (!('geolocation' in navigator)) { msg.textContent = 'Este móvil no da la ubicación.'; return; }
-  const fit = gpsFit(m.geo), dot = it.querySelector('.gpsdot'), acc = it.querySelector('.gpsacc'), img = it.querySelector('.mapbox img'), cone = it.querySelector('.gpscone');
-  gpsEl = it; it._fit = fit;
+  if (CAL.it === it) calStop();
+  gpsEl = it; it._fit = gpsFit(calGeo(m, [...it.parentElement.children].indexOf(it))); it._map = m; it._kf = null;
   // La brúixola a l'iPhone demana permís, i només es pot demanar en tocar un botó (ara)
   const DO = window.DeviceOrientationEvent;
-  const listen = () => { if (gpsEl) addEventListener('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation', gpsOrient); };
-  if (DO && typeof DO.requestPermission === 'function') DO.requestPermission().then(r => { if (r !== 'denied') listen(); }).catch(listen);
-  else listen();
+  it._compass = !(DO && typeof DO.requestPermission === 'function');
+  if (!it._compass) DO.requestPermission().then(r => { it._compass = r !== 'denied'; if (gpsEl === it && gpsWatch !== null) gpsCompass(); }).catch(() => {});
   it.querySelector('.gpsbtn span').textContent = 'Ocultar';
   msg.textContent = 'Buscando…';
+  gpsRun(it);
+}
+function gpsRun(it) {
+  gpsPause();
+  if (it._compass) gpsCompass();
+  const m = it._map, fit = it._fit, msg = it.querySelector('.gpsmsg'), dot = it.querySelector('.gpsdot'), acc = it.querySelector('.gpsacc'), img = it.querySelector('.mapbox img'), cone = it.querySelector('.gpscone');
+  // Zona del dibuix on pot anar el punt (fraccions de la imatge; p. ex. sense la llegenda de sota). Per defecte, la imatge i un 5% al voltant
+  const [ax0, ay0, ax1, ay1] = m.area || [-.05, -.05, 1.05, 1.05];
   gpsWatch = navigator.geolocation.watchPosition(p => {
-    const [x, y] = fit.at(p.coords.latitude, p.coords.longitude), W = img.naturalWidth || 2573, H = img.naturalHeight || 1819;
-    const out = x < -0.05 || x > 1.05 || y < -0.05 || y > 1.05;
+    if (gpsEl !== it) return;
+    const ac = Math.round(p.coords.accuracy), W = img.naturalWidth || 2573, H = img.naturalHeight || 1819;
+    // Lectures molt dolentes (antena de telefonia, Wi-Fi): no serveixen per a un recinte de 200 m. Si ja n'hi ha una de bona, es queda
+    if (ac > 150) { if (!it._kf) { dot.hidden = acc.hidden = cone.hidden = true; msg.textContent = `Buscando señal GPS (±${ac} m)… Mejor al aire libre.`; } return; }
+    it._seen = Date.now();
+    const kf = it._kf = gpsFilter(it._kf, ...fit.m(p.coords.latitude, p.coords.longitude), p.coords.accuracy, p.timestamp || Date.now());
+    const [x, y] = fit.atM(kf.e, kf.n), out = x < ax0 || x > ax1 || y < ay0 || y > ay1;
     dot.hidden = acc.hidden = out;
     cone.hidden = out || gpsHead === null;
-    if (out) { msg.textContent = m.links ? 'Estás fuera de este mapa. Usa Google Maps (abajo).' : 'Estás fuera del recinto. Para llegar, usa Google Maps (abajo).'; return; }
+    if (out) {
+      const d = fit.dist(kf.e, kf.n), dd = d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km';
+      msg.textContent = m.links ? `Estás fuera de este mapa (a unos ${dd}). Usa Google Maps (abajo).` : `Estás fuera del recinto (a unos ${dd}). Para llegar, usa Google Maps (abajo).`;
+      return;
+    }
     dot.style.left = acc.style.left = cone.style.left = x * 100 + '%';
     dot.style.top = acc.style.top = cone.style.top = y * 100 + '%';
-    const rp = Math.min(W / 4, p.coords.accuracy * fit.perM * Math.sqrt(W * H));  // el cercle = el marge d'error del GPS (en píxels de la imatge)
-    acc.style.width = rp * 200 / W + '%'; acc.style.height = rp * 200 / H + '%';
+    // El cercle = el marge d'error del GPS, amb l'escala del plànol en aquell punt (el dibuix no és a escala: pot sortir una el·lipse)
+    const J = fit.jac(kf.e, kf.n), r = p.coords.accuracy;
+    acc.style.width = Math.min(50, 200 * r * Math.hypot(J[0][0], J[0][1])) + '%';
+    acc.style.height = Math.min(50 * W / H, 200 * r * Math.hypot(J[1][0], J[1][1])) + '%';
+    if (gpsHead !== null) cone.style.transform = `translate(-50%, -100%) rotate(${gpsHead + fit.north(kf.e, kf.n, W, H)}deg)`;
     // Senyal fluix (sota sostre, entre estructures, o just en obrir): el punt surt pàl·lid i s'avisa, el cercle diu on pots ser
-    const ac = Math.round(p.coords.accuracy), weak = ac > 30;
+    const weak = ac > 30;
     dot.classList.toggle('weak', weak); cone.classList.toggle('weak', weak);
     msg.textContent = weak ? `Señal GPS débil (±${ac} m): puedes estar en cualquier punto del círculo. Espera unos segundos al aire libre.` : `Precisión: ±${ac} m`;
   }, err => {
-    msg.textContent = err.code === 1 ? 'Sin permiso de ubicación: actívalo en Ajustes del iPhone → Privacidad → Localización.' : 'No encontramos tu ubicación. Prueba al aire libre.';
+    if (gpsEl !== it) return;
+    if (err.code === 1) { gpsStop(); msg.textContent = 'Sin permiso de ubicación: actívalo en Ajustes del iPhone → Privacidad → Localización.'; return; }
+    // Sense lectura nova (quiet, sota sostre…): si ja hi havia un punt, es queda; si fa estona que no n'arriba cap, pàl·lid
+    if (it._kf && !dot.hidden) { if (Date.now() - it._seen > 45000) { dot.classList.add('weak'); cone.classList.add('weak'); msg.textContent = 'Sin señal GPS nueva: el punto puede no estar al día.'; } return; }
+    msg.textContent = 'No encontramos tu ubicación. Prueba al aire libre.';
     dot.hidden = acc.hidden = cone.hidden = true;
   }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+}
+// Calibrar el GPS (02-12, en Pau; només organització): et poses en un lloc que reconeixes, el toques al mapa i l'app fa
+// la mitjana del GPS uns 20 s (només lectures de ±25 m o millors, pes 1/precisió²). Els punts queden NOMÉS en aquest
+// mòbil (`<key>-cal-v1`) fins que es toca «Guardar en el servidor» (POST /admin/cal → el servidor els desa al repo a
+// `calibra/<festival>.json`, fora de docs/, per revisar-los). «Copiar» els dona en el format de FEST.maps[].geo; pla B
+// si el servidor és vell. Per posar-los al festival: «Probar en este móvil» els fa servir ja (amb els del festival; si n'hi ha un a menys de 15 m, el substitueix).
+const CALK = FEST.key + '-cal-v1';
+const CAL = { on: false, it: null, w: null, tm: null };
+function calLoad() { try { const a = JSON.parse(localStorage.getItem(CALK) || '{}'); return { pts: Array.isArray(a.pts) ? a.pts.filter(p => p && Array.isArray(p.g) && p.g.length === 4 && p.g.every(Number.isFinite)) : [], use: !!a.use }; } catch (e) { return { pts: [], use: false }; } }
+function calSave(d) { try { localStorage.setItem(CALK, JSON.stringify(d)); } catch (e) {} }
+function calGeo(m, i) {
+  const d = calLoad(), mine = d.use ? d.pts.filter(p => p.m === i) : [];
+  if (!mine.length) return m.geo;
+  const far = (a, b) => Math.hypot((a[0] - b[0]) * 110574, (a[1] - b[1]) * 111320 * Math.cos(a[0] * Math.PI / 180)) > 15;
+  const g = [...m.geo.filter(a => mine.every(p => far(a, p.g))), ...mine.map(p => p.g)];
+  return g.length >= 3 ? g : m.geo;
+}
+function calVis() { const on = typeof admOk === 'function' && admOk(); document.querySelectorAll('#mapList .gpscal').forEach(b => b.hidden = !on); if (!on) { calStop(); document.querySelectorAll('#mapList .calbox').forEach(b => b.hidden = true); } }
+function calStop() {
+  if (CAL.w !== null) navigator.geolocation.clearWatch(CAL.w);
+  clearInterval(CAL.tm); CAL.w = CAL.tm = null; CAL.on = false;
+  if (CAL.it) CAL.it.classList.remove('caling');
+}
+const calMsg = t => { const m = CAL.it && CAL.it.querySelector('.calmsg'); if (m) m.textContent = t; };
+function calOpen(it) {
+  const box = it.querySelector('.calbox');
+  calStop(); if (CAL.it && CAL.it !== it) CAL.it.querySelector('.calbox').hidden = true;
+  if (!box.hidden && CAL.it === it) { box.hidden = true; it.querySelector('.calpin').hidden = true; return; }
+  gpsStop(); CAL.it = it; box.hidden = false; calPaint();
+}
+function calPaint() {
+  const it = CAL.it, i = [...it.parentElement.children].indexOf(it), d = calLoad(), mine = d.pts.filter(p => p.m === i);
+  it.querySelector('.calbox').innerHTML = `<p class="note"><b>Calibrar el GPS</b> · Ponte al aire libre en un sitio que reconozcas en el mapa (una esquina, una caseta, una puerta). Escribe su nombre, toca «Añadir punto» y luego toca ese sitio en el mapa. No te muevas mientras mide (unos 20 s). Lo mejor: 6–8 puntos repartidos por todo el recinto, sobre todo en los bordes.</p>
+  <input type="text" class="calname" maxlength="40" placeholder="Nombre del sitio (p. ej. Escenario)" aria-label="Nombre del sitio">
+  <div class="gpsbar"><button type="button" class="btn primary" data-cal="add">Añadir punto</button><span class="note calmsg" role="status"></span></div>
+  ${mine.length ? `<ol class="callist">${mine.map(p => `<li>${html(p.name || 'Punto')} · ±${p.acc} m · ${p.n} lecturas <button type="button" class="linkbtn" data-cal="del" data-k="${html(p.k)}">Borrar</button></li>`).join('')}</ol>
+  <label class="calchk"><input type="checkbox" data-cal="use"${d.use ? ' checked' : ''}> Probar estos puntos en este móvil</label>
+  <div class="gpsbar"><button type="button" class="btn primary" data-cal="send">Guardar en el servidor</button><button type="button" class="btn" data-cal="copy">Copiar</button></div>
+  <p class="note">«Guardar en el servidor» deja todos los puntos de este mapa en un registro para revisarlos y ponerlos en la app de todos. Puedes guardar más de una vez: vale el último.</p>` : ''}`;
+}
+async function calAct(b) {
+  const it = CAL.it, i = [...it.parentElement.children].indexOf(it), d = calLoad(), mine = d.pts.filter(p => p.m === i);
+  if (b.dataset.cal === 'add') {
+    if (!('geolocation' in navigator)) return calMsg('Este móvil no da la ubicación.');
+    calStop(); CAL.on = 'tap'; it.classList.add('caling'); it.querySelector('.calpin').hidden = true;
+    it.querySelector('.mapbox').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    return calMsg('Ahora toca en el mapa el sitio exacto donde estás (puedes ampliar con dos dedos).');
+  }
+  if (b.dataset.cal === 'del') { d.pts = d.pts.filter(p => p.k !== b.dataset.k); calSave(d); gpsStop(); return calPaint(); }
+  if (b.dataset.cal === 'send') {
+    if (!mine.length) return;
+    b.disabled = true; calMsg('Guardando…');
+    try {
+      await adm('cal', { s: ADM_S, pts: mine.map(p => ({ name: p.name || '', map: MAPS[i].title, g: p.g, acc: p.acc, n: p.n, m: i, t: parseInt(p.k, 36) || 0 })) });
+      calMsg(`Guardado en el servidor (${mine.length} punto${mine.length === 1 ? '' : 's'}). ✓`);
+    } catch (e) { calMsg(e.code === 'not found' ? 'El servidor aún no tiene esta función: usa «Copiar» y envíalo por mensaje.' : `No se ha podido guardar (${e.message}). Usa «Copiar» y envíalo por mensaje.`); }
+    finally { b.disabled = false; }
+    return;
+  }
+  if (b.dataset.cal === 'copy') {
+    const txt = `${FEST.name || FEST.id} · ${MAPS[i].title}\n` + mine.map(p => `[${p.g.join(', ')}],  // ${p.name || 'Punto'} (±${p.acc} m, ${p.n} lecturas)`).join('\n');
+    try { await navigator.clipboard.writeText(txt); calMsg('Copiado. Pégalo en un mensaje a audiovisuales.'); } catch (e) { calMsg(txt); }
+  }
+}
+function calTap(it, e) {
+  const img = it.querySelector('.mapbox img'), r = img.getBoundingClientRect();
+  const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+  if (!(fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1)) return;
+  it.classList.remove('caling'); CAL.on = 'meas';
+  const pin = it.querySelector('.calpin'); pin.hidden = false; pin.style.left = fx * 100 + '%'; pin.style.top = fy * 100 + '%';
+  const name = (it.querySelector('.calname').value || '').trim().slice(0, 40), i = [...it.parentElement.children].indexOf(it);
+  let sw = 0, sla = 0, slo = 0, sac = 0, n = 0, last = null;
+  const t0 = Date.now();
+  calMsg('Buscando señal GPS… no te muevas.');
+  CAL.w = navigator.geolocation.watchPosition(p => {
+    const ac = p.coords.accuracy; last = Math.round(ac);
+    if (ac > 25) return;
+    const w = 1 / (ac * ac); sw += w; sla += w * p.coords.latitude; slo += w * p.coords.longitude; sac += ac; n++;
+  }, err => { if (err.code === 1) { calStop(); calMsg('Sin permiso de ubicación: actívalo en Ajustes del iPhone → Privacidad → Localización.'); } },
+  { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+  CAL.tm = setInterval(() => {
+    const s = Math.round((Date.now() - t0) / 1000);
+    if ((s >= 20 && n >= 5) || s >= 60) {
+      calStop();
+      if (n < 3) { pin.hidden = true; return calMsg(`No hay bastante señal GPS buena${last ? ` (±${last} m)` : ''}. Sal al aire libre y vuelve a probar.`); }
+      const d = calLoad(), acc = Math.round(sac / n);
+      d.pts.push({ k: Date.now().toString(36), m: i, name, n, acc, g: [+(sla / sw).toFixed(7), +(slo / sw).toFixed(7), +fx.toFixed(4), +fy.toFixed(4)] });
+      calSave(d); calPaint(); it.querySelector('.calpin').hidden = false;
+      return calMsg(`Punto guardado (±${acc} m, ${n} lecturas).`);
+    }
+    calMsg(n ? `Midiendo… ${s} s · ${n} lecturas buenas · ±${last} m. No te muevas.` : `Buscando señal GPS buena… ${s} s${last ? ` (±${last} m)` : ''}. Mejor al aire libre.`);
+  }, 1000);
 }
 </script>
 <script data-part="sol">
@@ -5462,7 +5622,7 @@ async function pullChanges() {
 // Des del 03-11-2026 el token de GitHub NO va dins la web: viu al servidor d'avisos. La contrasenya s'envia a POST /admin/login
 // (màxim 10 intents cada 15 min) i el servidor torna una sessió de 12 h; amb la sessió, el servidor llegeix i publica
 // NOMÉS changes.json i tasks.json. ADMIN = true si l'editor està disponible (el posa build_web.py; a l'artifact és null).
-const ADMIN = null;
+const ADMIN = true;
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function adm(path, body) {
   if (!PUSH || !PUSH.url) throw new Error('sin servidor');
@@ -9610,7 +9770,8 @@ function showTab(t, top = true) {
   for (const b of document.querySelectorAll('#tabbar [data-tab]')) if (b.dataset.tab === tb) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   try { sessionStorage.setItem(TABK, t); } catch (e) {}
   if (t !== 'equipo' && holaForce) { holaForce = false; holaPaint(); }
-  if (t !== 'mapa' && typeof gpsStop === 'function') gpsStop();  // el GPS només mentre mires el mapa (bateria)
+  if (t !== 'mapa' && typeof gpsStop === 'function') { gpsStop(); calStop(); }  // el GPS només mentre mires el mapa (bateria)
+  if (t === 'mapa' && typeof calVis === 'function') calVis();
   if (ch || t === 'sol') safe('sol', () => solShow(t === 'sol'));  // el sol: la brúixola només amb la pestanya a la vista
   if (t === 'equipo') { holaPaint(); tgScrolled = false; renderTg(true); }
   if (t === 'ajustes') errPaint();
