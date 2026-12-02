@@ -75,10 +75,12 @@ const srv = http.createServer((q, r) => {
     if (!n) throw new Error("l'horari (graella) no surt");
   });
   const tab = t => p.evaluate(t => showTab(t), t);
-  for (const t of ['equipo', 'apps', 'sol', 'tiempo', 'multi', 'ajustes', 'org', 'ahora']) await step('tab-' + t, () => tab(t));
+  for (const t of ['equipo', 'apps', 'sol', 'tiempo', 'multi', 'mood', 'fondo', 'ajustes', 'org', 'ahora']) await step('tab-' + t, () => tab(t));
   // Timecode i Momentos: s'obren a sobre (com en tocar la fitxa) i es tanquen
   await step('app-timecode', async () => { await tab('apps'); await p.click('#apps [data-app="tc"]', { timeout: 3000 }); await p.waitForTimeout(600); await p.evaluate(() => safe('timecode', () => tcClose())); });
   await step('app-momentos', async () => { await tab('apps'); if (await p.$eval('#apps [data-app="mk"]', b => b.hidden)) return;  /* (01-12) Momentos fora del hub */ await p.click('#apps [data-app="mk"]', { timeout: 3000 }); await p.waitForTimeout(600); await p.evaluate(() => safe('momentos', () => mkCloseList())); });
+  await step('app-fondo', async () => { if (!await p.evaluate(() => part('fondo'))) return; await tab('apps'); await p.click('#tabFondo', { timeout: 3000 }); await p.waitForSelector('#wpGo:not([disabled])', { timeout: 8000 }); if (await p.$('#wpDays [data-d="1"]')) { await p.click('#wpDays [data-d="1"]'); await p.waitForSelector('#wpGo:not([disabled])', { timeout: 8000 }); } await p.click('#wpGo'); await p.waitForTimeout(300); await p.evaluate(() => safe('fondo', () => wpClose())); });
+  await step('app-moodboard', async () => { await tab('apps'); if (!await p.$('#tabMood:not([hidden])')) return; await p.click('#tabMood', { timeout: 3000 }); await p.click('#mdList [data-k="1"]', { timeout: 3000 }); await p.waitForTimeout(400); await p.click('#mdNext', { timeout: 3000 }); await p.evaluate(() => safe('mood', () => mdClose())); await p.click('#mdChips [data-si="1"]', { timeout: 3000 }); await p.evaluate(() => safe('mood', () => mdClose())); });
   // (11-11-2026) Festival de diversos dies: baixar l'Excel de tasques i tornar-lo a pujar no pot canviar cap tasca de dia
   // (abans les del segon dia passaven al primer). També la taula de files: afegir una tasca al dia 2 s'hi queda
   await step('excel-dies', async () => {

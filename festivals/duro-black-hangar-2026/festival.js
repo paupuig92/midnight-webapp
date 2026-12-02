@@ -213,14 +213,15 @@ html[data-theme="light"] .wrap::after { background: linear-gradient(to bottom, t
 // Colors: morado, rojo, amarillo, naranja, verde, azul, negro. Amb diversos dies, l'estat (grabando, SSD…) va per dia.
 // Compte: build_web.py busca el final de FEST amb la clau i el punt i coma, no els escriguis junts aquí.
 // plan (opcional) = imatge de l'escenari (img/…, p. ex. la il·lustració isomètrica) i a cada càmera at: [x %, y %] = on va a la imatge.
-// carpa-3d.webp: il·lustració feta amb Nano Banana 2.1 (Higgsfield) a partir de la vista isomètrica del stage plot (04-11).
+// plan per dia (02-12): foto fixa del 3D definitiu (vista inicial, sense càmeres), feta amb prova/foto3d.js. Abans era carpa-3d.webp (il·lustració de Nano Banana del disseny vell).
+//   Si canvia el .mvr (mvr3d.py), torna a fer les fotos: node prova/foto3d.js
 // days (opcional) = només aquests dies (1 = dissabte, 2 = diumenge). Sense days, tots els dies.
 // Dissabte (Universo Makina, 05-11, en Pau): triple cabina al mig de la pista (la plataforma de x = 0) → cenital, 2 generals i 1 general tancada.
 //   Posicions i càmeres PROVISIONALS: l'equip les mou i les completa des de l'app («Editar cámaras»).
 // Diumenge: les 4 del primer Duro (PROVISIONALS, en Pau encara no sap les d'aquest).
 // (30-11) at3d mogudes al disseny definitiu (carpa de 85 m): dissabte, la cabina del mig és a x ≈ 2.5; diumenge, la cabina a x ≈ -22 (2.5 m d'alt) i el FOH a x ≈ 37.
 FEST.multicam = [
-  { stage: 'Black Hangar', plan: 'img/carpa-3d.webp',
+  { stage: 'Black Hangar', plan: { 1: 'img/3d-universo-makina.webp', 2: 'img/3d-240kmh.webp' },
     cams: [
       { uid: 'makina-cenital', days: [1], c: 'azul', pos: 'Cenital cabina', cam: 'Black Micro G2', opt: '6mm', acc: ['Brazo grande'], at3d: [2.5, 0, 8], aim: [0, -90] },
       { uid: 'makina-general-1', days: [1], c: 'naranja', pos: 'General 1', cam: '', opt: '', at3d: [-1, -2.5, 3], aim: [35, -18] },
@@ -250,4 +251,31 @@ FEST.multicam = [
     },
     rider: [] },
 ];
+// Moodboard (01-12-2026, en Pau): referències visuals per a l'equip (Apps → Moodboard). Opcional: sense «mood», la fitxa no surt.
+// Imatges: `python3 mood.py <id> <fitxers o carpeta>` les deixa a img/mood/ (gran + miniatura .t.webp) i escriu les línies per enganxar aquí.
+// colors (opcional): [hex, nom] · sections: { name, note (opcional), imgs: [[nom del fitxer sense .webp, peu de foto, { v: 1 si és vídeo, url: enllaç a l'original }]] }
+// En Pau (01-12): el moodboard és de referències d'altres festivals (vídeo o foto), sense colors. Vídeo: GIF del doc «BLACKHANGAR x DURO - Media», p. 15, convertits a mp4.
+// Compte: entre parèntesis i sense «}» seguit de «;» (build_web.py llegeix FEST fins a l'últim d'aquests)
+FEST.mood = ({
+  sections: [
+    { name: 'Vídeo', note: 'Aftermovies de otros festivales. Estabilizador, movimientos suaves, la inmensidad de los escenarios y la gente en primer plano. Los que más me molan: Verknipt y Nacht Wacht.',
+      imgs: [
+        ['video-verknipt', 'Verknipt · Ziggo Dome 2025', { v: 1, url: 'https://www.youtube.com/watch?v=6NSlEuJJtDo' }],
+        ['video-nacht-wacht', 'Nacht Wacht · Rave of the Year, GelreDome', { v: 1, url: 'https://www.youtube.com/watch?v=Dxa7oQLLkhY' }],
+        ['video-klangkuenstler', 'Klangkuenstler · Outworld Madrid 2025', { v: 1, url: 'https://www.youtube.com/watch?v=CzJt3x0KtDM' }],
+        ['video-klangkuenstler-outworld-ams', 'Klangkuenstler · Outworld Amsterdam 2026 (documental)', { v: 1, url: 'https://www.youtube.com/watch?v=nSxMINO2rpE' }],
+        ['video-tegendraads', 'Tegendraads Indoor 2026', { v: 1, url: 'https://www.youtube.com/watch?v=Gf_4ZTDW1E0' }],
+        ['video-scandal', 'Scandal · Fantasm b2b Winson', { v: 1, url: 'https://www.youtube.com/watch?v=AzWUuYkbMnE' }],
+      ] },
+    { name: 'Foto', imgs: [] },  // el departament de foto hi posarà els seus referents (buida: surt «Aún no hay referencias»)
+  ],
+});
+// Fondo de pantalla (02-12-2026): Apps → «Fondo de pantalla» fa al mòbil una imatge per a la pantalla de bloqueig amb l'horari de cada dia.
+// Opcional: sense «wall» surt igual, amb els colors del tema. cards = fons de la targeta de cada dia (un color o dos, degradat);
+// top = imatge decorativa dins la targeta (a sobre, transparent); floor = imatge a baix de tot (entre la llanterna i la càmera)
+FEST.wall = ({
+  cards: [['#1d2fb4', '#0b1460'], ['#24262c', '#0f1013']],  // dissabte: el blau d'Universo Makina; diumenge: grafit com el 240 km/h
+  top: 'img/deco-dome.webp',
+  floor: 'img/deco-floor.webp',
+});
 /* ==== /FESTIVAL ==== */

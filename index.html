@@ -949,6 +949,17 @@ li.tk.tc { box-shadow: inset 4px 0 0 var(--tc); }
 .holafaces .face b { width: 64px; height: 64px; font-size: 26px; }
 .holafaces .face span { max-width: 76px; font-size: 14px; }
 .holaempty { margin-top: 16px; }
+.face b { position: relative; }
+.face b .hlock, .holaorg .hlock { display: inline-grid; place-items: center; }
+.face b .hlock { position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--bg); border: 2px solid var(--bg); }
+.holaorg .btn { gap: 8px; }
+.holaorg .hlock { color: var(--accent); }
+.holaorgh { margin: 18px 0 0; }
+.holapw { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 16px; }
+.holapw input[type=password] { min-height: 56px; font-size: var(--fs-l); padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--rule); background: var(--panel); color: var(--ink); }
+.holapw .btn { min-height: 56px; padding: 0 20px; }
+.holapw .hint { grid-column: 1 / -1; margin: 0; }
+.holapw .hint.bad { color: var(--bad, #ff6b6b); }
 .holamini .btn { min-height: 44px; font-size: inherit; opacity: .8; }
 body:not([data-tab="equipo"]) #hola, body[data-tab="equipo"]:not(.needyo) #hola { display: none !important; }
 body[data-tab="equipo"].needyo :is(#plan, #tkgrid) { display: none !important; }
@@ -1029,6 +1040,12 @@ body[data-tab="multi"] #multi { display: block !important; }
 #multi .mcpin { position: absolute; transform: translate(-50%, -50%); width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid var(--bg); background: var(--sc); color: #0b0b0b; font: 800 12px/1 var(--body); display: grid; place-items: center; cursor: pointer; }
 #multi .mcpin[data-st=""] { opacity: .5; }
 #multi .mcpin.nopos { display: none; }
+/* (02-12) Amb 3D, la imatge és una foto fixa del 3D (mateix enquadrament): mateixa mida que el llenç, sense fos, i sense números fins que hi ha el 3D */
+#multi li.mcplan[data-scene] .mc3dbox { aspect-ratio: 1.35; }
+#multi li.mcplan[data-scene] img { height: 100%; object-fit: cover; border-radius: 0; -webkit-mask-image: none; mask-image: none; }
+#multi li.mcplan[data-scene]:not(.on3d) .mcpin { display: none; }
+#multi .on3d .mc3dbox canvas.mcfade { animation: mcfade .4s ease-out; }
+@keyframes mcfade { from { opacity: 0; } }
 #multi .on3d .mcpin.nopos { display: grid; }
 #multi .on3d .mcpin { width: 24px; height: 24px; transform: translate(-50%, calc(-100% - 7px)); transition: box-shadow .2s; opacity: 1; box-shadow: 0 1px 4px rgba(0,0,0,.45); overflow: visible; }
 #multi .on3d .mcpin::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 9px; margin-left: -1px; background: var(--sc); }
@@ -1704,6 +1721,86 @@ body[data-tab="apps"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 
 .apptile.tc .ai { background: rgba(255,255,255,.12); color: #fff; }
 @media (prefers-reduced-motion: reduce) { .apptile .dots i.grabando { animation: none; } }
 .appback { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 6px -4px; padding: 0 8px; border: 0; background: none; color: var(--accent); font: 700 var(--fs-m) var(--body); cursor: pointer; }
+/* Moodboard (01-12-2026): referències visuals del festival (FEST.mood) */
+#apps .apptile.md { order: 5; }
+.apptile .mdstrip { grid-area: big; display: flex; gap: 4px; height: 58px; margin-top: 12px; border-radius: 10px; overflow: hidden; }
+.mdstrip i { flex: 1 1 0; min-width: 0; }
+.mdstrip i.c { flex: .45 1 0; }
+.mdstrip img { flex: 1.4 1 0; min-width: 0; height: 100%; object-fit: cover; background: var(--panel); }
+body:not([data-tab="mood"]) #mood { display: none !important; }
+body[data-tab="mood"] .wrap > :not(#mood) { display: none !important; }
+body[data-tab="mood"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 56px); }
+#mood .note:empty { display: none; }
+.mdcols { display: flex; gap: 8px; overflow-x: auto; margin: 14px -16px 6px; padding: 0 16px 4px; scrollbar-width: none; }
+.mdcols:empty { display: none; }
+.mdsw { flex: 0 0 104px; display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; background: var(--panel); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.mdsw i { display: block; height: 40px; background: var(--c); border-bottom: 1px solid var(--rule); }
+.mdsw b { padding: 6px 8px 0; font-size: var(--fs-s); font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mdsw span { padding: 1px 8px 7px; font: 500 12px/1.2 var(--mono, ui-monospace, monospace); color: var(--muted); text-transform: uppercase; }
+.mdsw:active { transform: scale(.96); }
+.mdchips { display: flex; gap: 6px; overflow-x: auto; margin: 14px -16px 4px; padding: 0 16px 4px; scrollbar-width: none; }
+.mdchips:empty { display: none; }
+.mdchips button { flex: none; min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink); font: 600 var(--fs-s) var(--body); cursor: pointer; }
+.mdchips button[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+#mdList h3 { margin: 22px 0 2px; }
+#mdList h3 small { margin-left: 6px; font: 500 var(--fs-s) var(--mono, var(--body)); color: var(--muted); }
+#mdList .mdsn { margin: 2px 0 0; color: var(--muted); font-size: var(--fs-s); line-height: 1.35; }
+.mdgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 8px; align-items: start; margin-top: 12px; }
+.mdit { margin: 0; min-width: 0; }
+.mdit.v { grid-column: span 2; }
+.mdit button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.mdit :is(img, video) { display: block; width: 100%; height: auto; border-radius: 12px; background: var(--panel); border: 1px solid var(--rule); }
+.mdit video { aspect-ratio: 16 / 9; object-fit: cover; }
+.mdit button:active :is(img, video) { opacity: .75; }
+.mdit figcaption { display: flex; align-items: center; gap: 8px; padding: 6px 2px 0; color: var(--muted); font-size: var(--fs-s); line-height: 1.3; }
+.mdit figcaption span { flex: 1; min-width: 0; }
+.mdit.v figcaption span { color: var(--ink); font-weight: 600; }
+.mdyt { flex: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font: 600 12px/1 var(--body); text-decoration: none; }
+.mdempty { margin: 24px 0; padding: 22px 16px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); text-align: center; }
+.mdchips button small { margin-left: 6px; opacity: .6; font-weight: 500; }
+.mdv { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: #000; touch-action: pan-y pinch-zoom; }
+.mdv[hidden] { display: none; }
+.mdv video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: transparent; }
+.mdv video[hidden] { display: none; }
+.mdurl { display: inline-block; margin-top: 10px; padding: 8px 14px; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; color: #fff; font: 600 var(--fs-s) var(--body); text-decoration: none; pointer-events: auto; }
+.mdurl[hidden] { display: none; }
+.mdv img { max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.mdv button { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font: 400 24px/1 var(--body); cursor: pointer; }
+.mdx { top: calc(env(safe-area-inset-top, 0px) + 10px); right: 12px; font-size: 18px !important; }
+.mdnav { top: 50%; margin-top: -22px; font-size: 32px !important; }
+.mdnav.prev { left: 8px; } .mdnav.next { right: 8px; }
+.mdnav[hidden] { display: none; }
+.mdcap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px calc(env(safe-area-inset-bottom, 0px) + 16px); background: linear-gradient(transparent, rgba(0,0,0,.8)); color: #fff; pointer-events: none; }
+.mdcap span { font: 600 12px/1.2 var(--mono, ui-monospace, monospace); letter-spacing: .06em; text-transform: uppercase; opacity: .7; }
+.mdcap p { margin: 4px 0 0; font-size: var(--fs-m); line-height: 1.35; }
+.mdcap p:empty { display: none; }
+/* Fondo de pantalla (02-12-2026): l'horari del dia per a la pantalla de bloqueig, fet al mòbil amb canvas */
+#apps .apptile.wp { order: 4; }
+.apptile .wpdays { grid-area: big; display: flex; gap: 6px; margin-top: 10px; }
+.wpdays i { flex: none; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; font: 600 11px/1 var(--mono, ui-monospace, monospace); font-style: normal; letter-spacing: .06em; text-transform: uppercase; }
+body:not([data-tab="fondo"]) #fondo { display: none !important; }
+body[data-tab="fondo"] .wrap > :not(#fondo) { display: none !important; }
+body[data-tab="fondo"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 56px); }
+#wpStages:empty, #wpDays:empty { display: none; }
+.wpprev { position: relative; width: min(56vw, 270px); aspect-ratio: 1179 / 2556; margin: 14px auto 8px; border-radius: 26px; overflow: hidden; background: #000; box-shadow: 0 0 0 1px var(--line), 0 12px 40px rgba(0,0,0,.35); container-type: inline-size; }
+.wpprev img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.wpprev img:not([src]) { visibility: hidden; }
+.wpmock { position: absolute; inset: 0; pointer-events: none; color: rgba(255,255,255,.88); font-family: -apple-system, "SF Pro Display", system-ui, sans-serif; }
+.wpmock .wpd { position: absolute; left: 0; right: 0; top: 9.8%; text-align: center; font-size: 5.4cqw; font-weight: 600; }
+.wpmock .wpc { position: absolute; left: 0; right: 0; top: 12.2%; text-align: center; font-size: 24cqw; font-weight: 700; line-height: 1; letter-spacing: -.02em; opacity: .55; }
+.wpmock .wpb { position: absolute; top: 87.4%; width: 15.3%; aspect-ratio: 1; border-radius: 50%; background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+.wpmock .wpb.l { left: 12.6%; } .wpmock .wpb.r { right: 12.6%; }
+.wpgo { display: flex; width: 100%; min-height: 50px; margin-top: 12px; font-size: var(--fs-m); }
+.wpsteps { margin: 16px 0 0; padding-left: 22px; color: var(--muted); font-size: var(--fs-s); line-height: 1.45; }
+.wpsteps li { margin: 4px 0; }
+.wpsteps b { color: var(--ink); font-weight: 600; }
+.wpv { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: #000; padding-top: calc(env(safe-area-inset-top, 0px) + 62px); }
+.wpv[hidden] { display: none; }
+.wpv img { flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; -webkit-touch-callout: default; }
+.wpv .mdcap { position: static; padding-top: 14px; background: none; }
+.wpv button { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; cursor: pointer; }
+.wpv .mdcap { text-align: center; }
+.wpv .mdurl[hidden] { display: none; }
 .tqwindy { margin-top: 14px; }
 /* Claqueta: pantalla negra amb el timecode en gran; el destell la posa blanca 2 fotogrames */
 .tcs { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
@@ -1902,10 +1999,51 @@ body[data-tab="apps"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 
     <div class="appgrid">
       <button type="button" class="apptile w tc" data-app="tc" style="--ac:#f5f5f5"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3.5 10h17v9.5a1.5 1.5 0 01-1.5 1.5H5a1.5 1.5 0 01-1.5-1.5z M3.2 9.6l-.6-3a1.5 1.5 0 011.2-1.8l13.6-2.6a1.5 1.5 0 011.8 1.2l.6 3z M7.5 4.6l2.6 4 M12.5 3.6l2.6 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><b>Timecode</b><span class="big mono" id="ap-tc-big">00:00:00<small>:00</small></span><small>Hora real con fotogramas, destello y pitido para sincronizar cámaras</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       <button type="button" class="apptile" data-tab="tiempo" id="tabTiempo" style="--ac:#4b9bff"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 18.5h10.2a4.3 4.3 0 00.6-8.6A6 6 0 006.4 11a3.8 3.8 0 00.6 7.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>Tiempo</b><span class="big" id="ap-tiempo-big">—</span><small id="ap-tiempo">Lluvia: radar y previsión</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+      <button type="button" class="apptile w wp" data-tab="fondo" id="tabFondo" style="--ac:#9aa4ff"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5h5M9.5 13h5M9.5 16.5h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>Fondo de pantalla</b><span class="wpdays" id="ap-wp-days" aria-hidden="true"></span><small id="ap-wp">El horario de cada día en la pantalla de bloqueo</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+      <button type="button" class="apptile w md" data-tab="mood" id="tabMood" hidden style="--ac:#c58bff"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="10" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="3.5" width="7.5" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3.5" y="15.5" width="7.5" height="5" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="11.5" width="7.5" height="9" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><b>Moodboard</b><span class="mdstrip" id="ap-md-strip" aria-hidden="true"></span><small id="ap-md">Referencias visuales del festival</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       <button type="button" class="apptile" data-tab="sol" id="tabSol" style="--ac:#f2a93b"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>Sol</b><span class="big" id="ap-sol-big">—</span><small id="ap-sol">Luz, hora dorada y brújula</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       <button type="button" class="apptile" data-app="mk" hidden style="--ac:#ffd23b"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>Momentos</b><span class="big" id="ap-mk-big">0</span><small id="ap-mk">Marcas para la edición</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       <button type="button" class="apptile" data-tab="multi" id="tabMulti" hidden style="--ac:#ff3b3b"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2.5" y="7" width="13" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 10.5l5.5-3v9l-5.5-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>Multicams</b><span class="big" id="ap-multi-big">—</span><small id="ap-multi">Dónde va cada cámara y quién graba</small><span class="dots" id="ap-multi-dots" aria-hidden="true"></span><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       <button type="button" class="apptile w" data-tab="mapa" id="tabMapa" hidden style="--ac:#3ddc97"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z M9 4.5v13M15 6.5v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>Mapa</b><span class="big" id="ap-mapa-big">GPS</span><small id="ap-mapa">El recinto y dónde estás</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+    </div>
+  </section>
+  <section id="mood" aria-labelledby="mdH">
+    <h2 id="mdH">Mood<span>board</span></h2>
+    <p class="note" id="mdNote"></p>
+    <div class="mdcols" id="mdCols"></div>
+    <div class="mdchips" id="mdChips" role="tablist" aria-label="Sección"></div>
+    <div id="mdList"></div>
+    <p class="legend" id="mdLeg">Toca para verla en grande y desliza para pasar.<span id="mdLegC" hidden> Toca un color para copiar su código.</span></p>
+    <div class="mdv" id="mdV" hidden role="dialog" aria-modal="true" aria-label="Imagen del moodboard">
+      <img id="mdImg" alt="">
+      <video id="mdVid" muted loop playsinline preload="none" hidden></video>
+      <button type="button" class="mdx" id="mdX" aria-label="Cerrar">✕</button>
+      <button type="button" class="mdnav prev" id="mdPrev" aria-label="Anterior">‹</button>
+      <button type="button" class="mdnav next" id="mdNext" aria-label="Siguiente">›</button>
+      <div class="mdcap"><span id="mdN"></span><p id="mdCap"></p><a id="mdUrl" class="mdurl" href="#" target="_blank" rel="noopener" hidden>Ver el original ↗</a></div>
+    </div>
+  </section>
+  <section id="fondo" aria-labelledby="wpH">
+    <h2 id="wpH">Fondo de pantalla</h2>
+    <p class="note">El horario del día para la pantalla de bloqueo del iPhone. Se hace en el móvil, con el horario de ahora: si cambia, vuelve a guardarlo.</p>
+    <div class="mdchips" id="wpDays" role="tablist" aria-label="Día"></div>
+    <div class="mdchips" id="wpStages" role="tablist" aria-label="Escenario"></div>
+    <button type="button" class="btn primary wpgo" id="wpGo" disabled>Guardar imagen</button>
+    <div class="wpprev" id="wpPrev">
+      <img id="wpImg" alt="Vista previa del fondo de pantalla">
+      <div class="wpmock" id="wpMock" aria-hidden="true"><span class="wpd" id="wpMockD"></span><span class="wpc">10:14</span><i class="wpb l"></i><i class="wpb r"></i></div>
+    </div>
+    <p class="legend" id="wpLeg">La hora y los botones son de muestra: así quedará con el reloj del iPhone.<span id="wpFav" hidden> Tus artistas salen en amarillo.</span></p>
+    <ol class="wpsteps">
+      <li>Toca <b>Guardar imagen</b> y elige <b>Guardar imagen</b> (va a Fotos).</li>
+      <li>En Fotos, abre la imagen → <b>Compartir</b> → <b>Usar como fondo de pantalla</b>.</li>
+      <li>No hagas zoom. Si sale, quita el <b>efecto profundidad</b> y deja el reloj a tamaño normal.</li>
+      <li><b>Añadir</b> → <b>Definir como par de fondos</b>. Para volver a tu fondo: mantén pulsada la pantalla bloqueada y desliza.</li>
+    </ol>
+    <div class="wpv" id="wpV" hidden role="dialog" aria-modal="true" aria-label="Guardar el fondo de pantalla">
+      <img id="wpBig" alt="Fondo de pantalla con el horario">
+      <button type="button" class="mdx" id="wpX" aria-label="Cerrar">✕</button>
+      <div class="mdcap"><p>Mantén pulsada la imagen y toca <b>Guardar en Fotos</b>.</p><a id="wpDl" class="mdurl" download="horario.png" href="#">Descargar</a></div>
     </div>
   </section>
   <section id="tiempo" aria-labelledby="tqH">
@@ -2097,11 +2235,11 @@ body[data-tab="apps"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 
         <h3 class="ch">Soy…</h3>
         <select class="yosel" id="yoSel" aria-label="Quién eres"></select>
       </div>
-      <p class="note" style="margin:0">Con perfil ves también tus tareas, las prioridades y los efectos. Se elige en un solo sitio: aquí o tocando tu nombre arriba.</p>
+      <p class="note" style="margin:0">Con perfil ves también tus tareas, las prioridades y los efectos. Si eres de la organización, elige tu nombre y pon tu contraseña: sin contraseña, solo ves.</p>
     </div>
-    <div class="cgrp">
+    <div class="cgrp" id="orgGrp" hidden>
       <h3 class="ch">Organización</h3>
-      <button class="orggo" id="orgGo" type="button"><b class="oico"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></b><span class="otx"><span class="on">Admin</span><small class="od">Horario, avisos y tareas · con contraseña</small></span><span class="ogo">Entrar ›</span></button>
+      <button class="orggo" id="orgGo" type="button"><b class="oico"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></b><span class="otx"><span class="on">Editar horario, avisos y tareas</span><small class="od" id="orgGoD"></small></span><span class="ogo">Abrir ›</span></button>
     </div>
     <div class="cgrp">
       <h3 class="ch">Pantalla</h3>
@@ -2621,14 +2759,15 @@ html[data-theme="light"] .wrap::after { background: linear-gradient(to bottom, t
 // Colors: morado, rojo, amarillo, naranja, verde, azul, negro. Amb diversos dies, l'estat (grabando, SSD…) va per dia.
 // Compte: build_web.py busca el final de FEST amb la clau i el punt i coma, no els escriguis junts aquí.
 // plan (opcional) = imatge de l'escenari (img/…, p. ex. la il·lustració isomètrica) i a cada càmera at: [x %, y %] = on va a la imatge.
-// carpa-3d.webp: il·lustració feta amb Nano Banana 2.1 (Higgsfield) a partir de la vista isomètrica del stage plot (04-11).
+// plan per dia (02-12): foto fixa del 3D definitiu (vista inicial, sense càmeres), feta amb prova/foto3d.js. Abans era carpa-3d.webp (il·lustració de Nano Banana del disseny vell).
+//   Si canvia el .mvr (mvr3d.py), torna a fer les fotos: node prova/foto3d.js
 // days (opcional) = només aquests dies (1 = dissabte, 2 = diumenge). Sense days, tots els dies.
 // Dissabte (Universo Makina, 05-11, en Pau): triple cabina al mig de la pista (la plataforma de x = 0) → cenital, 2 generals i 1 general tancada.
 //   Posicions i càmeres PROVISIONALS: l'equip les mou i les completa des de l'app («Editar cámaras»).
 // Diumenge: les 4 del primer Duro (PROVISIONALS, en Pau encara no sap les d'aquest).
 // (30-11) at3d mogudes al disseny definitiu (carpa de 85 m): dissabte, la cabina del mig és a x ≈ 2.5; diumenge, la cabina a x ≈ -22 (2.5 m d'alt) i el FOH a x ≈ 37.
 FEST.multicam = [
-  { stage: 'Black Hangar', plan: 'img/carpa-3d.webp',
+  { stage: 'Black Hangar', plan: { 1: 'img/3d-universo-makina.webp', 2: 'img/3d-240kmh.webp' },
     cams: [
       { uid: 'makina-cenital', days: [1], c: 'azul', pos: 'Cenital cabina', cam: 'Black Micro G2', opt: '6mm', acc: ['Brazo grande'], at3d: [2.5, 0, 8], aim: [0, -90] },
       { uid: 'makina-general-1', days: [1], c: 'naranja', pos: 'General 1', cam: '', opt: '', at3d: [-1, -2.5, 3], aim: [35, -18] },
@@ -2658,6 +2797,33 @@ FEST.multicam = [
     },
     rider: [] },
 ];
+// Moodboard (01-12-2026, en Pau): referències visuals per a l'equip (Apps → Moodboard). Opcional: sense «mood», la fitxa no surt.
+// Imatges: `python3 mood.py <id> <fitxers o carpeta>` les deixa a img/mood/ (gran + miniatura .t.webp) i escriu les línies per enganxar aquí.
+// colors (opcional): [hex, nom] · sections: { name, note (opcional), imgs: [[nom del fitxer sense .webp, peu de foto, { v: 1 si és vídeo, url: enllaç a l'original }]] }
+// En Pau (01-12): el moodboard és de referències d'altres festivals (vídeo o foto), sense colors. Vídeo: GIF del doc «BLACKHANGAR x DURO - Media», p. 15, convertits a mp4.
+// Compte: entre parèntesis i sense «}» seguit de «;» (build_web.py llegeix FEST fins a l'últim d'aquests)
+FEST.mood = ({
+  sections: [
+    { name: 'Vídeo', note: 'Aftermovies de otros festivales. Estabilizador, movimientos suaves, la inmensidad de los escenarios y la gente en primer plano. Los que más me molan: Verknipt y Nacht Wacht.',
+      imgs: [
+        ['video-verknipt', 'Verknipt · Ziggo Dome 2025', { v: 1, url: 'https://www.youtube.com/watch?v=6NSlEuJJtDo' }],
+        ['video-nacht-wacht', 'Nacht Wacht · Rave of the Year, GelreDome', { v: 1, url: 'https://www.youtube.com/watch?v=Dxa7oQLLkhY' }],
+        ['video-klangkuenstler', 'Klangkuenstler · Outworld Madrid 2025', { v: 1, url: 'https://www.youtube.com/watch?v=CzJt3x0KtDM' }],
+        ['video-klangkuenstler-outworld-ams', 'Klangkuenstler · Outworld Amsterdam 2026 (documental)', { v: 1, url: 'https://www.youtube.com/watch?v=nSxMINO2rpE' }],
+        ['video-tegendraads', 'Tegendraads Indoor 2026', { v: 1, url: 'https://www.youtube.com/watch?v=Gf_4ZTDW1E0' }],
+        ['video-scandal', 'Scandal · Fantasm b2b Winson', { v: 1, url: 'https://www.youtube.com/watch?v=AzWUuYkbMnE' }],
+      ] },
+    { name: 'Foto', imgs: [] },  // el departament de foto hi posarà els seus referents (buida: surt «Aún no hay referencias»)
+  ],
+});
+// Fondo de pantalla (02-12-2026): Apps → «Fondo de pantalla» fa al mòbil una imatge per a la pantalla de bloqueig amb l'horari de cada dia.
+// Opcional: sense «wall» surt igual, amb els colors del tema. cards = fons de la targeta de cada dia (un color o dos, degradat);
+// top = imatge decorativa dins la targeta (a sobre, transparent); floor = imatge a baix de tot (entre la llanterna i la càmera)
+FEST.wall = ({
+  cards: [['#1d2fb4', '#0b1460'], ['#24262c', '#0f1013']],  // dissabte: el blau d'Universo Makina; diumenge: grafit com el 240 km/h
+  top: 'img/deco-dome.webp',
+  floor: 'img/deco-floor.webp',
+});
 /* ==== /FESTIVAL ==== */
 
 for (const [k, v] of Object.entries({ '--accent': FEST.accent, '--accent-rgb': FEST.accentRgb, '--accent-dim': FEST.accentDim, '--accent-deep': FEST.accentDeep, '--accent-ink': FEST.accentInk }))
@@ -5306,8 +5472,36 @@ const admOk = () => !!ADM_S && admExp(ADM_S) > Date.now();
 function admKeep(d) {
   ADM_S = d.session; ADM_WHO = d.who && d.who.k ? { k: String(d.who.k), n: cleanN(d.who.n), owner: !!d.who.owner } : null;
   try { if (ADM_WHO && String(ADM_S).startsWith('a.')) localStorage.setItem(ADMK, JSON.stringify({ s: ADM_S, exp: admExp(ADM_S), who: ADM_WHO })); } catch (e) {}
+  admTell();
 }
-function admForget() { ADM_S = null; ADM_WHO = null; try { localStorage.removeItem(ADMK); } catch (e) {} }
+function admForget() { ADM_S = null; ADM_WHO = null; try { localStorage.removeItem(ADMK); } catch (e) {} admTell(); }
+// (01-12) Entrar/sortir com a admin canvia el perfil de dalt i Ajustes: s'avisa amb un event (el nucli no crida les apps)
+function admTell() { try { document.dispatchEvent(new Event('midnight-adm')); } catch (e) {} }
+// Noms dels admins per a «¿Quién eres?» (GET /admin/names, com a molt un cop cada 10 min; es desa al mòbil)
+const ADMNK = 'midnight-admn-v1';
+let ADM_NAMES = [];
+try { const a = JSON.parse(localStorage.getItem(ADMNK) || 'null'); if (a && Array.isArray(a.users)) ADM_NAMES = a.users; } catch (e) {}
+let admNamesAt = 0;
+async function admNames() {
+  if (!PUSH || !PUSH.url || !ADMIN || Date.now() - admNamesAt < 10 * 60000) return ADM_NAMES;
+  admNamesAt = Date.now();
+  try {
+    const r = await fetchT(PUSH.url + '/admin/names', { cache: 'no-store' }, 10000);
+    const d = r.ok ? await r.json() : null;
+    if (d && Array.isArray(d.users)) {
+      ADM_NAMES = d.users.filter(u => u && typeof u.k === 'string' && /^[a-z0-9]{1,40}$/.test(u.k)).map(u => ({ k: u.k, n: cleanN(u.n) || u.k })).slice(0, 20);
+      try { localStorage.setItem(ADMNK, JSON.stringify({ users: ADM_NAMES })); } catch (e) {}
+      admTell();
+    }
+  } catch (e) {}
+  return ADM_NAMES;
+}
+// Sortir de la sessió d'admin en aquest aparell (des de «Cerrar sesión» o en triar un altre perfil)
+function admLogout() {
+  token = null; draft = null; admForget(); admWhoPaint();
+  document.getElementById('editor').hidden = true;
+  document.getElementById('pwForm').hidden = false;
+}
 // Codi d'equip (09-11): sessió que només obre l'app fora de dates (no edita). Es desa al mòbil (14 dies), per festival
 const GATEK = FEST.key + '-gate-v1';
 let APP_S = null;
@@ -5405,8 +5599,8 @@ async function adm(path, body) {
   }
   return d;
 }
-async function unlock(pw) {
-  const d = await adm('login', { pw, k: devK() });
+async function unlock(pw, u) {
+  const d = await adm('login', u ? { pw, u, k: devK() } : { pw, k: devK() });
   devKSet(d.k);
   admKeep(d);
   return d.session;
@@ -5594,7 +5788,8 @@ document.getElementById('pwForm').addEventListener('submit', async e => {
 // Sessió desada en aquest aparell: en obrir Organización s'entra directament (es comprova al servidor que encara val)
 let admResuming = false;
 async function admResume() {
-  if (admResuming || token || !admOk() || !ADM_WHO || !document.getElementById('editor').hidden || document.getElementById('admin').hidden) return;
+  if (admResuming || !admOk() || !ADM_WHO || !document.getElementById('editor').hidden || document.getElementById('admin').hidden) return;
+  if (token) return openEditor();  // acaba d'entrar des de «¿Quién eres?»
   admResuming = true;
   const msg = document.getElementById('pwMsg');
   msg.hidden = false; msg.textContent = `Entrando como ${ADM_WHO.n}…`;
@@ -5803,12 +5998,17 @@ document.getElementById('edClose').addEventListener('click', () => {
   if (dirty && !confirm('Tienes cambios sin publicar. ¿Salir y perderlos?')) return;
   if (!dirty && !confirm('¿Cerrar la sesión en este aparato? Para volver a entrar necesitarás la contraseña.')) return;
   clearDraft();
-  token = null; draft = null; admForget(); admWhoPaint();
-  document.getElementById('editor').hidden = true;
-  document.getElementById('pwForm').hidden = false;
+  admLogout();
 });
 
 // --- Usuaris d'organització (01-12-2026) ---
+function orgGrpPaint() {
+  const on = !!(ADMIN && admOk() && ADM_WHO);
+  document.getElementById('orgGrp').hidden = !on;
+  if (on) document.getElementById('orgGoD').textContent = `Has entrado como ${ADM_WHO.n}`;
+}
+document.addEventListener('midnight-adm', orgGrpPaint);
+orgGrpPaint();
 function admWhoPaint() {
   const el = document.getElementById('admWho'), on = !!(token && ADM_WHO);
   el.hidden = !on;
@@ -6937,7 +7137,14 @@ document.getElementById('pGlobal').addEventListener('click', e => {
 // --- «¿Quién eres?»: surt dins la pestanya Tareas mentre no hagis triat qui ets (triar el nom posa l'equip) ---
 var holaEl = document.getElementById('hola'), holaBody = document.getElementById('holaBody'), holaPick = '';
 var holaForce = false, holaDept = '';
-const needYo = () => holaForce || !taskOn() || !TASKS.people.length || !YO || YO === '-' || !person(YO);
+const admOnly = () => !!(admOk() && ADM_WHO) && !admTeam(ADM_WHO);  // admin sense nom a l'equip (Producción, Organización…)
+const needYo = () => holaForce || (!admOnly() && (!taskOn() || !TASKS.people.length || !YO || YO === '-' || !person(YO)));
+// (01-12, en Pau) Un sol pas: tries QUI ets; si el nom és d'un admin, et demana la contrasenya allà mateix. Sense contrasenya = lector
+const admOf = p => p ? ADM_NAMES.find(a => a.k === p.k || nk(a.n) === p.k || nk(a.n) === nk(p.n)) : null;  // persona de l'equip → el seu admin
+const admTeam = a => a ? TASKS.people.find(p => p.k === a.k || p.k === nk(a.n) || nk(p.n) === nk(a.n)) : null;  // admin → la seva persona
+const admCan = () => !!(ADMIN && PUSH && PUSH.url);
+var holaAdm = null;  // { k, n, pk }: el pas de la contrasenya
+const lockI = '<i class="hlock" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12"><rect x="5" y="10.5" width="14" height="9.5" rx="2" fill="currentColor"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></i>';
 const holaBtn = (v, t) => `<button class="btn" type="button" data-hola="${v}">${t}</button>`;
 function holaTeams(title, sub) {
   document.getElementById('holaT').textContent = title;
@@ -6952,15 +7159,29 @@ function holaPaint() {
   document.body.classList.toggle('needyo', needYo() || !!holaPick);
   const ppl = TASKS.people;
   if (holaPick) { holaKey = ''; return holaTeams(`${person(holaPick).n}, ¿de qué equipo eres?`, 'Para saber qué enseñarte.'); }
+  if (holaAdm) {
+    if (holaKey === 'adm:' + holaAdm.k) return;
+    holaKey = 'adm:' + holaAdm.k;
+    document.getElementById('holaT').textContent = `Hola, ${holaAdm.n.split(/\s+/)[0]}`;
+    document.getElementById('holaSub').textContent = 'Eres de la organización. Pon tu contraseña para editar el horario, los avisos y las tareas.';
+    holaBody.innerHTML = `<form class="holapw" id="holaPw" autocomplete="on">
+      <input type="text" name="username" autocomplete="username" value="${esc('Midnight · ' + holaAdm.n)}" class="kc-user" tabindex="-1" aria-hidden="true" readonly>
+      <input type="password" id="holaPwIn" name="password" autocomplete="current-password" placeholder="Contraseña de ${esc(holaAdm.n)}" aria-label="Contraseña de ${esc(holaAdm.n)}" required>
+      <button type="submit" class="btn primary">Entrar</button>
+      <p class="hint" id="holaPwMsg" hidden></p></form>
+      <div class="holagrid holamini">${holaAdm.pk ? holaBtn('v', 'Entrar sin contraseña (solo ver)') : ''}${holaBtn('b', '‹ Volver')}</div>`;
+    return;
+  }
   // Només repinta si ha canviat alguna cosa (no perdre el focus de VoiceOver)
-  const k = [PROF, YO, holaForce, holaDept, TASKS.updated, ppl.length, navigator.onLine].join('|');
+  const k = [PROF, YO, holaForce, holaDept, TASKS.updated, ppl.length, navigator.onLine, ADM_NAMES.map(a => a.k).join(), admOk() && ADM_WHO ? ADM_WHO.k : ''].join('|');
   if (k === holaKey) return;
   holaKey = k;
+  const admT = admCan() && ADM_NAMES.length ? `<div class="holagrid holamini holaorg">${ADM_NAMES.map(a => holaBtn('a:' + a.k, `${lockI}${html(a.n)}`)).join('')}</div>` : '';
   if (!ppl.length) {
-    if (!taskOn()) return holaTeams('¿De qué equipo eres?', 'Elígelo y, cuando la organización publique las tareas, aquí podrás elegir tu nombre.');
+    if (!taskOn()) { holaTeams('¿De qué equipo eres?', 'Elígelo y, cuando la organización publique las tareas, aquí podrás elegir tu nombre.'); if (admT) holaBody.insertAdjacentHTML('beforeend', `<p class="note holaorgh">¿Eres de la organización?</p>${admT}`); return; }
     document.getElementById('holaT').textContent = 'Aún no hay tareas';
     document.getElementById('holaSub').textContent = navigator.onLine ? 'Cuando la organización las publique, saldrán aquí.' : 'Sin conexión: se cargarán al volver la red.';
-    holaBody.innerHTML = '';
+    holaBody.innerHTML = admT ? `<p class="note holaorgh">¿Eres de la organización?</p>${admT}` : '';
     return;
   }
   document.getElementById('holaT').textContent = '¿Quién eres?';
@@ -6969,23 +7190,71 @@ function holaPaint() {
   if (!depts.some(d => d[0] === holaDept)) holaDept = PROF && depts.some(d => d[0] === PROF) ? PROF : (depts.find(d => d[2].length) || depts[0])[0];
   const [dv, dt, dp] = depts.find(d => d[0] === holaDept);
   const tabs = `<div class="holadept" role="group" aria-label="Departamento">${depts.map(([e, t, g]) => `<button type="button" data-hola="d:${e}" aria-pressed="${e === holaDept}">${t}${g.length ? `<small>${g.length}</small>` : ''}</button>`).join('')}</div>`;
-  const faces = dp.length ? `<div class="holafaces">${dp.map(p => `<button type="button" class="face${p.k === YO ? ' on' : ''}" data-hola="p:${p.k}" aria-pressed="${p.k === YO}"><b style="--h:${faceHue(p.k)}">${faceIn(p)}</b><span>${html(p.n.split(/\s+/)[0])}</span></button>`).join('')}</div>`
+  const faces = dp.length ? `<div class="holafaces">${dp.map(p => `<button type="button" class="face${p.k === YO ? ' on' : ''}" data-hola="p:${p.k}" aria-pressed="${p.k === YO}"><b style="--h:${faceHue(p.k)}">${faceIn(p)}${admCan() && admOf(p) ? lockI : ''}</b><span>${html(p.n.split(/\s+/)[0])}</span></button>`).join('')}</div>`
     : `<p class="note holaempty">Aún no hay nadie de ${html(dt)} en la lista. Lo añade la organización en «Equipo».</p><div class="holagrid holamini">${holaBtn('o:' + dv, `Entrar como ${html(dt)} (solo horarios)`)}</div>`;
+  const orgOnly = ADM_NAMES.filter(a => !admTeam(a));  // els que no són a l'equip (Producción, Organización); els altres surten amb la seva cara
   holaBody.innerHTML = tabs + faces
-    + `<div class="holagrid holamini">${holaForce && person(YO) ? holaBtn('x', `Seguir como ${html(person(YO).n)}`) : ''}${holaBtn('o:', 'Solo horarios, sin tareas')}</div>`;
+    + `<div class="holagrid holamini">${holaForce && person(YO) ? holaBtn('x', `Seguir como ${html(person(YO).n)}`) : ''}${holaBtn('o:', 'Solo horarios, sin tareas')}</div>`
+    + (admCan() && orgOnly.length ? `<p class="note holaorgh">¿Eres de la organización?</p><div class="holagrid holamini holaorg">${orgOnly.map(a => holaBtn('a:' + a.k, `${lockI}${html(a.n)}`)).join('')}</div>` : '');
 }
 const holaApply = () => { holaForce = false; paintWho(); paintYo(); renderPlan(true); renderTg(true); syncPush(); holaPick = ''; holaPaint(); scrollTo({ top: 0 }); };
+// Triar un altre perfil tanca la sessió d'admin d'aquest aparell (el perfil és qui ets); false = s'ha fet enrere
+function holaLeaveAdm(a) {
+  if (!(admOk() && ADM_WHO) || (a && a.k === ADM_WHO.k)) return true;
+  if (!confirm(`Saldrás de la sesión de ${ADM_WHO.n} (organización) en este aparato. ¿Seguir?`)) return false;
+  admLogout();
+  return true;
+}
+// Perfil d'un admin que ha entrat: la seva persona de l'equip; si no en té (Producción, Organización), l'equip amb el mateix nom o el que ja tenia
+function holaAdmProfile(a) {
+  const pe = person(a.pk) || admTeam(a);
+  if (pe) { if (pe.e && pe.e !== PROF) setProf(pe.e); setYo(pe.k); return; }
+  const t = TEAMS.find(([, l]) => nk(l) === nk(a.n));
+  setProf(t ? t[0] : PROF || 'prod'); setYo('');
+}
+holaBody.addEventListener('submit', async e => {
+  if (e.target.id !== 'holaPw' || !holaAdm) return;
+  e.preventDefault();
+  const a = holaAdm, inp = document.getElementById('holaPwIn'), msg = document.getElementById('holaPwMsg'), go = e.target.querySelector('button');
+  msg.hidden = false; msg.className = 'hint'; msg.textContent = 'Comprobando…'; go.disabled = true;
+  try {
+    token = await unlock(inp.value, a.k);
+    inp.value = '';
+    holaAdm = null; holaAdmProfile(a); holaApply();
+    toast(`<b>Has entrado como ${html(ADM_WHO ? ADM_WHO.n : a.n)}</b><br>La sesión se queda guardada en este aparato.`, 'info', null, 6000);
+  } catch (err) {
+    msg.className = 'hint bad';
+    msg.textContent = err.code === 'pw' ? `Esta no es la contraseña de ${a.n}.` : err.status === 429 ? 'Demasiados intentos. Espera 15 minutos y vuelve a probar.' : err.name === 'AbortError' || err instanceof TypeError ? 'Sin conexión con el servidor. Vuelve a probar en un momento.' : 'No se ha podido entrar (' + err.message + ').';
+    go.disabled = false;
+  }
+});
 holaBody.addEventListener('click', e => {
   const v = e.target.closest('[data-hola]')?.dataset.hola;
   if (!v) return;
   if (v === 'x') { holaForce = false; return holaPaint(); }
+  if (v === 'b') { holaAdm = null; holaKey = ''; return holaPaint(); }
+  if (v === 'v') { const pk = holaAdm && holaAdm.pk; holaAdm = null; holaKey = ''; if (!holaLeaveAdm(null)) return holaPaint(); const pe = person(pk); if (pe) { if (pe.e && pe.e !== PROF) setProf(pe.e); setYo(pk); } return holaApply(); }
+  if (v.startsWith('a:')) {
+    const a = ADM_NAMES.find(x => x.k === v.slice(2));
+    if (!a) return;
+    if (admOk() && ADM_WHO && ADM_WHO.k === a.k) { holaAdmProfile({ ...a, pk: '' }); return holaApply(); }  // ja hi ets
+    holaAdm = { k: a.k, n: a.n, pk: (admTeam(a) || {}).k || '' }; holaKey = ''; holaPaint();
+    return setTimeout(() => document.getElementById('holaPwIn')?.focus(), 50);
+  }
   if (v.startsWith('d:')) { holaDept = v.slice(2); return holaPaint(); }
-  if (v.startsWith('o:')) { setProf(v.slice(2)); setYo(''); holaApply(); return showTab('ahora'); }
-  if (v.startsWith('t:')) { setProf(v.slice(2)); if (holaPick) setYo(holaPick); return holaApply(); }
-  const k = v.slice(2), pe = person(k);
+  if (v.startsWith('o:')) { if (!holaLeaveAdm(null)) return; setProf(v.slice(2)); setYo(''); holaApply(); return showTab('ahora'); }
+  if (v.startsWith('t:')) { if (!holaLeaveAdm(null)) return; setProf(v.slice(2)); if (holaPick) setYo(holaPick); return holaApply(); }
+  const k = v.slice(2), pe = person(k), a = admCan() && admOf(pe);
+  // Nom d'un admin (p. ex. Pau): demana la contrasenya, si encara no ha entrat en aquest aparell
+  if (a && !(admOk() && ADM_WHO && ADM_WHO.k === a.k)) {
+    holaAdm = { k: a.k, n: a.n, pk: k }; holaKey = ''; holaPaint();
+    return setTimeout(() => document.getElementById('holaPwIn')?.focus(), 50);
+  }
+  if (!holaLeaveAdm(a)) return;
   if (pe && pe.e) { if (pe.e !== PROF) setProf(pe.e); setYo(k); return holaApply(); }
   holaPick = k; holaPaint();
 });
+document.addEventListener('midnight-adm', () => { paintWho.k = ''; paintWho(); if (!holaAdm) { holaKey = ''; holaPaint(); } });
 // Rodones amb la inicial (les fotos de perfil del 05-11 es van treure el mateix dia: no aportaven res, decisió d'en Pau)
 function faceIn(p) { return html(p.n.slice(0, 1).toUpperCase()); }
 const avSm = p => `<b class="avs" aria-hidden="true">${faceIn(p)}</b>`;
@@ -6996,22 +7265,26 @@ function avBy(name) { const k = nk(name || ''), p = k && (person(k) || TASKS.peo
 var whoReady = false;  // tick() hi passa abans que existeixin faceHue i companyia
 function paintWho() {
   if (!whoReady) return;
-  const pe = YO && YO !== '-' ? person(YO) : null;
-  const key = [PROF, YO, pe && pe.n].join('|');
+  const pe = YO && YO !== '-' ? person(YO) : null, ad = admOk() && ADM_WHO ? ADM_WHO : null, ao = ad && !pe ? ad : null;
+  const key = [PROF, YO, pe && pe.n, ad && ad.k].join('|');
   if (paintWho.k === key) return;
   paintWho.k = key;
   for (const el of document.querySelectorAll('.mwho')) {
     el.classList.toggle('none', !PROF);
     const av = el.querySelector('.mav');
+    el.classList.toggle('adm', !!ad);
     av.style.setProperty('--h', pe ? faceHue(pe.k) : 20);
-    if (pe) av.innerHTML = faceIn(pe); else if (PROF) av.textContent = '?'; else av.innerHTML = ICO.user;
-    el.querySelector('.mwn').textContent = pe ? pe.n.split(/\s+/)[0] : PROF ? (el.classList.contains('card') ? 'Elige tu nombre' : '¿Quién?') : el.classList.contains('card') ? 'Sin perfil' : 'Perfil';
-    el.querySelector('.mwd').textContent = PROF ? (el.classList.contains('big') ? WHO_L[PROF] : WHO_S[PROF]) : el.classList.contains('card') ? 'Solo horarios' : '';
-    el.setAttribute('aria-label', pe ? `Perfil: ${pe.n}, ${WHO_L[PROF] || ''}. Cambiar` : 'Elegir perfil');
+    if (pe) av.innerHTML = faceIn(pe); else if (ao) av.innerHTML = faceIn(ao); else if (PROF) av.textContent = '?'; else av.innerHTML = ICO.user;
+    el.querySelector('.mwn').textContent = pe ? pe.n.split(/\s+/)[0] : ao ? ao.n : PROF ? (el.classList.contains('card') ? 'Elige tu nombre' : '¿Quién?') : el.classList.contains('card') ? 'Sin perfil' : 'Perfil';
+    // Admin: «Vídeo · Admin» (o només «Admin» a la píndola petita)
+    const team = PROF ? (el.classList.contains('big') ? WHO_L[PROF] : WHO_S[PROF]) : el.classList.contains('card') ? 'Solo horarios' : '';
+    el.querySelector('.mwd').textContent = ad ? (el.classList.contains('big') && !ao && team ? team + ' · Admin' : 'Admin') : team;
+    el.setAttribute('aria-label', pe || ao ? `Perfil: ${(pe || ao).n}${ad ? ', admin' : ''}, ${WHO_L[PROF] || ''}. Cambiar` : 'Elegir perfil');
   }
 }
 for (const el of document.querySelectorAll('.mwho')) el.addEventListener('click', () => {
-  holaForce = true; holaPick = ''; showTab('equipo'); holaPaint(); scrollTo({ top: 0 });
+  holaForce = true; holaPick = ''; holaAdm = null; holaKey = ''; showTab('equipo'); holaPaint(); scrollTo({ top: 0 });
+  admNames();
 });
 // Fila de cares (com les apps de rodatge): la gent del meu equip; un toc i ets aquella persona
 const faceHue = k => parseInt(hash(k), 36) % 360;
@@ -7368,6 +7641,8 @@ function mc3dSc(sc, mdl) {
   const t = mdl.tent || sc.tent, scr = mdl.screen || [-t.len / 2 + 4, 0, 6], front = mdl.front != null ? mdl.front : scr[0] + 6, foh = mdl.foh || [t.len / 2 - 4, 0];
   return { ...sc, tent: { ...sc.tent, ...t }, stage: { ...sc.stage, h: 0 }, screen: { ...sc.screen, x: scr[0], z0: 0, h: scr[2] * 2 }, barrier: { ...sc.barrier, x: front + 1.5 }, foh: { ...sc.foh, x0: foh[0] - 2, x1: foh[0] + 2 } };
 }
+// (02-12) plan pot ser una imatge per dia ({ 1: …, 2: … }), com scene3d.model: amb 3D és la foto fixa del mateix disseny (es veu mentre carrega o si no hi ha WebGL)
+const mcPlan = s => !s.plan ? '' : typeof s.plan === 'string' ? s.plan : s.plan[mcDay + 1] || '';
 const mc3dModelUrl = sc => !sc.model ? '' : typeof sc.model === 'string' ? sc.model : sc.model[mcDay + 1] || '';
 const mc3dModels = {};
 function mc3dFetch(url) {
@@ -7531,7 +7806,10 @@ async function mc3dAttach() {
   const lb = wrap.querySelector('[data-mc3d="look"]'); if (lb) lb.textContent = look === 'plano' ? 'Vista noche' : 'Vista plano';
   mc3dCams(); mc3dEdPaint(); mc3dFoldPaint();
   if (mc3d.newPlace) { mc3d.newPlace = false; Object.assign(mc3d, mc3dHome()); }
-  if (!mc3dShown && !RM.matches) mc3dReveal(); else mc3dDraw();
+  const snap = box3.querySelector('img');  // si ja es veia la foto fixa del disseny, el 3D hi entra sense l'animació de traçar (no fa pampallugues)
+  const snapOn = !!(snap && snap.complete && snap.naturalWidth && !wrap.dataset.shown);
+  wrap.dataset.shown = 1; if (snapOn && !RM.matches) { mc3d.ren.domElement.classList.remove('mcfade'); void mc3d.ren.domElement.offsetWidth; mc3d.ren.domElement.classList.add('mcfade'); }
+  if (!mc3dShown && !RM.matches && !snapOn) mc3dReveal(); else mc3dDraw();
   mc3dShown = true;
 }
 // El primer cop que s'obre: la carpa es dibuixa d'un extrem a l'altre (un pla de tall que avança), com qui traça el plànol
@@ -7836,7 +8114,7 @@ function mcRender() {
     for (const r of s.rider || []) { let z = zones.find(x => x[0] === r.z); if (!z) zones.push(z = [r.z, []]); z[1].push(r); }
     return `<ul class="upnext mccams">
       <li class="grp"><b>${html(s.stage)}</b><span class="mcsum" data-mcsum="${html(s.stage)}"></span></li>
-      ${s.plan ? `<li class="mcplan"${s.scene3d ? ` data-scene="${html(s.stage)}"` : ''}><div class="mc3dbox"><img src="${html(s.plan)}" alt="${html(s.stage)}: dónde va cada cámara">${(s.cams || []).map((c, i) => c.at || s.scene3d ? `<button type="button" class="mcpin${c.at ? '' : ' nopos'}" data-mcid="${mcKey(c)}" style="${c.at ? `left:${+c.at[0]}%;top:${+c.at[1]}%;` : ''}--sc:${c.c ? mcCol(c.c) : 'var(--muted)'}" aria-label="${html(c.pos || c.cam)}">${i + 1}</button>` : '').join('')}</div>${s.scene3d ? `<p class="note mchint">Toca una cámara para ir a ella (otra vez: su ficha) · un dedo gira · dos dedos acercan y mueven · doble toque para volver.</p>
+      ${s.plan ? `<li class="mcplan"${s.scene3d ? ` data-scene="${html(s.stage)}"` : ''}><div class="mc3dbox">${mcPlan(s) ? `<img src="${html(mcPlan(s))}" alt="${html(s.stage)}: dónde va cada cámara">` : ''}${(s.cams || []).map((c, i) => c.at || s.scene3d ? `<button type="button" class="mcpin${c.at ? '' : ' nopos'}" data-mcid="${mcKey(c)}" style="${c.at ? `left:${+c.at[0]}%;top:${+c.at[1]}%;` : ''}--sc:${c.c ? mcCol(c.c) : 'var(--muted)'}" aria-label="${html(c.pos || c.cam)}">${i + 1}</button>` : '').join('')}</div>${s.scene3d ? `<p class="note mchint">Toca una cámara para ir a ella (otra vez: su ficha) · un dedo gira · dos dedos acercan y mueven · doble toque para volver.</p>
         <div class="mctools"><button type="button" class="btn" data-mc3d="fold">Ocultar 3D</button><button type="button" class="btn" data-mc3d="edit">Editar cámaras</button><button type="button" class="btn" data-mc3d="look">Vista plano</button><button type="button" class="btn" data-mc3d="home">Centrar</button></div>
         <div class="mced" hidden>
           <div class="edtabs mcsel" role="tablist" aria-label="Cámara">${(s.cams || []).map((c, i) => `<button type="button" role="tab" data-mcsel="${mcKey(c)}" style="--sc:${c.c ? mcCol(c.c) : 'var(--muted)'}"><i class="mcn">${i + 1}</i>${html(c.pos || c.cam)}</button>`).join('')}</div>
@@ -9032,8 +9310,279 @@ addEventListener('resize', () => { if (tqOn) { clearTimeout(tqShow.r); tqShow.r 
 PART_OK.add('tiempo');  // ha arrencat bé (XARXA DE SEGURETAT)
 // ==== /TIEMPO ====
 
+// ==== MOODBOARD ==== (01-12-2026, en Pau: referències visuals del festival a Apps)
+// Les dades són a FEST.mood (bloc del festival): paleta, seccions i imatges. Les imatges es preparen amb `python3 mood.py <id> <fitxers>`
+// (festivals/<id>/img/mood/<nom>.webp + <nom>.t.webp, la miniatura). Res al servidor d'avisos: són fitxers de la web i el service worker
+// guarda les que s'han vist (sense cobertura es veuen les que ja s'han obert). Sense FEST.mood, la fitxa no surt.
+const MD = FEST.mood && Array.isArray(FEST.mood.sections) && FEST.mood.sections.some(x => (x.imgs || []).length) ? FEST.mood : null;
+const mdSrc = (n, th) => 'img/mood/' + encodeURIComponent(n) + (th ? '.t' : '') + '.webp', mdVid = n => 'img/mood/' + encodeURIComponent(n) + '.mp4';
+const MDI = MD ? MD.sections.flatMap((x, si) => (x.imgs || []).map(([n, c, o]) => ({ n, c: c || '', s: x.name || '', si, v: !!(o && o.v), url: o && /^https:\/\//.test(o.url || '') ? o.url : '' }))) : [];
+const MDC = MD && Array.isArray(MD.colors) ? MD.colors.filter(c => /^#[0-9a-f]{3,8}$/i.test(c[0] || '')) : [];
+let mdSec = -1, mdCur = -1, mdShown = [];
+function mdTile() {
+  const tl = document.getElementById('tabMood');
+  tl.hidden = !MD;
+  if (!MD) return;
+  const secs = MD.sections.filter(x => (x.imgs || []).length).map(x => x.name).filter(Boolean);
+  document.getElementById('ap-md').textContent = `${MDI.length} referencias${secs.length ? ' · ' + secs.join(', ') : ''}`;
+  document.getElementById('ap-md-strip').innerHTML = MDC.slice(0, 5).map(c => `<i class="c" style="background:${c[0]}"></i>`).join('')
+    + MDI.slice(0, 3).map(x => `<img src="${mdSrc(x.n, 1)}" alt="" loading="lazy" decoding="async">`).join('');
+}
+// Vídeo i foto són dues pestanyes (en Pau, 01-12: «un moodboard vídeo i un moodboard foto»). Els vídeos es veuen sols a la graella,
+// com un GIF (en bucle, sense so), però només el que és a la pantalla: es baixa quan hi arriba (preload none) i es para quan en surt
+let mdIO = null;
+function mdPaint() {
+  if (!MD) return;
+  document.getElementById('mdNote').textContent = MD.note || '';
+  document.getElementById('mdLegC').hidden = !MDC.length;
+  document.getElementById('mdCols').innerHTML = MDC.map(c => `<button type="button" class="mdsw" data-hex="${c[0]}" style="--c:${c[0]}"><i></i><b>${esc(c[1] || '')}</b><span>${c[0]}</span></button>`).join('');
+  const secs = MD.sections.map((x, i) => ({ x, i }));
+  if (!secs[mdSec]) mdSec = Math.max(0, secs.findIndex(o => (o.x.imgs || []).length));
+  document.getElementById('mdChips').innerHTML = secs.length > 1 ? secs.map(o => `<button type="button" role="tab" data-si="${o.i}" aria-selected="${o.i === mdSec}">${esc(o.x.name || '')}<small>${(o.x.imgs || []).length}</small></button>`).join('') : '';
+  const o = secs[mdSec];
+  mdShown = MDI.filter(x => x.si === mdSec);
+  document.getElementById('mdList').innerHTML = (o.x.note ? `<p class="mdsn">${esc(o.x.note)}</p>` : '')
+    + (mdShown.length ? '<div class="mdgrid">' + mdShown.map((x, k) => `<figure class="mdit${x.v ? ' v' : ''}"><button type="button" data-k="${k}" aria-label="${esc(x.c || x.s)}">`
+      + (x.v ? `<video muted loop playsinline preload="none" poster="${mdSrc(x.n, 1)}" data-src="${mdVid(x.n)}"></video>` : `<img src="${mdSrc(x.n, 1)}" alt="" loading="lazy" decoding="async">`)
+      + `</button><figcaption><span>${esc(x.c)}</span>${x.url ? `<a class="mdyt" href="${esc(x.url)}" target="_blank" rel="noopener">${/youtu/.test(x.url) ? 'YouTube' : 'Ver'} ↗</a>` : ''}</figcaption></figure>`).join('') + '</div>'
+      : `<p class="mdempty">Aún no hay referencias de ${esc((o.x.name || '').toLowerCase())}.</p>`);
+  if (mdIO) mdIO.disconnect();
+  const vids = document.querySelectorAll('#mdList video');
+  if (!vids.length || !('IntersectionObserver' in window)) return;
+  mdIO = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target;
+    if (e.isIntersecting && mdCur < 0 && TAB === 'mood') { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); }
+    else v.pause();
+  }), { threshold: .5 });
+  vids.forEach(v => mdIO.observe(v));
+}
+// En obrir el visor o sortir de la pestanya, la graella es para (bateria); en tornar, es repinta i el que es veu torna a anar
+const mdGridStop = () => document.querySelectorAll('#mdList video').forEach(v => v.pause());
+function mdOpen(k) {
+  if (!mdShown[k]) return;
+  mdCur = k;
+  const x = mdShown[k], V = document.getElementById('mdV'), im = document.getElementById('mdImg'), vd = document.getElementById('mdVid'), a = document.getElementById('mdUrl');
+  // Primer la miniatura (ja és a la memòria), després la gran. Vídeo (GIF convertit): en bucle i sense so; sense xarxa queda el pòster
+  im.src = mdSrc(x.n, 1); im.alt = x.c || x.s;
+  const big = new Image(); big.onload = () => { if (mdCur === k) im.src = big.src; }; big.src = mdSrc(x.n);
+  vd.hidden = true; vd.pause(); vd.removeAttribute('src');
+  if (x.v) { vd.poster = mdSrc(x.n); vd.src = mdVid(x.n); vd.oncanplay = () => { if (mdCur === k) { vd.hidden = false; vd.play().catch(() => {}); } }; vd.load(); }
+  a.hidden = !x.url; if (x.url) a.href = x.url;
+  document.getElementById('mdN').textContent = `${x.s} · ${k + 1}/${mdShown.length}`;
+  document.getElementById('mdCap').textContent = x.c;
+  document.getElementById('mdPrev').hidden = k === 0; document.getElementById('mdNext').hidden = k === mdShown.length - 1;
+  mdGridStop();
+  if (V.hidden) { V.hidden = false; document.body.classList.add('locked'); anim(V, [{ opacity: 0 }, { opacity: 1 }], { duration: 180 }); }
+}
+function mdClose() {
+  const V = document.getElementById('mdV');
+  if (V.hidden) return;
+  V.hidden = true; document.body.classList.remove('locked'); mdCur = -1;
+  const vd = document.getElementById('mdVid'); vd.pause(); vd.removeAttribute('src'); vd.load();
+  if (TAB === 'mood') mdPaint();
+}
+const mdStep = d => { const k = mdCur + d; if (k >= 0 && k < mdShown.length) mdOpen(k); };
+document.getElementById('mdList').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) mdOpen(+b.dataset.k); });
+document.getElementById('mdChips').addEventListener('click', e => { const b = e.target.closest('[data-si]'); if (!b) return; mdSec = +b.dataset.si; mdPaint(); });
+document.getElementById('mdCols').addEventListener('click', async e => {
+  const b = e.target.closest('[data-hex]'); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.hex); toast(`Color copiado: ${b.dataset.hex}`, 'info', null, 2500); } catch (x) { toast(b.dataset.hex, 'info', null, 5000); }
+});
+document.getElementById('mdX').addEventListener('click', mdClose);
+document.getElementById('mdPrev').addEventListener('click', () => mdStep(-1));
+document.getElementById('mdNext').addEventListener('click', () => mdStep(1));
+document.addEventListener('keydown', e => { if (mdCur < 0) return; if (e.key === 'Escape') mdClose(); else if (e.key === 'ArrowLeft') mdStep(-1); else if (e.key === 'ArrowRight') mdStep(1); });
+// Lliscar: als costats passa d'imatge; avall tanca. Amb dos dits (zoom) no fa res
+let mdT = null;
+document.getElementById('mdV').addEventListener('touchstart', e => { mdT = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+document.getElementById('mdV').addEventListener('touchend', e => {
+  if (!mdT || e.touches.length || (window.visualViewport && visualViewport.scale > 1.05)) { mdT = null; return; }
+  const dx = e.changedTouches[0].clientX - mdT.x, dy = e.changedTouches[0].clientY - mdT.y; mdT = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) mdStep(dx < 0 ? 1 : -1);
+  else if (dy > 90 && dy > Math.abs(dx)) mdClose();
+}, { passive: true });
+document.getElementById('mood').addEventListener('click', e => { if (e.target.closest('.appback')) { mdClose(); mdGridStop(); } });
+document.getElementById('tabbar').addEventListener('click', () => { mdGridStop(); }, true);
+document.getElementById('tabMood').addEventListener('click', () => requestAnimationFrame(() => safe('mood', mdPaint)));
+document.addEventListener('visibilitychange', () => { if (document.hidden) mdGridStop(); });
+mdTile(); mdPaint();
+PART_OK.add('mood');  // ha arrencat bé (XARXA DE SEGURETAT)
+// ==== /MOODBOARD ====
+
+// ==== FONDO ==== (02-12-2026, en Pau: fons de pantalla de bloqueig amb l'horari de cada dia, a Apps)
+// Es dibuixa al mòbil amb <canvas>, amb l'horari d'ara (ALL, amb els canvis de l'organització) i els meus artistes en groc. Res al servidor.
+// Disseny (dissenyador gràfic + expert en fons d'iOS, 02-12): mida exacta de la pantalla; a dalt (0–27 %) res, que és on van el rellotge
+// i la data; targeta del dia; llista de 36 % a 81 % (a sota, les notificacions i la llanterna/càmera); peu petit entre els dos botons
+// amb l'hora en què s'ha fet (si l'horari canvia, se sap si el fons és vell). Opcional al festival: FEST.wall = { cards, top, floor }.
+const WP = FEST.wall || {};
+const WPF = { bg: '#050608', ink: '#f5f5f5', muted: '#9a9ca2', fav: '#f2b200' };
+let wpDay = -1, wpStage = '', wpBlob = null, wpUrl = '', wpSig = '', wpBusy = 0;
+const wpVar = (k, d) => (getComputedStyle(document.documentElement).getPropertyValue(k) || '').trim() || d;
+const wpImgs = {};
+const wpLoad = src => src ? (wpImgs[src] = wpImgs[src] || new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; })) : Promise.resolve(null);
+// Mida de la pantalla en píxels reals (a l'iPhone coincideix amb la nativa). Si no té sentit (ordinador), la d'un iPhone 15
+function wpSize() {
+  const dpr = window.devicePixelRatio || 1, a = Math.round(Math.min(screen.width, screen.height) * dpr), b = Math.round(Math.max(screen.width, screen.height) * dpr);
+  return a >= 640 && a <= 1600 && b / a > 1.6 && b / a < 2.4 ? [a, b] : [1179, 2556];
+}
+const wpDayName = d => DAYS[d].name || new Intl.DateTimeFormat(LOC, { timeZone: 'Europe/Madrid', weekday: 'long', day: 'numeric' }).format(DAYS[d].t0);
+const wpSets = d => ALL.filter(x => dayAt(x.a) === d && (!wpStage || x.s.id === wpStage));
+// Text que no hi cap: primer la lletra estreta, després més petit (fins a «min»), i al final dues línies o «…»
+function wpFit(c, txt, w, size, min, fams, lines) {
+  for (const f of fams) for (let s = size; s >= min; s -= 2) { c.font = `${f.w} ${s}px ${f.f}`; if (c.measureText(txt).width <= w) return { s, f, l: [txt] }; }
+  const f = fams[fams.length - 1]; c.font = `${f.w} ${min}px ${f.f}`;
+  if (lines > 1) {
+    const ws = txt.split(' '), l = [''];
+    for (const x of ws) { const t = l[l.length - 1] ? l[l.length - 1] + ' ' + x : x; if (c.measureText(t).width <= w || !l[l.length - 1]) l[l.length - 1] = t; else l.push(x); }
+    if (l.length <= lines) return { s: min, f, l };
+  }
+  let t = txt; while (t.length > 1 && c.measureText(t + '…').width > w) t = t.slice(0, -1);
+  return { s: min, f, l: [t.trim() + '…'] };
+}
+async function wpDraw(d) {
+  const [W, H] = wpSize(), k = W / 1179, h = H / k, fy = h / 2556;  // es dibuixa en una pantalla de 1179 d'ample i alçada h
+  const fTitle = wpVar('--title', wpVar('--display', 'sans-serif')), fMono = wpVar('--mono', wpVar('--body', 'monospace')), fCond = wpVar('--cond', fTitle), fBody = wpVar('--body', 'sans-serif');
+  const logoSrc = ((FEST.deco || {}).days || [])[d];
+  const [logo, top, floor] = await Promise.all([wpLoad(logoSrc), wpLoad(WP.top), wpLoad(WP.floor),
+    document.fonts ? Promise.all([`800 80px ${fTitle}`, `700 80px ${fCond}`, `500 40px ${fMono}`, `400 30px ${fMono}`].map(f => document.fonts.load(f, 'AÁ09').catch(() => {}))) : null]);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'); c.scale(k, k); c.textBaseline = 'alphabetic';
+  // Colors del tema fosc del festival (el fons de bloqueig sempre és fosc, encara que l'app estigui en mode clar)
+  const TH = FEST.theme || {}, ink = TH['--ink'] || WPF.ink, muted = TH['--muted'] || WPF.muted;
+  // Fons llis (el rellotge de vidre d'iOS refracta el que té darrere) i punts fins només de la targeta avall
+  c.fillStyle = TH['--bg'] || WPF.bg; c.fillRect(0, 0, 1179, h);
+  c.fillStyle = 'rgba(255,255,255,.06)';
+  for (let y = Math.round(700 * fy); y < h; y += 48) for (let x = 21; x < 1179; x += 48) { c.beginPath(); c.arc(x, y, 2.4, 0, 7); c.fill(); }
+  // Llum de terra a baix (darrere la llanterna i la càmera)
+  if (floor) { c.globalAlpha = .45; const fh = 1179 * floor.height / floor.width; c.drawImage(floor, 0, h - fh, 1179, fh); c.globalAlpha = 1; }
+  // Targeta del dia
+  const cy = 690 * fy, ch = 180, cx = 90, cw = 999;
+  const rr = (x, y, w, hh, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, hh, r); else c.rect(x, y, w, hh); };
+  const cc = (WP.cards || [])[d], cols = Array.isArray(cc) ? cc : cc ? [cc] : [TH['--panel'] || '#0f1013'];
+  const g = c.createLinearGradient(cx, cy, cx + cw * .4, cy + ch * 1.6); g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1] || cols[0]);
+  c.save(); rr(cx, cy, cw, ch, 9); c.fillStyle = g; c.fill(); c.clip();
+  if (top) { c.globalAlpha = .3; c.drawImage(top, cx, cy, cw, cw * top.height / top.width); c.globalAlpha = 1; }
+  c.restore();
+  rr(cx + 1, cy + 1, cw - 2, ch - 2, 9); c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.2)'; c.stroke();
+  const dn = wpDayName(d).toUpperCase(), hrs = `${hm(DAYS[d].t0)}–${hm(dayEnd(d))}`, stn = wpStage ? STAGE[wpStage].name : '';
+  c.fillStyle = ink;
+  if (logo) {
+    const lh = Math.min(120, 330 * logo.height / logo.width), lw = lh * logo.width / logo.height;
+    c.drawImage(logo, cx + 30, cy + (ch - lh) / 2, lw, lh);
+    const tx = cx + cw - 34; c.textAlign = 'right';
+    const r1 = wpFit(c, dn + ' ↓', cw - lw - 100, 40, 28, [{ w: 500, f: fMono }], 1); c.font = `${r1.f.w} ${r1.s}px ${r1.f.f}`; c.fillText(r1.l[0], tx, cy + 82);
+    c.font = `400 28px ${fMono}`; c.fillStyle = 'rgba(255,255,255,.72)'; c.fillText(stn ? `${hrs} · ${stn.toUpperCase()}` : hrs, tx, cy + 126);
+  } else {
+    c.textAlign = 'left';
+    c.font = `500 26px ${fMono}`; c.fillStyle = 'rgba(255,255,255,.72)'; c.fillText(`${FEST.name} · ${hrs}${stn ? ' · ' + stn : ''}`.toUpperCase(), cx + 34, cy + 52);
+    const r1 = wpFit(c, dn, cw - 68, 96, 56, [{ w: 800, f: fTitle }, { w: 700, f: fCond }], 1); c.font = `${r1.f.w} ${r1.s}px ${r1.f.f}`; c.fillStyle = ink; c.fillText(r1.l[0], cx + 34, cy + 146);
+  }
+  // Llista: l'artista és el més gran; l'hora d'inici a l'esquerra, en mono
+  const L = wpSets(d), n = L.length, y0 = 910 * fy, y1 = 2070 * fy, av = y1 - y0;
+  const multi = STAGES.length > 1 && !wpStage;
+  // Molts sets (més de ~16 en un escenari): dues columnes, més petites (és l'únic cas per sota de la mida mínima del dissenyador)
+  const ncol = n > 16 ? 2 : 1, rows = Math.ceil(n / ncol), colW = ncol === 2 ? 489 : 999;
+  const pitch = rows ? Math.max(Math.min(av / rows, 190), Math.min(92, av / rows)) : 0, two = ncol === 1 && pitch >= 130;
+  const aS = ncol === 2 ? Math.max(26, Math.min(44, pitch * .5)) : two ? Math.min(80, pitch * .42) : Math.max(Math.min(64, pitch * .56), Math.min(46, pitch * .6));
+  const tS = ncol === 2 ? Math.min(28, pitch * .4) : two ? Math.round(aS * .58) : Math.min(38, pitch * .4);
+  const fams = [{ w: 800, f: fTitle }, { w: 700, f: fCond }];
+  const stCol = s => /^#/.test(s.color || '') ? s.color : muted;
+  c.textAlign = 'left';
+  L.forEach((x, i) => {
+    const cn = Math.floor(i / rows), ri = i % rows, x0 = 90 + cn * (colW + 21), ry = y0 + ri * pitch, fav = favs.has(x.id), col = fav ? WPF.fav : ink;
+    const tx = x0 + 24, ax = ncol === 2 ? tx + Math.round(tS * 3.9) : 332, aw = x0 + colW - ax;  // a l'esquerra, la barra de color (6 px)
+    if (ri) { c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(x0, ry, colW, 2); }
+    // Barra de l'esquerra: groc si és dels meus; si no, l'escenari (diversos escenaris) o la importància
+    const bar = fav ? WPF.fav : multi ? stCol(x.s) : IMPC && x.t ? wpVar('--t' + x.t, '') : '';
+    if (bar) { c.fillStyle = bar; c.fillRect(x0, ry + pitch * .16, 6, pitch * .68); }
+    const nm = String(x.n).toUpperCase(), sub = (x.sub || '').toUpperCase();
+    const r = wpFit(c, nm, aw, Math.round(aS), Math.min(ncol === 2 ? 26 : 46, Math.round(aS)), fams, two ? 2 : 1);
+    const lh = r.s * 1.02, extra = two && sub ? 40 : 0, blockH = r.l.length * lh + extra;
+    let by = ry + (pitch - blockH) / 2 + r.s * .8;
+    c.fillStyle = col; c.font = `${r.f.w} ${r.s}px ${r.f.f}`;
+    r.l.forEach((t, j) => c.fillText(t, ax, by + j * lh));
+    const tb = by;
+    if (sub) {
+      if (two) { c.font = `400 30px ${fMono}`; c.fillStyle = fav ? 'rgba(242,178,0,.75)' : muted; c.fillText(wpFit(c, sub, aw, 30, 26, [{ w: 400, f: fMono }], 1).l[0], ax, by + (r.l.length - 1) * lh + 44); }
+      else { c.font = `${r.f.w} ${r.s}px ${r.f.f}`; const used = c.measureText(r.l[0]).width + 18; c.font = `400 26px ${fMono}`;
+        if (used + c.measureText(sub).width <= aw) { c.fillStyle = fav ? 'rgba(242,178,0,.75)' : muted; c.fillText(sub, ax + used, tb); } }
+    }
+    // Hora: la d'inici; la de final només als sets llargs (2 h o més) i a l'últim
+    c.font = `500 ${Math.round(tS)}px ${fMono}`; c.fillStyle = col; c.fillText(hm(x.a), tx, tb);
+    const showEnd = x.b - x.a >= 2 * 3600000 || i === n - 1;
+    if (multi) { c.font = `500 22px ${fMono}`; c.fillStyle = stCol(x.s); c.fillText(wpFit(c, x.s.name.toUpperCase(), ax - tx - 14, 22, 18, [{ w: 500, f: fMono }], 1).l[0], tx, tb - tS - 6); }
+    if (showEnd && pitch >= 110) { c.font = `400 26px ${fMono}`; c.fillStyle = muted; c.fillText('–' + hm(x.b), tx, tb + 36); }
+  });
+  if (!n) { c.font = `500 30px ${fMono}`; c.fillStyle = muted; c.fillText('—', 90, y0 + 60); }
+  // Creus a les quatre puntes de la llista, com al cartell
+  c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 4;
+  const ye = y0 + Math.max(1, rows) * pitch;
+  for (const [px, py] of [[90, y0 - 16], [1089, y0 - 16], [90, ye + 16], [1089, ye + 16]]) { c.beginPath(); c.moveTo(px - 16, py); c.lineTo(px + 16, py); c.moveTo(px, py - 16); c.lineTo(px, py + 16); c.stroke(); }
+  // Peu, entre la llanterna i la càmera: festival i quan s'ha fet
+  c.textAlign = 'center'; c.font = `500 24px ${fMono}`; c.fillStyle = 'rgba(255,255,255,.55)';
+  const stamp = new Intl.DateTimeFormat(LOC, { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(Date.now()).replace(',', '');
+  c.fillText(wpFit(c, `MIDNIGHT · ${FEST.name}`.toUpperCase(), 460, 24, 18, [{ w: 500, f: fMono }], 1).l[0], 590, 2300 * fy);
+  c.fillText(`${dn} · ACT. ${stamp}`, 590, 2340 * fy);
+  return cv;
+}
+// Pinta la pestanya: tria de dia (i d'escenari si n'hi ha diversos), vista prèvia i el fitxer preparat (així «Guardar» respon a l'instant:
+// iOS només deixa compartir just després del toc)
+async function wpPaint() {
+  const days = DAYS.map(x => x.d);
+  if (wpDay < 0 || wpDay >= NDAYS) wpDay = autoDay(now());
+  document.getElementById('wpDays').innerHTML = NDAYS > 1 ? days.map(d => `<button type="button" role="tab" data-d="${d}" aria-selected="${d === wpDay}">${esc(wpDayName(d))}</button>`).join('') : '';
+  // Diversos escenaris: «Todos» només si hi caben (14 sets o menys); si no, un fons per escenari
+  const many = STAGES.length > 1 && ALL.filter(x => dayAt(x.a) === wpDay).length > 14;
+  if (many && !wpStage) wpStage = STAGES[0].id;
+  document.getElementById('wpStages').innerHTML = STAGES.length > 1 ? [...(many ? [] : [['', 'Todos']]), ...STAGES.map(s => [s.id, s.name])].map(([id, nm]) => `<button type="button" role="tab" data-st="${esc(id)}" aria-selected="${id === wpStage}">${esc(nm)}</button>`).join('') : '';
+  document.getElementById('wpMockD').textContent = new Intl.DateTimeFormat(LOC, { timeZone: 'Europe/Madrid', weekday: 'short', day: 'numeric', month: 'short' }).format(DAYS[wpDay].t0);
+  document.getElementById('wpFav').hidden = !wpSets(wpDay).some(x => favs.has(x.id));
+  const sig = JSON.stringify([wpDay, wpStage, wpSize(), wpSets(wpDay).map(x => [x.a, x.b, x.n, x.sub, x.t, favs.has(x.id)]), Math.floor(Date.now() / 60000)]);
+  if (sig === wpSig && wpBlob) return;
+  wpSig = sig;
+  const my = ++wpBusy, go = document.getElementById('wpGo');
+  go.disabled = true;
+  const cv = await wpDraw(wpDay);
+  const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+  if (my !== wpBusy || !blob) return;
+  wpBlob = blob;
+  if (wpUrl) URL.revokeObjectURL(wpUrl);
+  wpUrl = URL.createObjectURL(blob);
+  document.getElementById('wpImg').src = wpUrl;
+  go.disabled = false;
+}
+const wpName = () => `horario-${FEST.key}-${(wpDayName(wpDay) || 'dia').toLowerCase().normalize('NFD').replace(/[^\w]+/g, '-').replace(/-+$/, '')}.png`;
+// Desar: el full de compartir d'iOS («Guardar imagen» = a Fotos). Només amb el fitxer (amb títol o text, iOS amaga «Guardar imagen»).
+// Si no es pot, la imatge a pantalla completa: mantenir-la premuda → «Guardar en Fotos»
+async function wpSave() {
+  if (!wpBlob) return;
+  const f = new File([wpBlob], wpName(), { type: 'image/png' });
+  if (navigator.canShare && navigator.share) {
+    try { if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const V = document.getElementById('wpV'), a = document.getElementById('wpDl');
+  document.getElementById('wpBig').src = wpUrl;
+  a.href = wpUrl; a.download = wpName(); a.hidden = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  V.hidden = false; document.body.classList.add('locked');
+}
+function wpClose() { document.getElementById('wpV').hidden = true; document.body.classList.remove('locked'); }
+function wpTile() {
+  document.getElementById('ap-wp-days').innerHTML = DAYS.map(x => `<i>${esc((wpDayName(x.d).split(' ')[0] || '').slice(0, 3))}</i>`).join('');
+}
+document.getElementById('wpDays').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; wpDay = +b.dataset.d; wpPaint(); });
+document.getElementById('wpStages').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; wpStage = b.dataset.st; wpPaint(); });
+document.getElementById('wpGo').addEventListener('click', wpSave);
+document.getElementById('wpX').addEventListener('click', wpClose);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('wpV').hidden) wpClose(); });
+document.getElementById('fondo').addEventListener('click', e => { if (e.target.closest('.appback')) wpClose(); });
+document.getElementById('tabFondo').addEventListener('click', () => requestAnimationFrame(() => safe('fondo', () => wpPaint().catch(e => appErr(e, 'fondo')))));
+wpTile();
+PART_OK.add('fondo');  // ha arrencat bé (XARXA DE SEGURETAT)
+// ==== /FONDO ====
+
 // ==== APPS ==== (hub, des del 04-11-2026: a baix només Horarios · Tareas · Apps · Ajustes)
-const APP_TABS = ['sol', 'tiempo', 'multi', 'mapa'];
+const APP_TABS = ['sol', 'tiempo', 'multi', 'mapa', 'mood', 'fondo'];
 for (const id of APP_TABS) { const sec = document.getElementById(id); if (sec) sec.insertAdjacentHTML('afterbegin', '<button class="appback" type="button">‹ Apps</button>'); }
 document.addEventListener('click', e => { if (e.target.closest('.appback')) showTab('apps'); });
 document.getElementById('apps').addEventListener('click', e => {

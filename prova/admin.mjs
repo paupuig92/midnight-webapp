@@ -153,6 +153,39 @@ ok(GH.commits[GH.commits.length - 1].msg === 'Pau: Tareas del equipo' && tk.byN 
 await pau.click('#edClose'); await pau.waitForTimeout(500);
 ok(await pau.locator('#pwForm').isVisible() && !(await pau.evaluate(() => localStorage.getItem('midnight-adm-v1'))), 'en tancar la sessió, cal tornar a posar la contrasenya');
 
+// 8. (01-12) Un sol pas: «¿Quién eres?» → si el nom és d'un admin, la contrasenya allà mateix; sense contrasenya, lector
+const nou = await device('nou', 'iPhone 13');
+await nou.evaluate(() => showTab('ajustes')); await nou.waitForTimeout(300);
+ok(!(await nou.locator('#orgGrp').isVisible()), 'a Ajustes ja no hi ha la targeta «Admin» genèrica');
+await nou.click('#cwho'); await nou.waitForTimeout(1200);
+const holaTxt = await text(nou, '#holaBody');
+ok(/¿Eres de la organización\?/.test(holaTxt) && /Producción/.test(holaTxt) && /Organización/.test(holaTxt), 'a «¿Quién eres?» surten Producción i Organización (amb cadenat)');
+await nou.click('[data-hola="d:video"]').catch(() => {});
+ok((await nou.locator('[data-hola="p:pau"] .hlock').count()) === 1 && (await nou.locator('[data-hola="p:wari"] .hlock').count()) === 0, 'Pau (admin) té cadenat a la seva cara; Wari (lector) no');
+await shot(nou, '7-qui-ets-amb-admins.png');
+await nou.click('[data-hola="p:pau"]'); await nou.waitForSelector('#holaPwIn');
+ok(/Hola, Pau/i.test(await text(nou, '#holaT')), 'tocant Pau demana la contrasenya allà mateix');
+await nou.fill('#holaPwIn', 'prod-pass-2026'); await nou.click('#holaPw button[type=submit]'); await nou.waitForTimeout(800);
+ok(/no es la contraseña de Pau/.test(await text(nou, '#holaPwMsg')), 'la contrasenya de Producción no serveix per entrar com a Pau');
+await shot(nou, '8-contrasenya-allà-mateix.png');
+await nou.click('[data-hola="v"]'); await nou.waitForTimeout(500);
+await nou.evaluate(() => showTab('ajustes')); await nou.waitForTimeout(300);
+ok(await nou.evaluate(() => YO === 'pau' && !admOk()) && !/Admin/i.test(await text(nou, '#cwho')), '«Entrar sin contraseña»: és Pau però només lector');
+await nou.click('#cwho'); await nou.waitForTimeout(800);
+await nou.click('[data-hola="a:produccion"]'); await nou.waitForSelector('#holaPwIn');
+await nou.fill('#holaPwIn', 'prod-pass-2026'); await nou.click('#holaPw button[type=submit]'); await nou.waitForTimeout(1200);
+ok(await nou.evaluate(() => admOk() && ADM_WHO.k === 'produccion'), 'Producción tria el seu nom, posa la contrasenya i entra');
+await nou.evaluate(() => showTab('ajustes')); await nou.waitForTimeout(400);
+ok(/Producción/.test(await text(nou, '#cwho')) && /Admin/i.test(await text(nou, '#cwho')) && await nou.locator('#orgGrp').isVisible() && /Has entrado como Producción/.test(await text(nou, '#orgGrp')), 'el perfil diu «Producción · Admin» i Ajustes porta a Organización');
+await shot(nou, '9-perfil-produccion-admin.png');
+await nou.evaluate(() => document.querySelectorAll('#toasts .toast button').forEach(b => b.click())); await nou.click('#orgGo'); await nou.waitForSelector('#editor:not([hidden])', { timeout: 8000 }).catch(() => {});
+ok(await nou.locator('#editor').isVisible() && /Producción/.test(await text(nou, '#admWho')), 'des d\'Ajustes entra directe a l\'editor, sense tornar a posar la contrasenya');
+await nou.evaluate(() => showTab('ajustes')); await nou.waitForTimeout(300);
+await nou.click('#cwho'); await nou.waitForTimeout(800);
+await nou.click('[data-hola="d:video"]').catch(() => {});
+await nou.click('[data-hola="p:wari"]'); await nou.waitForTimeout(800);
+ok(await nou.evaluate(() => YO === 'wari' && !admOk() && !localStorage.getItem('midnight-adm-v1')), 'triar un altre perfil (lector) tanca la sessió d\'admin d\'aquest aparell');
+
 ok(!errs.length, 'cap error de JavaScript' + (errs.length ? ': ' + errs.join(' | ') : ''));
 console.log(`\n${n - fail}/${n} proves bé`);
 await b.close(); await mf.dispose(); srv.close(); process.exit(fail ? 1 : 0);

@@ -904,7 +904,8 @@ export default {
         if (rl.error) return json(rl, 429, origin);
         if (env.APP_CODE && await sameText(pw, env.APP_CODE)) { const exp = Date.now() + APP_SESSION; return json({ session: `c.${exp}.${await signApp(env, exp)}`, role: 'team', exp, k: await devPass(env) }, 200, origin); }
         const u = await admByPw(env, pw);
-        if (u) return json({ ...(await admSession(env, u)), role: 'admin', k: await devPass(env) }, 200, origin);
+        // (01-12) Si l'app diu QUI entra (u = clau de l'usuari), la contrasenya ha de ser d'aquell usuari
+        if (u && (!b.u || String(b.u) === u.k)) return json({ ...(await admSession(env, u)), role: 'admin', k: await devPass(env) }, 200, origin);
         await loginFail(env);
         return json({ error: 'pw' }, 401, origin);
       }
@@ -991,6 +992,14 @@ export default {
         if (!env.SEND_KEY || !(await sameText(req.headers.get('x-send-key') || '', env.SEND_KEY))) return json({ error: 'forbidden' }, 403);
         return json(await callStore(env, '/debug', {}));
       }
+      // (01-12) Noms dels admins (Pau, Producción, Organización…) per a «¿Quién eres?»: tries qui ets i, si és un admin, poses la contrasenya.
+      // Només noms (com l'equip de tasks.json); la contrasenya continua sent l'única cosa que obre l'editor
+      if (req.method === 'GET' && url.pathname === '/admin/names') {
+        const rl = await callStore(env, '/rl', lim('doc'));
+        if (rl.error) return json(rl, 429, origin);
+        const users = ((await callStore(env, '/admlist', {})).users || []).map(u => ({ k: u.k, n: u.n }));
+        return json({ users }, 200, origin);
+      }
       // Editor de l'organització
       if (req.method === 'POST' && url.pathname.startsWith('/admin/')) {
         if (!env.ADMIN_PW || !env.GH_TOKEN) return json({ error: 'off' }, 503, origin);
@@ -1001,7 +1010,7 @@ export default {
           const rl = await loginGuard(env, lim('login'), b.k);
           if (rl.error) return json(rl, 429, origin);
           const u = await admByPw(env, String(b.pw || ''));
-          if (!u) { await loginFail(env); return json({ error: 'pw' }, 401, origin); }
+          if (!u || (b.u && String(b.u) !== u.k)) { await loginFail(env); return json({ error: 'pw' }, 401, origin); }
           return json({ ...(await admSession(env, u)), k: await devPass(env) }, 200, origin);
         }
         const rl = await callStore(env, '/rl', lim('admin'));
