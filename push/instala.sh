@@ -90,24 +90,15 @@ fi
 cf -X PUT -H 'content-type: application/json' --data '[{"cron":"* * * * *"}]' "$API/accounts/$ACCT/workers/scripts/$NAME/schedules" | ok
 echo "ok cada minut"
 
-# Adreça pública (*.workers.dev)
-cf -X POST -H 'content-type: application/json' --data '{"enabled":true}' "$API/accounts/$ACCT/workers/scripts/$NAME/subdomain" >/dev/null || true
+# Adreça de reserva (*.workers.dev). Des del 02-12-2026 (en Pau) està APAGADA: l'app només parla amb el domini propi,
+# que té la regla gratuïta de límit de peticions. Només s'encén sola si el domini propi no respon (vegeu el final).
+cf -X POST -H 'content-type: application/json' --data '{"enabled":false,"previews_enabled":false}' "$API/accounts/$ACCT/workers/scripts/$NAME/subdomain" >/dev/null || true
 URL="https://$NAME.$SUB.workers.dev"
-python3 -I -c 'import json,sys; v=json.load(open(sys.argv[1])); json.dump({"url": sys.argv[2], "public": v["public"]}, open(sys.argv[3], "w"))' $CONF/vapid.json $URL $CONF/push.json
-chmod 600 $CONF/push.json
-echo "ok adreça: $URL"
-resp=""
-for i in {1..12}; do
-  if curl -sS "$URL/" 2>/dev/null | grep -q midnight-push; then echo "ok el servidor respon"; resp=1; break; fi
-  sleep 5
-done
-[[ -n $resp ]] || echo "Instal·lat, però encara no respon (pot trigar un minut)."
 
 # Domini propi (18-11-2026): https://push.midnightgroup.app. Sota el domini propi Cloudflare hi pot posar una regla
-# gratuïta de límit de peticions (a *.workers.dev no es pot). L'adreça de workers.dev continua funcionant: els mòbils
-# que encara tenen la versió d'abans de l'app hi segueixen parlant.
-# Només es fa servir a la web si respon de veritat: si no (falta el permís al token, o el certificat encara s'està fent),
-# tot queda com abans amb workers.dev i n'hi ha prou de tornar a executar aquest script més tard.
+# gratuïta de límit de peticions (a *.workers.dev no es pot; regla «Limite servidor avisos (push)», 100 peticions / 10 s per IP).
+# Si no respon (falta el permís al token, o el certificat encara s'està fent), s'encén workers.dev de reserva perquè res es trenqui
+# i n'hi ha prou de tornar a executar aquest script més tard.
 DOM=push.midnightgroup.app
 ZONE=$(cf "$API/zones?name=midnightgroup.app" 2>/dev/null | val 'd["result"][0]["id"] if d.get("result") else ""' 2>/dev/null || true)
 if [[ -n $ZONE ]]; then
@@ -125,4 +116,12 @@ for i in {1..6}; do
   fi
   sleep 5
 done
-echo "El domini propi encara no respon: l'app continua amb $URL (res trencat)."
+echo "El domini propi encara no respon: encenc workers.dev de reserva ($URL)."
+cf -X POST -H 'content-type: application/json' --data '{"enabled":true}' "$API/accounts/$ACCT/workers/scripts/$NAME/subdomain" >/dev/null || true
+python3 -I -c 'import json,sys; v=json.load(open(sys.argv[1])); json.dump({"url": sys.argv[2], "public": v["public"]}, open(sys.argv[3], "w"))' $CONF/vapid.json $URL $CONF/push.json
+chmod 600 $CONF/push.json
+for i in {1..12}; do
+  if curl -sS "$URL/" 2>/dev/null | grep -q midnight-push; then echo "ok el servidor respon a $URL (torna a executar l'script més tard per passar al domini propi)"; exit 0; fi
+  sleep 5
+done
+echo "Instal·lat, però encara no respon (pot trigar un minut)."
