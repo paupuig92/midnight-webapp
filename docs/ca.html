@@ -1782,6 +1782,33 @@ body[data-tab="mood"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 
 .mdcap span { font: 600 12px/1.2 var(--mono, ui-monospace, monospace); letter-spacing: .06em; text-transform: uppercase; opacity: .7; }
 .mdcap p { margin: 4px 0 0; font-size: var(--fs-m); line-height: 1.35; }
 .mdcap p:empty { display: none; }
+/* Fondo de pantalla (02-12-2026): l'horari del dia per a la pantalla de bloqueig, fet al mòbil amb canvas */
+#apps .apptile.wp { order: 4; }
+.apptile .wpdays { grid-area: big; display: flex; gap: 6px; margin-top: 10px; }
+.wpdays i { flex: none; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; font: 600 11px/1 var(--mono, ui-monospace, monospace); font-style: normal; letter-spacing: .06em; text-transform: uppercase; }
+body:not([data-tab="fondo"]) #fondo { display: none !important; }
+body[data-tab="fondo"] .wrap > :not(#fondo) { display: none !important; }
+body[data-tab="fondo"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 56px); }
+#wpStages:empty, #wpDays:empty { display: none; }
+.wpprev { position: relative; width: min(56vw, 270px); aspect-ratio: 1179 / 2556; margin: 14px auto 8px; border-radius: 26px; overflow: hidden; background: #000; box-shadow: 0 0 0 1px var(--line), 0 12px 40px rgba(0,0,0,.35); container-type: inline-size; }
+.wpprev img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.wpprev img:not([src]) { visibility: hidden; }
+.wpmock { position: absolute; inset: 0; pointer-events: none; color: rgba(255,255,255,.88); font-family: -apple-system, "SF Pro Display", system-ui, sans-serif; }
+.wpmock .wpd { position: absolute; left: 0; right: 0; top: 9.8%; text-align: center; font-size: 5.4cqw; font-weight: 600; }
+.wpmock .wpc { position: absolute; left: 0; right: 0; top: 12.2%; text-align: center; font-size: 24cqw; font-weight: 700; line-height: 1; letter-spacing: -.02em; opacity: .55; }
+.wpmock .wpb { position: absolute; top: 87.4%; width: 15.3%; aspect-ratio: 1; border-radius: 50%; background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+.wpmock .wpb.l { left: 12.6%; } .wpmock .wpb.r { right: 12.6%; }
+.wpgo { display: flex; width: 100%; min-height: 50px; margin-top: 12px; font-size: var(--fs-m); }
+.wpsteps { margin: 16px 0 0; padding-left: 22px; color: var(--muted); font-size: var(--fs-s); line-height: 1.45; }
+.wpsteps li { margin: 4px 0; }
+.wpsteps b { color: var(--ink); font-weight: 600; }
+.wpv { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: #000; padding-top: calc(env(safe-area-inset-top, 0px) + 62px); }
+.wpv[hidden] { display: none; }
+.wpv img { flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; -webkit-touch-callout: default; }
+.wpv .mdcap { position: static; padding-top: 14px; background: none; }
+.wpv button { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; cursor: pointer; }
+.wpv .mdcap { text-align: center; }
+.wpv .mdurl[hidden] { display: none; }
 .tqwindy { margin-top: 14px; }
 /* Claqueta: pantalla negra amb el timecode en gran; el destell la posa blanca 2 fotogrames */
 .tcs { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
@@ -1990,6 +2017,7 @@ body[data-tab="mood"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 
     <div class="appgrid">
       <button type="button" class="apptile w tc" data-app="tc" style="--ac:#f5f5f5"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3.5 10h17v9.5a1.5 1.5 0 01-1.5 1.5H5a1.5 1.5 0 01-1.5-1.5z M3.2 9.6l-.6-3a1.5 1.5 0 011.2-1.8l13.6-2.6a1.5 1.5 0 011.8 1.2l.6 3z M7.5 4.6l2.6 4 M12.5 3.6l2.6 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><b>Timecode</b><span class="big mono" id="ap-tc-big">00:00:00<small>:00</small></span><small>Hora real amb fotogrames, flaix i xiulet per sincronitzar càmeres</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       <button type="button" class="apptile" data-tab="tiempo" id="tabTiempo" style="--ac:#4b9bff"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 18.5h10.2a4.3 4.3 0 00.6-8.6A6 6 0 006.4 11a3.8 3.8 0 00.6 7.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>Tiempo</b><span class="big" id="ap-tiempo-big">—</span><small id="ap-tiempo">Lluvia: radar y previsión</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+      <button type="button" class="apptile w wp" data-tab="fondo" id="tabFondo" style="--ac:#9aa4ff"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5h5M9.5 13h5M9.5 16.5h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>Fons de pantalla</b><span class="wpdays" id="ap-wp-days" aria-hidden="true"></span><small id="ap-wp">L’horari de cada dia a la pantalla de bloqueig</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       <button type="button" class="apptile w md" data-tab="mood" id="tabMood" hidden style="--ac:#c58bff"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="10" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="3.5" width="7.5" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3.5" y="15.5" width="7.5" height="5" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="11.5" width="7.5" height="9" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><b>Moodboard</b><span class="mdstrip" id="ap-md-strip" aria-hidden="true"></span><small id="ap-md">Referències visuals del festival</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       <button type="button" class="apptile" data-tab="sol" id="tabSol" style="--ac:#f2a93b"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>Sol</b><span class="big" id="ap-sol-big">—</span><small id="ap-sol">Luz, hora dorada y brújula</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       <button type="button" class="apptile" data-app="mk" hidden style="--ac:#ffd23b"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>Momentos</b><span class="big" id="ap-mk-big">0</span><small id="ap-mk">Marques per a l’edició</small><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
@@ -2011,6 +2039,29 @@ body[data-tab="mood"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 
       <button type="button" class="mdnav prev" id="mdPrev" aria-label="Anterior">‹</button>
       <button type="button" class="mdnav next" id="mdNext" aria-label="Següent">›</button>
       <div class="mdcap"><span id="mdN"></span><p id="mdCap"></p><a id="mdUrl" class="mdurl" href="#" target="_blank" rel="noopener" hidden>Veure l’original ↗</a></div>
+    </div>
+  </section>
+  <section id="fondo" aria-labelledby="wpH">
+    <h2 id="wpH">Fons de pantalla</h2>
+    <p class="note">L’horari del dia per a la pantalla de bloqueig de l’iPhone. Es fa al mòbil, amb l’horari d’ara: si canvia, torna’l a desar.</p>
+    <div class="mdchips" id="wpDays" role="tablist" aria-label="Dia"></div>
+    <div class="mdchips" id="wpStages" role="tablist" aria-label="Escenari"></div>
+    <button type="button" class="btn primary wpgo" id="wpGo" disabled>Desar la imatge</button>
+    <div class="wpprev" id="wpPrev">
+      <img id="wpImg" alt="Previsualització del fons de pantalla">
+      <div class="wpmock" id="wpMock" aria-hidden="true"><span class="wpd" id="wpMockD"></span><span class="wpc">10:14</span><i class="wpb l"></i><i class="wpb r"></i></div>
+    </div>
+    <p class="legend" id="wpLeg">L’hora i els botons són de mostra: així quedarà amb el rellotge de l’iPhone.<span id="wpFav" hidden> Els teus artistes surten en groc.</span></p>
+    <ol class="wpsteps">
+      <li>Toca <b>Desar la imatge</b> i tria <b>Desar la imatge</b> (va a Fotos).</li>
+      <li>A Fotos, obre la imatge → <b>Compartir</b> → <b>Utilitzar com a fons de pantalla</b>.</li>
+      <li>No hi facis zoom. Si surt, treu l’<b>efecte de profunditat</b> i deixa el rellotge a mida normal.</li>
+      <li><b>Afegir</b> → <b>Definir com a parella de fons</b>. Per tornar al teu fons: mantén premuda la pantalla bloquejada i llisca.</li>
+    </ol>
+    <div class="wpv" id="wpV" hidden role="dialog" aria-modal="true" aria-label="Desar el fons de pantalla">
+      <img id="wpBig" alt="Fons de pantalla amb l’horari">
+      <button type="button" class="mdx" id="wpX" aria-label="Tancar">✕</button>
+      <div class="mdcap"><p>Mantén premuda la imatge i toca <b>Desar a Fotos</b>.</p><a id="wpDl" class="mdurl" download="horario.png" href="#">Baixar</a></div>
     </div>
   </section>
   <section id="tiempo" aria-labelledby="tqH">
@@ -2356,8 +2407,8 @@ body[data-tab="mood"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 
     <input type="number" id="mcCamLim" min="1" max="9999" step="1" inputmode="numeric" placeholder="Buit = segons el model (targeta o SSD)">
     <h3>Color</h3>
     <div class="mccols" id="mcCamCol" role="group" aria-label="Color"></div>
-    <div id="mcCamStW"><h3>Escenari</h3><div class="edtabs" id="mcCamSt" role="group" aria-label="Escenario"></div></div>
-    <div id="mcCamDayW"><h3>Dia</h3><div class="edtabs" id="mcCamDay" role="group" aria-label="Día"></div></div>
+    <div id="mcCamStW"><h3>Escenari</h3><div class="edtabs" id="mcCamSt" role="group" aria-label="Escenari"></div></div>
+    <div id="mcCamDayW"><h3>Dia</h3><div class="edtabs" id="mcCamDay" role="group" aria-label="Dia"></div></div>
     <p class="note mcby" id="mcCamWhere"></p>
     <button type="button" class="btn mcdel" id="mcCamDel" hidden>Treure la càmera</button>
   </div>
@@ -2406,7 +2457,7 @@ body[data-tab="mood"] .wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 
   <button type="button" class="mkx" id="mkPopX" aria-label="Cerrar">✕</button>
   <p class="mkh" id="mkPopH"></p>
   <p class="mkwho" id="mkPopWho"></p>
-  <div class="mkstages" id="mkPopSt" role="group" aria-label="Escenario" hidden></div>
+  <div class="mkstages" id="mkPopSt" role="group" aria-label="Escenari" hidden></div>
   <div class="mktags" id="mkPopTags" role="group" aria-label="Tipo"></div>
   <input type="text" id="mkPopNote" maxlength="140" placeholder="Nota (opcional): «drop brutal», «cámara 2»…" autocomplete="off" enterkeyhint="done">
   <div class="mkrow"><button type="button" class="linkbtn" id="mkPopDel">Borrar</button><button type="button" class="linkbtn" id="mkPopAll">Ver todos</button></div>
@@ -2777,6 +2828,14 @@ FEST.mood = ({
       ] },
     { name: 'Foto', imgs: [] },  // el departament de foto hi posarà els seus referents (buida: surt «Aún no hay referencias»)
   ],
+});
+// Fondo de pantalla (02-12-2026): Apps → «Fondo de pantalla» fa al mòbil una imatge per a la pantalla de bloqueig amb l'horari de cada dia.
+// Opcional: sense «wall» surt igual, amb els colors del tema. cards = fons de la targeta de cada dia (un color o dos, degradat);
+// top = imatge decorativa dins la targeta (a sobre, transparent); floor = imatge a baix de tot (entre la llanterna i la càmera)
+FEST.wall = ({
+  cards: [['#1d2fb4', '#0b1460'], ['#24262c', '#0f1013']],  // dissabte: el blau d'Universo Makina; diumenge: grafit com el 240 km/h
+  top: 'img/duro-black-hangar-2026/deco-dome.webp',
+  floor: 'img/duro-black-hangar-2026/deco-floor.webp',
 });
 /* ==== /FESTIVAL ==== */
 
@@ -4070,7 +4129,7 @@ prefInc.addEventListener('change', () => { prefs.inc = prefInc.checked; savePref
 document.addEventListener('change', e => { if (e.target.name === 'prof') setTimeout(() => { prefInc.checked = incOn(); syncPush(); }, 0); });
 
 // Actualitzar l'app a mà (des de la pantalla d'inici, l'iPhone la refresca poc)
-const BUILD = '01/12 18:57';
+const BUILD = '02/12 10:30';
 document.getElementById('appVer').textContent = BUILD ? `Versió del ${BUILD}.` : '';
 // Errors de l’app (XARXA DE SEGURETAT, 06-11-2026): els últims 30 d'aquest mòbil, amb data, hora i on
 function errPaint() {
@@ -9231,8 +9290,184 @@ PART_OK.add('mood');  // ha arrencat bé (XARXA DE SEGURETAT)
 </script>
 <script>
 
+</script>
+<script data-part="fondo">
+// ==== FONDO ==== (02-12-2026, en Pau: fons de pantalla de bloqueig amb l'horari de cada dia, a Apps)
+// Es dibuixa al mòbil amb <canvas>, amb l'horari d'ara (ALL, amb els canvis de l'organització) i els meus artistes en groc. Res al servidor.
+// Disseny (dissenyador gràfic + expert en fons d'iOS, 02-12): mida exacta de la pantalla; a dalt (0–27 %) res, que és on van el rellotge
+// i la data; targeta del dia; llista de 36 % a 81 % (a sota, les notificacions i la llanterna/càmera); peu petit entre els dos botons
+// amb l'hora en què s'ha fet (si l'horari canvia, se sap si el fons és vell). Opcional al festival: FEST.wall = { cards, top, floor }.
+const WP = FEST.wall || {};
+const WPF = { bg: '#050608', ink: '#f5f5f5', muted: '#9a9ca2', fav: '#f2b200' };
+let wpDay = -1, wpStage = '', wpBlob = null, wpUrl = '', wpSig = '', wpBusy = 0;
+const wpVar = (k, d) => (getComputedStyle(document.documentElement).getPropertyValue(k) || '').trim() || d;
+const wpImgs = {};
+const wpLoad = src => src ? (wpImgs[src] = wpImgs[src] || new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; })) : Promise.resolve(null);
+// Mida de la pantalla en píxels reals (a l'iPhone coincideix amb la nativa). Si no té sentit (ordinador), la d'un iPhone 15
+function wpSize() {
+  const dpr = window.devicePixelRatio || 1, a = Math.round(Math.min(screen.width, screen.height) * dpr), b = Math.round(Math.max(screen.width, screen.height) * dpr);
+  return a >= 640 && a <= 1600 && b / a > 1.6 && b / a < 2.4 ? [a, b] : [1179, 2556];
+}
+const wpDayName = d => DAYS[d].name || new Intl.DateTimeFormat(LOC, { timeZone: 'Europe/Madrid', weekday: 'long', day: 'numeric' }).format(DAYS[d].t0);
+const wpSets = d => ALL.filter(x => dayAt(x.a) === d && (!wpStage || x.s.id === wpStage));
+// Text que no hi cap: primer la lletra estreta, després més petit (fins a «min»), i al final dues línies o «…»
+function wpFit(c, txt, w, size, min, fams, lines) {
+  for (const f of fams) for (let s = size; s >= min; s -= 2) { c.font = `${f.w} ${s}px ${f.f}`; if (c.measureText(txt).width <= w) return { s, f, l: [txt] }; }
+  const f = fams[fams.length - 1]; c.font = `${f.w} ${min}px ${f.f}`;
+  if (lines > 1) {
+    const ws = txt.split(' '), l = [''];
+    for (const x of ws) { const t = l[l.length - 1] ? l[l.length - 1] + ' ' + x : x; if (c.measureText(t).width <= w || !l[l.length - 1]) l[l.length - 1] = t; else l.push(x); }
+    if (l.length <= lines) return { s: min, f, l };
+  }
+  let t = txt; while (t.length > 1 && c.measureText(t + '…').width > w) t = t.slice(0, -1);
+  return { s: min, f, l: [t.trim() + '…'] };
+}
+async function wpDraw(d) {
+  const [W, H] = wpSize(), k = W / 1179, h = H / k, fy = h / 2556;  // es dibuixa en una pantalla de 1179 d'ample i alçada h
+  const fTitle = wpVar('--title', wpVar('--display', 'sans-serif')), fMono = wpVar('--mono', wpVar('--body', 'monospace')), fCond = wpVar('--cond', fTitle), fBody = wpVar('--body', 'sans-serif');
+  const logoSrc = ((FEST.deco || {}).days || [])[d];
+  const [logo, top, floor] = await Promise.all([wpLoad(logoSrc), wpLoad(WP.top), wpLoad(WP.floor),
+    document.fonts ? Promise.all([`800 80px ${fTitle}`, `700 80px ${fCond}`, `500 40px ${fMono}`, `400 30px ${fMono}`].map(f => document.fonts.load(f, 'AÁ09').catch(() => {}))) : null]);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'); c.scale(k, k); c.textBaseline = 'alphabetic';
+  // Colors del tema fosc del festival (el fons de bloqueig sempre és fosc, encara que l'app estigui en mode clar)
+  const TH = FEST.theme || {}, ink = TH['--ink'] || WPF.ink, muted = TH['--muted'] || WPF.muted;
+  // Fons llis (el rellotge de vidre d'iOS refracta el que té darrere) i punts fins només de la targeta avall
+  c.fillStyle = TH['--bg'] || WPF.bg; c.fillRect(0, 0, 1179, h);
+  c.fillStyle = 'rgba(255,255,255,.06)';
+  for (let y = Math.round(700 * fy); y < h; y += 48) for (let x = 21; x < 1179; x += 48) { c.beginPath(); c.arc(x, y, 2.4, 0, 7); c.fill(); }
+  // Llum de terra a baix (darrere la llanterna i la càmera)
+  if (floor) { c.globalAlpha = .45; const fh = 1179 * floor.height / floor.width; c.drawImage(floor, 0, h - fh, 1179, fh); c.globalAlpha = 1; }
+  // Targeta del dia
+  const cy = 690 * fy, ch = 180, cx = 90, cw = 999;
+  const rr = (x, y, w, hh, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, hh, r); else c.rect(x, y, w, hh); };
+  const cc = (WP.cards || [])[d], cols = Array.isArray(cc) ? cc : cc ? [cc] : [TH['--panel'] || '#0f1013'];
+  const g = c.createLinearGradient(cx, cy, cx + cw * .4, cy + ch * 1.6); g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1] || cols[0]);
+  c.save(); rr(cx, cy, cw, ch, 9); c.fillStyle = g; c.fill(); c.clip();
+  if (top) { c.globalAlpha = .3; c.drawImage(top, cx, cy, cw, cw * top.height / top.width); c.globalAlpha = 1; }
+  c.restore();
+  rr(cx + 1, cy + 1, cw - 2, ch - 2, 9); c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.2)'; c.stroke();
+  const dn = wpDayName(d).toUpperCase(), hrs = `${hm(DAYS[d].t0)}–${hm(dayEnd(d))}`, stn = wpStage ? STAGE[wpStage].name : '';
+  c.fillStyle = ink;
+  if (logo) {
+    const lh = Math.min(120, 330 * logo.height / logo.width), lw = lh * logo.width / logo.height;
+    c.drawImage(logo, cx + 30, cy + (ch - lh) / 2, lw, lh);
+    const tx = cx + cw - 34; c.textAlign = 'right';
+    const r1 = wpFit(c, dn + ' ↓', cw - lw - 100, 40, 28, [{ w: 500, f: fMono }], 1); c.font = `${r1.f.w} ${r1.s}px ${r1.f.f}`; c.fillText(r1.l[0], tx, cy + 82);
+    c.font = `400 28px ${fMono}`; c.fillStyle = 'rgba(255,255,255,.72)'; c.fillText(stn ? `${hrs} · ${stn.toUpperCase()}` : hrs, tx, cy + 126);
+  } else {
+    c.textAlign = 'left';
+    c.font = `500 26px ${fMono}`; c.fillStyle = 'rgba(255,255,255,.72)'; c.fillText(`${FEST.name} · ${hrs}${stn ? ' · ' + stn : ''}`.toUpperCase(), cx + 34, cy + 52);
+    const r1 = wpFit(c, dn, cw - 68, 96, 56, [{ w: 800, f: fTitle }, { w: 700, f: fCond }], 1); c.font = `${r1.f.w} ${r1.s}px ${r1.f.f}`; c.fillStyle = ink; c.fillText(r1.l[0], cx + 34, cy + 146);
+  }
+  // Llista: l'artista és el més gran; l'hora d'inici a l'esquerra, en mono
+  const L = wpSets(d), n = L.length, y0 = 910 * fy, y1 = 2070 * fy, av = y1 - y0;
+  const multi = STAGES.length > 1 && !wpStage;
+  // Molts sets (més de ~16 en un escenari): dues columnes, més petites (és l'únic cas per sota de la mida mínima del dissenyador)
+  const ncol = n > 16 ? 2 : 1, rows = Math.ceil(n / ncol), colW = ncol === 2 ? 489 : 999;
+  const pitch = rows ? Math.max(Math.min(av / rows, 190), Math.min(92, av / rows)) : 0, two = ncol === 1 && pitch >= 130;
+  const aS = ncol === 2 ? Math.max(26, Math.min(44, pitch * .5)) : two ? Math.min(80, pitch * .42) : Math.max(Math.min(64, pitch * .56), Math.min(46, pitch * .6));
+  const tS = ncol === 2 ? Math.min(28, pitch * .4) : two ? Math.round(aS * .58) : Math.min(38, pitch * .4);
+  const fams = [{ w: 800, f: fTitle }, { w: 700, f: fCond }];
+  const stCol = s => /^#/.test(s.color || '') ? s.color : muted;
+  c.textAlign = 'left';
+  L.forEach((x, i) => {
+    const cn = Math.floor(i / rows), ri = i % rows, x0 = 90 + cn * (colW + 21), ry = y0 + ri * pitch, fav = favs.has(x.id), col = fav ? WPF.fav : ink;
+    const tx = x0 + 24, ax = ncol === 2 ? tx + Math.round(tS * 3.9) : 332, aw = x0 + colW - ax;  // a l'esquerra, la barra de color (6 px)
+    if (ri) { c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(x0, ry, colW, 2); }
+    // Barra de l'esquerra: groc si és dels meus; si no, l'escenari (diversos escenaris) o la importància
+    const bar = fav ? WPF.fav : multi ? stCol(x.s) : IMPC && x.t ? wpVar('--t' + x.t, '') : '';
+    if (bar) { c.fillStyle = bar; c.fillRect(x0, ry + pitch * .16, 6, pitch * .68); }
+    const nm = String(x.n).toUpperCase(), sub = (x.sub || '').toUpperCase();
+    const r = wpFit(c, nm, aw, Math.round(aS), Math.min(ncol === 2 ? 26 : 46, Math.round(aS)), fams, two ? 2 : 1);
+    const lh = r.s * 1.02, extra = two && sub ? 40 : 0, blockH = r.l.length * lh + extra;
+    let by = ry + (pitch - blockH) / 2 + r.s * .8;
+    c.fillStyle = col; c.font = `${r.f.w} ${r.s}px ${r.f.f}`;
+    r.l.forEach((t, j) => c.fillText(t, ax, by + j * lh));
+    const tb = by;
+    if (sub) {
+      if (two) { c.font = `400 30px ${fMono}`; c.fillStyle = fav ? 'rgba(242,178,0,.75)' : muted; c.fillText(wpFit(c, sub, aw, 30, 26, [{ w: 400, f: fMono }], 1).l[0], ax, by + (r.l.length - 1) * lh + 44); }
+      else { c.font = `${r.f.w} ${r.s}px ${r.f.f}`; const used = c.measureText(r.l[0]).width + 18; c.font = `400 26px ${fMono}`;
+        if (used + c.measureText(sub).width <= aw) { c.fillStyle = fav ? 'rgba(242,178,0,.75)' : muted; c.fillText(sub, ax + used, tb); } }
+    }
+    // Hora: la d'inici; la de final només als sets llargs (2 h o més) i a l'últim
+    c.font = `500 ${Math.round(tS)}px ${fMono}`; c.fillStyle = col; c.fillText(hm(x.a), tx, tb);
+    const showEnd = x.b - x.a >= 2 * 3600000 || i === n - 1;
+    if (multi) { c.font = `500 22px ${fMono}`; c.fillStyle = stCol(x.s); c.fillText(wpFit(c, x.s.name.toUpperCase(), ax - tx - 14, 22, 18, [{ w: 500, f: fMono }], 1).l[0], tx, tb - tS - 6); }
+    if (showEnd && pitch >= 110) { c.font = `400 26px ${fMono}`; c.fillStyle = muted; c.fillText('–' + hm(x.b), tx, tb + 36); }
+  });
+  if (!n) { c.font = `500 30px ${fMono}`; c.fillStyle = muted; c.fillText('—', 90, y0 + 60); }
+  // Creus a les quatre puntes de la llista, com al cartell
+  c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 4;
+  const ye = y0 + Math.max(1, rows) * pitch;
+  for (const [px, py] of [[90, y0 - 16], [1089, y0 - 16], [90, ye + 16], [1089, ye + 16]]) { c.beginPath(); c.moveTo(px - 16, py); c.lineTo(px + 16, py); c.moveTo(px, py - 16); c.lineTo(px, py + 16); c.stroke(); }
+  // Peu, entre la llanterna i la càmera: festival i quan s'ha fet
+  c.textAlign = 'center'; c.font = `500 24px ${fMono}`; c.fillStyle = 'rgba(255,255,255,.55)';
+  const stamp = new Intl.DateTimeFormat(LOC, { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(Date.now()).replace(',', '');
+  c.fillText(wpFit(c, `MIDNIGHT · ${FEST.name}`.toUpperCase(), 460, 24, 18, [{ w: 500, f: fMono }], 1).l[0], 590, 2300 * fy);
+  c.fillText(`${dn} · ACT. ${stamp}`, 590, 2340 * fy);
+  return cv;
+}
+// Pinta la pestanya: tria de dia (i d'escenari si n'hi ha diversos), vista prèvia i el fitxer preparat (així «Guardar» respon a l'instant:
+// iOS només deixa compartir just després del toc)
+async function wpPaint() {
+  const days = DAYS.map(x => x.d);
+  if (wpDay < 0 || wpDay >= NDAYS) wpDay = autoDay(now());
+  document.getElementById('wpDays').innerHTML = NDAYS > 1 ? days.map(d => `<button type="button" role="tab" data-d="${d}" aria-selected="${d === wpDay}">${esc(wpDayName(d))}</button>`).join('') : '';
+  // Diversos escenaris: «Todos» només si hi caben (14 sets o menys); si no, un fons per escenari
+  const many = STAGES.length > 1 && ALL.filter(x => dayAt(x.a) === wpDay).length > 14;
+  if (many && !wpStage) wpStage = STAGES[0].id;
+  document.getElementById('wpStages').innerHTML = STAGES.length > 1 ? [...(many ? [] : [['', 'Tots']]), ...STAGES.map(s => [s.id, s.name])].map(([id, nm]) => `<button type="button" role="tab" data-st="${esc(id)}" aria-selected="${id === wpStage}">${esc(nm)}</button>`).join('') : '';
+  document.getElementById('wpMockD').textContent = new Intl.DateTimeFormat(LOC, { timeZone: 'Europe/Madrid', weekday: 'short', day: 'numeric', month: 'short' }).format(DAYS[wpDay].t0);
+  document.getElementById('wpFav').hidden = !wpSets(wpDay).some(x => favs.has(x.id));
+  const sig = JSON.stringify([wpDay, wpStage, wpSize(), wpSets(wpDay).map(x => [x.a, x.b, x.n, x.sub, x.t, favs.has(x.id)]), Math.floor(Date.now() / 60000)]);
+  if (sig === wpSig && wpBlob) return;
+  wpSig = sig;
+  const my = ++wpBusy, go = document.getElementById('wpGo');
+  go.disabled = true;
+  const cv = await wpDraw(wpDay);
+  const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+  if (my !== wpBusy || !blob) return;
+  wpBlob = blob;
+  if (wpUrl) URL.revokeObjectURL(wpUrl);
+  wpUrl = URL.createObjectURL(blob);
+  document.getElementById('wpImg').src = wpUrl;
+  go.disabled = false;
+}
+const wpName = () => `horario-${FEST.key}-${(wpDayName(wpDay) || 'dia').toLowerCase().normalize('NFD').replace(/[^\w]+/g, '-').replace(/-+$/, '')}.png`;
+// Desar: el full de compartir d'iOS («Guardar imagen» = a Fotos). Només amb el fitxer (amb títol o text, iOS amaga «Guardar imagen»).
+// Si no es pot, la imatge a pantalla completa: mantenir-la premuda → «Guardar en Fotos»
+async function wpSave() {
+  if (!wpBlob) return;
+  const f = new File([wpBlob], wpName(), { type: 'image/png' });
+  if (navigator.canShare && navigator.share) {
+    try { if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const V = document.getElementById('wpV'), a = document.getElementById('wpDl');
+  document.getElementById('wpBig').src = wpUrl;
+  a.href = wpUrl; a.download = wpName(); a.hidden = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  V.hidden = false; document.body.classList.add('locked');
+}
+function wpClose() { document.getElementById('wpV').hidden = true; document.body.classList.remove('locked'); }
+function wpTile() {
+  document.getElementById('ap-wp-days').innerHTML = DAYS.map(x => `<i>${esc((wpDayName(x.d).split(' ')[0] || '').slice(0, 3))}</i>`).join('');
+}
+document.getElementById('wpDays').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; wpDay = +b.dataset.d; wpPaint(); });
+document.getElementById('wpStages').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; wpStage = b.dataset.st; wpPaint(); });
+document.getElementById('wpGo').addEventListener('click', wpSave);
+document.getElementById('wpX').addEventListener('click', wpClose);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('wpV').hidden) wpClose(); });
+document.getElementById('fondo').addEventListener('click', e => { if (e.target.closest('.appback')) wpClose(); });
+document.getElementById('tabFondo').addEventListener('click', () => requestAnimationFrame(() => safe('fondo', () => wpPaint().catch(e => appErr(e, 'fondo')))));
+wpTile();
+PART_OK.add('fondo');  // ha arrencat bé (XARXA DE SEGURETAT)
+// ==== /FONDO ====
+</script>
+<script>
+
 // ==== APPS ==== (hub, des del 04-11-2026: a baix només Horarios · Tareas · Apps · Ajustes)
-const APP_TABS = ['sol', 'tiempo', 'multi', 'mapa', 'mood'];
+const APP_TABS = ['sol', 'tiempo', 'multi', 'mapa', 'mood', 'fondo'];
 for (const id of APP_TABS) { const sec = document.getElementById(id); if (sec) sec.insertAdjacentHTML('afterbegin', '<button class="appback" type="button">‹ Apps</button>'); }
 document.addEventListener('click', e => { if (e.target.closest('.appback')) showTab('apps'); });
 document.getElementById('apps').addEventListener('click', e => {
