@@ -2823,6 +2823,7 @@ FEST.mood = ({
         ['video-verknipt', 'Verknipt · Ziggo Dome 2025', { v: 1, url: 'https://www.youtube.com/watch?v=6NSlEuJJtDo' }],
         ['video-nacht-wacht', 'Nacht Wacht · Rave of the Year, GelreDome', { v: 1, url: 'https://www.youtube.com/watch?v=Dxa7oQLLkhY' }],
         ['video-klangkuenstler', 'Klangkuenstler · Outworld Madrid 2025', { v: 1, url: 'https://www.youtube.com/watch?v=CzJt3x0KtDM' }],
+        ['video-klangkuenstler-outworld-ams', 'Klangkuenstler · Outworld Amsterdam 2026 (documental)', { v: 1, url: 'https://www.youtube.com/watch?v=nSxMINO2rpE' }],
         ['video-tegendraads', 'Tegendraads Indoor 2026', { v: 1, url: 'https://www.youtube.com/watch?v=Gf_4ZTDW1E0' }],
         ['video-scandal', 'Scandal · Fantasm b2b Winson', { v: 1, url: 'https://www.youtube.com/watch?v=AzWUuYkbMnE' }],
       ] },
@@ -4129,7 +4130,7 @@ prefInc.addEventListener('change', () => { prefs.inc = prefInc.checked; savePref
 document.addEventListener('change', e => { if (e.target.name === 'prof') setTimeout(() => { prefInc.checked = incOn(); syncPush(); }, 0); });
 
 // Actualitzar l'app a mà (des de la pantalla d'inici, l'iPhone la refresca poc)
-const BUILD = '02/12 10:30';
+const BUILD = '02/12 12:37';
 document.getElementById('appVer').textContent = BUILD ? `Versió del ${BUILD}.` : '';
 // Errors de l’app (XARXA DE SEGURETAT, 06-11-2026): els últims 30 d'aquest mòbil, amb data, hora i on
 function errPaint() {
