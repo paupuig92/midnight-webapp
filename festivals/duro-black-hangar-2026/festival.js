@@ -265,4 +265,12 @@ FEST.mood = ({
     { name: 'Foto', imgs: [] },  // el departament de foto hi posarà els seus referents (buida: surt «Aún no hay referencias»)
   ],
 });
+// Fondo de pantalla (02-12-2026): Apps → «Fondo de pantalla» fa al mòbil una imatge per a la pantalla de bloqueig amb l'horari de cada dia.
+// Opcional: sense «wall» surt igual, amb els colors del tema. cards = fons de la targeta de cada dia (un color o dos, degradat);
+// top = imatge decorativa dins la targeta (a sobre, transparent); floor = imatge a baix de tot (entre la llanterna i la càmera)
+FEST.wall = ({
+  cards: [['#1d2fb4', '#0b1460'], ['#24262c', '#0f1013']],  // dissabte: el blau d'Universo Makina; diumenge: grafit com el 240 km/h
+  top: 'img/deco-dome.webp',
+  floor: 'img/deco-floor.webp',
+});
 /* ==== /FESTIVAL ==== */

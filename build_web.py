@@ -60,7 +60,7 @@ head += "</style>"
 # Compartiments (06-11-2026): cada app (Sol, Multicams, Momentos, Tiempo, Timecode, Incidencias, Moodboard) va en un <script> propi.
 # Si una peta en arrencar, el navegador només atura aquell bloc: rellotge, horaris, canvis i avisos (el nucli) continuen.
 # El codi és el mateix (comparteixen variables com abans); només es talla per les marques «// ==== NOM ====» i «// ==== /NOM ====».
-PARTS = [("SOL", "sol"), ("MULTICÁMARA", "multi"), ("MOMENTOS", "momentos"), ("TIEMPO", "tiempo"), ("CLAQUETA", "timecode"), ("INCIDENCIAS", "incidencias"), ("MOODBOARD", "mood")]
+PARTS = [("SOL", "sol"), ("MULTICÁMARA", "multi"), ("MOMENTOS", "momentos"), ("TIEMPO", "tiempo"), ("CLAQUETA", "timecode"), ("INCIDENCIAS", "incidencias"), ("MOODBOARD", "mood"), ("FONDO", "fondo")]
 for marca, nom in PARTS:
     a, z = "\n// ==== " + marca + " ====", "\n// ==== /" + marca + " ===="
     if body.count(a) != 1 or body.count(z) != 1:
