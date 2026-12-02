@@ -29,7 +29,7 @@ function github(req) {
     if (req.headers.get('if-none-match') === etag) return new Response(null, { status: 304 });
     return new Response(t, { headers: { etag, 'content-type': 'application/json' } });
   }
-  if (req.method === 'POST' && u.pathname.endsWith('/git/trees')) return req.json().then(b => { try { GH.blob = JSON.parse(b.tree[0].content); } catch (e) {} return Response.json({ sha: 'b' }); });
+  if (req.method === 'POST' && u.pathname.endsWith('/git/trees')) return req.json().then(b => { GH.path = b.tree[0].path; try { GH.blob = JSON.parse(b.tree[0].content); } catch (e) {} return Response.json({ sha: 'b' }); });
   if (req.method === 'POST' && u.pathname.endsWith('/git/commits')) return req.json().then(b => { GH.lastCommit = { msg: b.message, byN: GH.blob && GH.blob.byN }; return Response.json({ sha: 'c', tree: { sha: 'b' } }); });
   return Response.json({ object: { sha: 'a' }, tree: { sha: 'b' }, sha: 'c' });
 }
@@ -115,6 +115,11 @@ r = await T(await call('/doc/tasks.json', null, '4.5.0.4')); ok(JSON.parse(r.t).
 GH.web = null;
 GH.down = false;
 r = await J(await call('/admin/commit', { s: sess, files: [{ path: 'docs/changes.json', content: JSON.stringify({ x: 'a'.repeat(450000) }) }] }, '9.9.9.1')); ok(r.s === 413, 'un horari massa gran no es publica');
+// Calibració del GPS (02-12): desa els punts a calibra/<festival>.json, fora de docs/
+r = await J(await call('/admin/cal', { s: sess, pts: [{ name: 'Escenario', map: 'Mapa', g: [41.5641, 2.25, 0.15, 0.58], acc: 6, n: 8, m: 0, t: 1 }] }, '9.9.9.1'));
+ok(r.s === 200 && GH.path === `calibra/${cartel.fest}.json` && GH.blob.pts[0].g[0] === 41.5641 && GH.blob.fest === cartel.fest && /calibración GPS \(1 puntos\)/.test(GH.lastCommit.msg), 'calibració: es desa a calibra/<festival>.json amb el nom de qui la fa');
+r = await J(await call('/admin/cal', { s: sess, pts: [{ g: [1, 2, 'x', 4] }] }, '9.9.9.1')); ok(r.s === 400, 'calibració: punts dolents no es desen');
+r = await J(await call('/admin/cal', { pts: [{ g: [1, 2, 3, 4] }] }, '9.9.9.1')); ok(r.s === 401, 'calibració: sense sessió, no');
 r = await call('/doc/changes.json', null, '4.5.0.4'); ok(r.headers.get('cache-control') === 'no-store' && /json/.test(r.headers.get('content-type')), '/doc: JSON i sense memòria cau');
 live = await J(await call('/live?p=inc', null, '4.5.0.2')); ok(r.headers.get('x-doc') === live.d.c && live.d.t, '/doc porta la mateixa empremta que /live (x-doc)');
 r = await mf.dispatchFetch('http://x/doc/tasks.json', { headers: { origin: 'https://visualcrew.midnightgroup.app', 'cf-connecting-ip': '4.5.0.5' } }); ok(r.headers.get('access-control-allow-origin') === 'https://visualcrew.midnightgroup.app', '/doc accepta la web de l\'app (CORS)'); await r.text();

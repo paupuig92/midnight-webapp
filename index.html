@@ -783,6 +783,16 @@ html:not([data-theme="light"]) .mapbox.inv img { filter: invert(1) hue-rotate(18
 .gpsbtn { display: inline-flex; align-items: center; gap: 8px; }
 .gpsbtn svg { width: 18px; height: 18px; }
 .gpsmsg { margin: 0; }
+/* (02-12) Calibrar el GPS (organització) */
+.calpin { position: absolute; width: 10px; height: 10px; transform: translate(-50%, -50%); border-radius: 50%; background: #e5383b; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.5); pointer-events: none; z-index: 4; }
+.mapit.caling .mapbox { outline: 2px dashed #e5383b; outline-offset: 2px; }
+.mapit.caling .mapbox img { cursor: crosshair; }
+.calbox { margin-top: 12px; padding: 12px; border: 1px solid var(--rule); border-radius: 12px; }
+.calbox .note { margin: 0 0 8px; }
+.calname { width: 100%; box-sizing: border-box; margin: 4px 0 0; }
+.callist { margin: 10px 0 6px; padding-left: 22px; }
+.callist li { margin: 4px 0; }
+.calchk { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
 .tvx { min-height: 40px; padding: 0 16px; font-size: max(13px, .7em); color: var(--muted); }
 @media (orientation: portrait) {
   .tv.alert { grid-template: "top" auto "alert" auto "now" auto "next" minmax(0, 1fr) / minmax(0, 1fr); }
@@ -4122,12 +4132,15 @@ document.getElementById('tabMapa').classList.toggle('w', !(Array.isArray(FEST.mu
 if (MAPS.length && !MAPS.some(m => m.geo)) { document.getElementById('ap-mapa-big').textContent = 'Plano'; document.getElementById('ap-mapa').textContent = 'El recinto, con zoom y sin conexión'; }
 if (MAPS.length) {
   document.getElementById('mapList').innerHTML = MAPS.map(m => `<div class="mapit"><h2>${html(m.title)}</h2>
-    <div class="mapbox${m.dark === 'invert' ? ' inv' : ''}"><div class="mapin"><img src="${m.img}" alt="${html(m.alt || m.title)}" decoding="async" loading="lazy">${m.geo ? '<i class="gpsacc" hidden></i><i class="gpscone" hidden></i><i class="gpsdot" hidden></i>' : ''}</div></div>
-    ${m.geo ? `<div class="gpsbar"><button type="button" class="btn gpsbtn">${ICO.loc}<span>Dónde estoy</span></button><span class="note gpsmsg" role="status"></span></div>` : ''}
+    <div class="mapbox${m.dark === 'invert' ? ' inv' : ''}"><div class="mapin"><img src="${m.img}" alt="${html(m.alt || m.title)}" decoding="async" loading="lazy">${m.geo ? '<i class="gpsacc" hidden></i><i class="gpscone" hidden></i><i class="gpsdot" hidden></i><i class="calpin" hidden></i>' : ''}</div></div>
+    ${m.geo ? `<div class="gpsbar"><button type="button" class="btn gpsbtn">${ICO.loc}<span>Dónde estoy</span></button><span class="note gpsmsg" role="status"></span><button type="button" class="linkbtn gpscal" hidden>Calibrar GPS</button></div><div class="calbox" hidden></div>` : ''}
     ${m.text || m.links ? `<div class="mapaddr">${m.text ? `<p>${html(m.text)}</p>` : ''}${(m.links || []).map((l, i) => i ? `<a class="linkbtn" href="${l}" target="_blank" rel="noopener">¿No sale bien? Prueba esta otra ubicación</a>` : `<a class="btn primary" href="${l}" target="_blank" rel="noopener">${ICO.loc}Abrir en Google Maps</a>`).join('')}</div>` : ''}</div>`).join('');
   document.getElementById('mapa').hidden = false;
   document.getElementById('mapList').addEventListener('click', e => {
     if (e.target.closest('.gpsbtn')) return gpsToggle(e.target.closest('.mapit'));
+    if (e.target.closest('.gpscal')) return calOpen(e.target.closest('.mapit'));
+    const cb = e.target.closest('button[data-cal]'); if (cb) return calAct(cb);
+    if (CAL.on === 'tap' && e.target.closest('.mapbox img') && e.target.closest('.mapit') === CAL.it) return calTap(CAL.it, e);
     const mi = e.target.closest('.mapbox img');
     if (!mi) return;
     const box = mi.closest('.mapbox');
@@ -4138,6 +4151,7 @@ if (MAPS.length) {
     // el punt tocat, al mig del requadre
     box.scrollLeft += e.clientX - r.left - box.clientWidth / 2; box.scrollTop += e.clientY - r.top - box.clientHeight / 2;
   });
+  document.getElementById('mapList').addEventListener('change', e => { if (e.target.matches('[data-cal="use"]')) { const d = calLoad(); d.use = e.target.checked; calSave(d); gpsStop(); calMsg(d.use ? 'Este móvil ya usa tus puntos. Toca «Dónde estoy» para probarlo.' : 'Este móvil vuelve a usar solo los puntos del festival.'); } });
   // (01-12) Pessic amb dos dits dins del mapa (1×–6×): el punt que hi ha entre els dits es queda entre els dits (també en moure'ls)
   const pz = { box: null };
   const two = e => { const [a, b] = e.touches; return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 }; };
@@ -4250,7 +4264,8 @@ function gpsToggle(it) {
   if (gpsEl) return gpsStop();
   const m = MAPS[[...it.parentElement.children].indexOf(it)], msg = it.querySelector('.gpsmsg');
   if (!('geolocation' in navigator)) { msg.textContent = 'Este móvil no da la ubicación.'; return; }
-  gpsEl = it; it._fit = gpsFit(m.geo); it._map = m; it._kf = null;
+  if (CAL.it === it) calStop();
+  gpsEl = it; it._fit = gpsFit(calGeo(m, [...it.parentElement.children].indexOf(it))); it._map = m; it._kf = null;
   // La brúixola a l'iPhone demana permís, i només es pot demanar en tocar un botó (ara)
   const DO = window.DeviceOrientationEvent;
   it._compass = !(DO && typeof DO.requestPermission === 'function');
@@ -4299,6 +4314,98 @@ function gpsRun(it) {
     msg.textContent = 'No encontramos tu ubicación. Prueba al aire libre.';
     dot.hidden = acc.hidden = cone.hidden = true;
   }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+}
+// Calibrar el GPS (02-12, en Pau; només organització): et poses en un lloc que reconeixes, el toques al mapa i l'app fa
+// la mitjana del GPS uns 20 s (només lectures de ±25 m o millors, pes 1/precisió²). Els punts queden NOMÉS en aquest
+// mòbil (`<key>-cal-v1`) fins que es toca «Guardar en el servidor» (POST /admin/cal → el servidor els desa al repo a
+// `calibra/<festival>.json`, fora de docs/, per revisar-los). «Copiar» els dona en el format de FEST.maps[].geo; pla B
+// si el servidor és vell. Per posar-los al festival: «Probar en este móvil» els fa servir ja (amb els del festival; si n'hi ha un a menys de 15 m, el substitueix).
+const CALK = FEST.key + '-cal-v1';
+const CAL = { on: false, it: null, w: null, tm: null };
+function calLoad() { try { const a = JSON.parse(localStorage.getItem(CALK) || '{}'); return { pts: Array.isArray(a.pts) ? a.pts.filter(p => p && Array.isArray(p.g) && p.g.length === 4 && p.g.every(Number.isFinite)) : [], use: !!a.use }; } catch (e) { return { pts: [], use: false }; } }
+function calSave(d) { try { localStorage.setItem(CALK, JSON.stringify(d)); } catch (e) {} }
+function calGeo(m, i) {
+  const d = calLoad(), mine = d.use ? d.pts.filter(p => p.m === i) : [];
+  if (!mine.length) return m.geo;
+  const far = (a, b) => Math.hypot((a[0] - b[0]) * 110574, (a[1] - b[1]) * 111320 * Math.cos(a[0] * Math.PI / 180)) > 15;
+  const g = [...m.geo.filter(a => mine.every(p => far(a, p.g))), ...mine.map(p => p.g)];
+  return g.length >= 3 ? g : m.geo;
+}
+function calVis() { const on = typeof admOk === 'function' && admOk(); document.querySelectorAll('#mapList .gpscal').forEach(b => b.hidden = !on); if (!on) { calStop(); document.querySelectorAll('#mapList .calbox').forEach(b => b.hidden = true); } }
+function calStop() {
+  if (CAL.w !== null) navigator.geolocation.clearWatch(CAL.w);
+  clearInterval(CAL.tm); CAL.w = CAL.tm = null; CAL.on = false;
+  if (CAL.it) CAL.it.classList.remove('caling');
+}
+const calMsg = t => { const m = CAL.it && CAL.it.querySelector('.calmsg'); if (m) m.textContent = t; };
+function calOpen(it) {
+  const box = it.querySelector('.calbox');
+  calStop(); if (CAL.it && CAL.it !== it) CAL.it.querySelector('.calbox').hidden = true;
+  if (!box.hidden && CAL.it === it) { box.hidden = true; it.querySelector('.calpin').hidden = true; return; }
+  gpsStop(); CAL.it = it; box.hidden = false; calPaint();
+}
+function calPaint() {
+  const it = CAL.it, i = [...it.parentElement.children].indexOf(it), d = calLoad(), mine = d.pts.filter(p => p.m === i);
+  it.querySelector('.calbox').innerHTML = `<p class="note"><b>Calibrar el GPS</b> · Ponte al aire libre en un sitio que reconozcas en el mapa (una esquina, una caseta, una puerta). Escribe su nombre, toca «Añadir punto» y luego toca ese sitio en el mapa. No te muevas mientras mide (unos 20 s). Lo mejor: 6–8 puntos repartidos por todo el recinto, sobre todo en los bordes.</p>
+  <input type="text" class="calname" maxlength="40" placeholder="Nombre del sitio (p. ej. Escenario)" aria-label="Nombre del sitio">
+  <div class="gpsbar"><button type="button" class="btn primary" data-cal="add">Añadir punto</button><span class="note calmsg" role="status"></span></div>
+  ${mine.length ? `<ol class="callist">${mine.map(p => `<li>${html(p.name || 'Punto')} · ±${p.acc} m · ${p.n} lecturas <button type="button" class="linkbtn" data-cal="del" data-k="${html(p.k)}">Borrar</button></li>`).join('')}</ol>
+  <label class="calchk"><input type="checkbox" data-cal="use"${d.use ? ' checked' : ''}> Probar estos puntos en este móvil</label>
+  <div class="gpsbar"><button type="button" class="btn primary" data-cal="send">Guardar en el servidor</button><button type="button" class="btn" data-cal="copy">Copiar</button></div>
+  <p class="note">«Guardar en el servidor» deja todos los puntos de este mapa en un registro para revisarlos y ponerlos en la app de todos. Puedes guardar más de una vez: vale el último.</p>` : ''}`;
+}
+async function calAct(b) {
+  const it = CAL.it, i = [...it.parentElement.children].indexOf(it), d = calLoad(), mine = d.pts.filter(p => p.m === i);
+  if (b.dataset.cal === 'add') {
+    if (!('geolocation' in navigator)) return calMsg('Este móvil no da la ubicación.');
+    calStop(); CAL.on = 'tap'; it.classList.add('caling'); it.querySelector('.calpin').hidden = true;
+    it.querySelector('.mapbox').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    return calMsg('Ahora toca en el mapa el sitio exacto donde estás (puedes ampliar con dos dedos).');
+  }
+  if (b.dataset.cal === 'del') { d.pts = d.pts.filter(p => p.k !== b.dataset.k); calSave(d); gpsStop(); return calPaint(); }
+  if (b.dataset.cal === 'send') {
+    if (!mine.length) return;
+    b.disabled = true; calMsg('Guardando…');
+    try {
+      await adm('cal', { s: ADM_S, pts: mine.map(p => ({ name: p.name || '', map: MAPS[i].title, g: p.g, acc: p.acc, n: p.n, m: i, t: parseInt(p.k, 36) || 0 })) });
+      calMsg(`Guardado en el servidor (${mine.length} punto${mine.length === 1 ? '' : 's'}). ✓`);
+    } catch (e) { calMsg(e.code === 'not found' ? 'El servidor aún no tiene esta función: usa «Copiar» y envíalo por mensaje.' : `No se ha podido guardar (${e.message}). Usa «Copiar» y envíalo por mensaje.`); }
+    finally { b.disabled = false; }
+    return;
+  }
+  if (b.dataset.cal === 'copy') {
+    const txt = `${FEST.name || FEST.id} · ${MAPS[i].title}\n` + mine.map(p => `[${p.g.join(', ')}],  // ${p.name || 'Punto'} (±${p.acc} m, ${p.n} lecturas)`).join('\n');
+    try { await navigator.clipboard.writeText(txt); calMsg('Copiado. Pégalo en un mensaje a audiovisuales.'); } catch (e) { calMsg(txt); }
+  }
+}
+function calTap(it, e) {
+  const img = it.querySelector('.mapbox img'), r = img.getBoundingClientRect();
+  const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+  if (!(fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1)) return;
+  it.classList.remove('caling'); CAL.on = 'meas';
+  const pin = it.querySelector('.calpin'); pin.hidden = false; pin.style.left = fx * 100 + '%'; pin.style.top = fy * 100 + '%';
+  const name = (it.querySelector('.calname').value || '').trim().slice(0, 40), i = [...it.parentElement.children].indexOf(it);
+  let sw = 0, sla = 0, slo = 0, sac = 0, n = 0, last = null;
+  const t0 = Date.now();
+  calMsg('Buscando señal GPS… no te muevas.');
+  CAL.w = navigator.geolocation.watchPosition(p => {
+    const ac = p.coords.accuracy; last = Math.round(ac);
+    if (ac > 25) return;
+    const w = 1 / (ac * ac); sw += w; sla += w * p.coords.latitude; slo += w * p.coords.longitude; sac += ac; n++;
+  }, err => { if (err.code === 1) { calStop(); calMsg('Sin permiso de ubicación: actívalo en Ajustes del iPhone → Privacidad → Localización.'); } },
+  { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+  CAL.tm = setInterval(() => {
+    const s = Math.round((Date.now() - t0) / 1000);
+    if ((s >= 20 && n >= 5) || s >= 60) {
+      calStop();
+      if (n < 3) { pin.hidden = true; return calMsg(`No hay bastante señal GPS buena${last ? ` (±${last} m)` : ''}. Sal al aire libre y vuelve a probar.`); }
+      const d = calLoad(), acc = Math.round(sac / n);
+      d.pts.push({ k: Date.now().toString(36), m: i, name, n, acc, g: [+(sla / sw).toFixed(7), +(slo / sw).toFixed(7), +fx.toFixed(4), +fy.toFixed(4)] });
+      calSave(d); calPaint(); it.querySelector('.calpin').hidden = false;
+      return calMsg(`Punto guardado (±${acc} m, ${n} lecturas).`);
+    }
+    calMsg(n ? `Midiendo… ${s} s · ${n} lecturas buenas · ±${last} m. No te muevas.` : `Buscando señal GPS buena… ${s} s${last ? ` (±${last} m)` : ''}. Mejor al aire libre.`);
+  }, 1000);
 }
 // ==== SOL ====
 // Pestanya «Sol» (equip de foto i vídeo): on és el sol ara (azimut i altura), una fletxa amb la brúixola del mòbil,
@@ -9052,7 +9159,8 @@ function showTab(t, top = true) {
   for (const b of document.querySelectorAll('#tabbar [data-tab]')) if (b.dataset.tab === tb) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   try { sessionStorage.setItem(TABK, t); } catch (e) {}
   if (t !== 'equipo' && holaForce) { holaForce = false; holaPaint(); }
-  if (t !== 'mapa' && typeof gpsStop === 'function') gpsStop();  // el GPS només mentre mires el mapa (bateria)
+  if (t !== 'mapa' && typeof gpsStop === 'function') { gpsStop(); calStop(); }  // el GPS només mentre mires el mapa (bateria)
+  if (t === 'mapa' && typeof calVis === 'function') calVis();
   if (ch || t === 'sol') safe('sol', () => solShow(t === 'sol'));  // el sol: la brúixola només amb la pestanya a la vista
   if (t === 'equipo') { holaPaint(); tgScrolled = false; renderTg(true); }
   if (t === 'ajustes') errPaint();

@@ -1047,6 +1047,17 @@ export default {
             if (!ADMIN_FILES.includes(b.path)) return json({ error: 'path' }, 400, origin);
             return json(await ghRead(env, b.path), 200, origin);
           }
+          // Calibració del GPS del mapa (02-12): els punts presos al recinte es desen al repo (calibra/<festival>.json, fora de docs/:
+          // no es publica a la web) perquè es puguin revisar i posar a FEST.maps. Qualsevol admin; com a molt 60 punts.
+          if (url.pathname === '/admin/cal') {
+            const pts = Array.isArray(b.pts) ? b.pts.slice(0, 60) : [];
+            const num = v => typeof v === 'number' && Number.isFinite(v);
+            if (!pts.length || !pts.every(p => p && Array.isArray(p.g) && p.g.length === 4 && p.g.every(num))) return json({ error: 'pts' }, 400, origin);
+            const clean = pts.map(p => ({ name: String(p.name || '').replace(/[\r\n]+/g, ' ').slice(0, 40), map: String(p.map || '').replace(/[\r\n]+/g, ' ').slice(0, 60), g: p.g, acc: num(p.acc) ? Math.round(p.acc) : 0, n: num(p.n) ? Math.round(p.n) : 0, m: num(p.m) ? Math.round(p.m) : 0, t: num(p.t) ? p.t : 0 }));
+            const content = JSON.stringify({ fest: CARTEL.fest || '', by: me.n, at: new Date().toISOString(), pts: clean }, null, 1);
+            const r = await ghCommit(env, [{ path: `calibra/${String(CARTEL.fest || 'festival').replace(/[^\w-]/g, '')}.json`, content }], `${me.n}: calibración GPS (${clean.length} puntos)`);
+            return json(r, r.error ? 409 : 200, origin);
+          }
           if (url.pathname === '/admin/commit') {
             const files = Array.isArray(b.files) ? b.files : [];
             const ok = files.length >= 1 && files.length <= ADMIN_FILES.length && files.every(f => f && ADMIN_FILES.includes(f.path) && typeof f.content === 'string' && (() => { try { JSON.parse(f.content); return true; } catch (e) { return false; } })());
