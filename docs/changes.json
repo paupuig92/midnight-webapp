@@ -1,7 +1,7 @@
 {
  "v": 1,
  "fest": "duro-black-hangar-2026",
- "updated": "2026-12-01T12:48:03.660Z",
+ "updated": "2026-12-04T10:44:23.000Z",
  "by": "video",
  "notice": "",
  "noticeBy": "video",
@@ -22,7 +22,7 @@
    {
     "id": "hangar-1",
     "a": "12:30",
-    "b": "13:30",
+    "b": "14:00",
     "n": "Anna Jevills",
     "t": 1,
     "sub": "",
@@ -30,8 +30,8 @@
    },
    {
     "id": "hangar-2",
-    "a": "13:30",
-    "b": "14:30",
+    "a": "14:00",
+    "b": "15:00",
     "n": "Cristian Varela",
     "t": 2,
     "sub": "Late 90’s – early 00’s set",
@@ -39,17 +39,17 @@
    },
    {
     "id": "hangar-3",
-    "a": "14:30",
-    "b": "15:30",
+    "a": "15:00",
+    "b": "16:00",
     "n": "Carlos Perez & K-Style",
     "t": 2,
-    "sub": "Esencia del Norte 00’s",
+    "sub": "El Legado del Norte set",
     "fx": []
    },
    {
     "id": "hangar-4",
-    "a": "15:30",
-    "b": "17:00",
+    "a": "16:00",
+    "b": "17:30",
     "n": "Héctor Oaks aka DJ Kaos11",
     "t": 3,
     "sub": "Bakala set",
@@ -57,11 +57,11 @@
    },
    {
     "id": "hangar-5",
-    "a": "17:00",
+    "a": "17:30",
     "b": "23:00",
     "n": "Pastis & Buenri & Sisu",
     "t": 5,
-    "sub": "6 hours set",
+    "sub": "",
     "fx": []
    },
    {
