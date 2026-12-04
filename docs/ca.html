@@ -4152,7 +4152,7 @@ prefInc.addEventListener('change', () => { prefs.inc = prefInc.checked; savePref
 document.addEventListener('change', e => { if (e.target.name === 'prof') setTimeout(() => { prefInc.checked = incOn(); syncPush(); }, 0); });
 
 // Actualitzar l'app a mà (des de la pantalla d'inici, l'iPhone la refresca poc)
-const BUILD = '04/12 11:49';
+const BUILD = '04/12 11:56';
 document.getElementById('appVer').textContent = BUILD ? `Versió del ${BUILD}.` : '';
 // Errors de l’app (XARXA DE SEGURETAT, 06-11-2026): els últims 30 d'aquest mòbil, amb data, hora i on
 function errPaint() {
@@ -5465,7 +5465,8 @@ function applyChanges(d, quiet) {
   nt.hidden = true;  // ara surt al requadre «Últimos avisos»
   nt.innerHTML = '';
   const up = document.getElementById('updated');
-  up.hidden = !hasSets;
+  // (04-12) Només si hi ha alguna actuació diferent del cartell (lila): si l'organització només ha posat l'horari base, no cal dir-ho
+  up.hidden = !hasSets || !ALL.some(x => x.chg);
   up.textContent = hasSets && okDate(d.updated) ? `Horari actualitzat per ${by || 'l’organització'}: ${fmtDay.format(new Date(d.updated))}.` : hasSets ? `Horari actualitzat per ${by || 'l’organització'}.` : '';
   document.getElementById('chgLegend').hidden = !ALL.some(x => x.chg);
   simBounds();
