@@ -1,7 +1,7 @@
 {
  "v": 1,
  "fest": "duro-black-hangar-2026",
- "updated": "2026-12-04T10:44:23.000Z",
+ "updated": "2026-12-04T10:48:50.000Z",
  "by": "video",
  "notice": "",
  "noticeBy": "video",
@@ -77,8 +77,8 @@
     "id": "hangar-7",
     "a": "2/12:00",
     "b": "2/13:00",
-    "n": "Anna Jevills",
-    "t": 1,
+    "n": "H1pnos1s b2b Quince",
+    "t": 2,
     "sub": "",
     "fx": []
    },
@@ -86,8 +86,8 @@
     "id": "hangar-8",
     "a": "2/13:00",
     "b": "2/14:00",
-    "n": "Inés Isla",
-    "t": 1,
+    "n": "Carnada",
+    "t": 4,
     "sub": "",
     "fx": []
    },
@@ -95,8 +95,8 @@
     "id": "hangar-9",
     "a": "2/14:00",
     "b": "2/15:00",
-    "n": "H1pnos1s b2b Quince",
-    "t": 2,
+    "n": "Inés Isla",
+    "t": 1,
     "sub": "",
     "fx": []
    },
@@ -122,9 +122,9 @@
     "id": "hangar-12",
     "a": "2/17:00",
     "b": "2/18:00",
-    "n": "Carnada",
-    "t": 4,
-    "sub": "",
+    "n": "Aerea",
+    "t": 5,
+    "sub": "Live",
     "fx": []
    },
    {
@@ -149,16 +149,16 @@
     "id": "hangar-15",
     "a": "2/20:00",
     "b": "2/21:00",
-    "n": "Aerea",
+    "n": "Clara Cuvé",
     "t": 5,
-    "sub": "Live",
+    "sub": "",
     "fx": []
    },
    {
     "id": "hangar-16",
     "a": "2/21:00",
     "b": "2/22:00",
-    "n": "Clara Cuvé",
+    "n": "Kuko",
     "t": 5,
     "sub": "",
     "fx": []
@@ -167,7 +167,7 @@
     "id": "hangar-17",
     "a": "2/22:00",
     "b": "2/23:00",
-    "n": "Kuko b2b Nikolina",
+    "n": "Nikolina",
     "t": 5,
     "sub": "",
     "fx": []
