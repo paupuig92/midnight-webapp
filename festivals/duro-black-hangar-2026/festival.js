@@ -65,25 +65,27 @@ const FEST = {
   sets: {
     hangar: [
       // Sábado 5 · Universo Makina
+      // Horari definitiu (story de @durofestival, 04-12): 23:00 = closing
       ['11:00', '12:30', 'Nhymph', 0],
-      ['12:30', '13:30', 'Anna Jevills', 0],
-      ['13:30', '14:30', 'Cristian Varela', 0, 'Late 90’s – early 00’s set'],
-      ['14:30', '15:30', 'Carlos Perez & K-Style', 0, 'Esencia del Norte 00’s'],
-      ['15:30', '17:00', 'Héctor Oaks aka DJ Kaos11', 0, 'Bakala set'],
-      ['17:00', '23:00', 'Pastis & Buenri & Sisu', 0, '6 hours set'],
+      ['12:30', '14:00', 'Anna Jevills', 0],
+      ['14:00', '15:00', 'Cristian Varela', 0, 'Late 90’s – early 00’s set'],
+      ['15:00', '16:00', 'Carlos Perez & K-Style', 0, 'El Legado del Norte set'],
+      ['16:00', '17:30', 'Héctor Oaks aka DJ Kaos11', 0, 'Bakala set'],
+      ['17:30', '23:00', 'Pastis & Buenri & Sisu', 0],
       // Domingo 6 · 240 km/h
+      // Horari definitiu (en Pau, 04-12)
       ['2/11:00', '2/12:00', 'Føbia', 0],
-      ['2/12:00', '2/13:00', 'Anna Jevills', 0],
-      ['2/13:00', '2/14:00', 'Inés Isla', 0],
-      ['2/14:00', '2/15:00', 'H1pnos1s b2b Quince', 0],
+      ['2/12:00', '2/13:00', 'H1pnos1s b2b Quince', 0],
+      ['2/13:00', '2/14:00', 'Carnada', 0],
+      ['2/14:00', '2/15:00', 'Inés Isla', 0],
       ['2/15:00', '2/16:00', 'Giø', 0],
       ['2/16:00', '2/17:00', 'Human Error', 0],
-      ['2/17:00', '2/18:00', 'Carnada', 0],
+      ['2/17:00', '2/18:00', 'Aerea', 0, 'Live'],
       ['2/18:00', '2/19:00', 'Adrián Mills', 0],
       ['2/19:00', '2/20:00', 'Cloudy', 0],
-      ['2/20:00', '2/21:00', 'Aerea', 0, 'Live'],
-      ['2/21:00', '2/22:00', 'Clara Cuvé', 0],
-      ['2/22:00', '2/23:00', 'Kuko b2b Nikolina', 0],
+      ['2/20:00', '2/21:00', 'Clara Cuvé', 0],
+      ['2/21:00', '2/22:00', 'Kuko', 0],
+      ['2/22:00', '2/23:00', 'Nikolina', 0],
     ],
   },
 };
